@@ -1,4 +1,4 @@
-# bitcoin_lupe_web – Lehr-Website „Bitcoin unter der Lupe“
+# bitcoin_lupe_web: Lehr-Website „Bitcoin unter der Lupe“
 
 Statische Astro-Website mit Svelte-Inseln, die Schülerinnen und Schülern die Technik von
 Bitcoin anhand interaktiver Visualisierungen erklärt. Inhaltliche Grundlage ist die
@@ -40,8 +40,19 @@ src/
   content/kapitel/*.mdx      Kapiteltexte (Frontmatter: title, order, summary)
   content.config.ts          Collection-Schema
   layouts/Base.astro         Seitengerüst mit Navigation
-  pages/                     index.astro, kapitel/[slug].astro, simulator.astro
-  components/                Svelte-Visualisierungen
-  lib/                       Fachlogik (hash, merkle, keys, tx, script, block, sim/)
+  pages/                     index.astro, kapitel/[slug].astro, simulator.astro,
+                             werkstatt/{krypto,kette}.astro (nur per URL erreichbar)
+  components/                Svelte-Visualisierungen mit *.test.ts, sim/ = Simulator-Oberfläche
+  lib/                       Fachlogik mit *.test.ts: hash, merkle, keys, transaction, script,
+                             block, nakamoto, toycurve, mining-client, format, nav, ui
+    sim/                     Simulator-Engine (world, network, node, mining, attack, tx, block)
+    workers/                 mining.worker.ts
   styles/global.css          Tokens und Basistypografie
+  test/setup-dom.ts          Vitest-Setup für Komponententests
 ```
+
+## Backlog und Sessions
+- Backlog für Code dieses Repos (Komponenten, `src/lib`, Tests, offene Entscheidungen dazu):
+  `plan/AUFGABEN.md` hier im Repo. Inhaltliche Abnahme, Auslieferung und alles, was auch die
+  Arbeit betrifft: Abschnitt B in `../plan/AUFGABEN.md`.
+- Parallele Sessions: siehe `HANDOVER.md`.
