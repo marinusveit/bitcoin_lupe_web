@@ -1,6 +1,6 @@
-import type { Block, ChainNode, SimEvent, SimNode, Tx, World } from './types';
+import type { Block, ChainNode, SimEvent, SimNode, Tx, UtxoSet, World } from './types';
 import { addBlock, checkBlock, checkMempoolTx, knowsTx } from './node';
-import { formatBtc, shortHash } from './tx';
+import { formatBtc, outpointKey, shortHash } from './tx';
 
 /** Ereignis-Sammler eines Aufrufs; alles landet zusätzlich in `world.log`. */
 export type Emit = (event: Omit<SimEvent, 'tick'>) => void;
@@ -141,9 +141,10 @@ export function receiveBlock(world: World, node: ChainNode, block: Block, from: 
   }
   if (update.kind !== 'none') {
     const lostCoinbases = new Set(update.kind === 'reorg' ? update.discarded.map((b) => b.txs[0]!.txid) : []);
-    const droppedIds = new Set(update.dropped.map((t) => t.txid));
-    for (const tx of update.dropped) {
-      emit({ kind: 'tx-dropped', text: `${label(node)} verwirft Transaktion ${shortHash(tx.txid)}: ${dropReason(tx, update.kind === 'reorg', lostCoinbases, droppedIds)}`, nodeId: node.id, txid: tx.txid });
+    const droppedIds = new Set(update.dropped.map((d) => d.tx.txid));
+    for (const { tx, error } of update.dropped) {
+      const reason = dropReason(tx, error, node.utxo, update.kind === 'reorg', lostCoinbases, droppedIds);
+      emit({ kind: 'tx-dropped', text: `${label(node)} verwirft Transaktion ${shortHash(tx.txid)}: ${reason}`, nodeId: node.id, txid: tx.txid });
     }
   }
   broadcast(world, node, 'block', block, from);
@@ -157,9 +158,20 @@ export function receiveBlock(world: World, node: ChainNode, block: Block, from: 
   return true;
 }
 
-/** Grund, warum eine Transaktion nach einem Kettenwechsel nicht mehr gültig ist. */
-function dropReason(tx: Tx, reorg: boolean, lostCoinbases: Set<string>, droppedIds: Set<string>): string {
+/**
+ * Grund, warum eine Transaktion nach einem Kettenwechsel nicht mehr gültig ist. Liegen alle Inputs
+ * noch unverbraucht in der neuen Kette, gilt die Meldung der Prüfung (z. B. Coinbase wieder unreif).
+ */
+function dropReason(
+  tx: Tx,
+  error: string,
+  utxo: UtxoSet,
+  reorg: boolean,
+  lostCoinbases: Set<string>,
+  droppedIds: Set<string>,
+): string {
   if (tx.inputs.some((i) => droppedIds.has(i.txid))) return 'Input stammt aus einer ebenfalls verworfenen Transaktion';
+  if (tx.inputs.every((i) => utxo[outpointKey(i.txid, i.vout)])) return error;
   if (!reorg) return 'Coins sind schon ausgegeben';
   if (tx.inputs.some((i) => lostCoinbases.has(i.txid))) {
     return 'Input stammt aus der Coinbase eines verworfenen Blocks';

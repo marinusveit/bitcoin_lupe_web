@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { MinerNode, World } from './types';
+import type { Block, MinerNode, SimEvent, World } from './types';
 import { PRESETS, type PresetSpec } from './presets';
 import {
   addMiner,
@@ -25,9 +25,10 @@ import {
   subsidy,
   walletBalance,
 } from './index';
-import { hexLeadingZeroBits, subsidy as blockSubsidy } from './block';
+import { assembleBlock, hexLeadingZeroBits, nextDifficulty, subsidy as blockSubsidy } from './block';
 import { checkBlockTxs, checkMempoolTx } from './node';
-import { makeTx } from './tx';
+import { makeTx, shortHash } from './tx';
+import { collectEvents, receiveBlock, receiveTx } from './network';
 
 const NO_MINING = { difficulty: 1e12 };
 
@@ -489,6 +490,45 @@ describe('Coinbase-Reife', () => {
     expect(checkMempoolTx(m1, spend, world.params)).toBeNull();
     expect(attackBlocker(world, 'm1')).toBe('');
     expect(attackBudget(world, 'm1')).toBe(btcToSats(10));
+  });
+});
+
+describe('Coinbase-Reife nach Reorganisation', () => {
+  // Gefunden im Sol-Review 21.10.2026: Nach dem Wechsel auf eine kürzere Kette mit mehr Arbeit ist die
+  // Belohnung aus Block 1 wieder unreif. Das Protokoll muss diesen Grund nennen, nicht „schon ausgegeben“.
+  it('nennt die Reifefrist, wenn eine Ausgabe der Belohnung nach dem Kettenwechsel wieder zu früh ist', () => {
+    const world = createWorld('normal', 1, { ...NO_MINING, displayZeroBits: 1 });
+    const m1 = world.nodes.m1 as MinerNode;
+    // Blöcke von Hand, damit die Zeitstempel (und damit die Arbeit nach dem Retarget) feststehen.
+    const build = (parent: Block, tick: number, tag: string): Block =>
+      assembleBlock({
+        height: parent.height + 1,
+        prevHash: parent.hash,
+        txs: [makeTx([], [{ value: blockSubsidy(parent.height + 1, world.params), address: 'm1' }], tag)],
+        minerId: 'm1',
+        timestampTick: tick,
+        difficulty: nextDifficulty(parent, (h) => m1.blocks[h], world.params),
+        zeroBits: 1,
+      });
+    const accept = (b: Block) => collectEvents(world, (emit) => expect(receiveBlock(world, m1, b, 'n1', emit)).toBe(true));
+
+    const common = build(m1.blocks[m1.tip]!, 600, 'common');
+    accept(common);
+    // Langsamer Zweig bis Höhe 100: Die Belohnung aus Block 1 ist im Mempool gültig (nächster Block 101).
+    let slow = common;
+    for (let h = 2; h <= 100; h++) accept((slow = build(slow, h * 600, `slow${h}`)));
+    const spend = makeTx([{ txid: common.txs[0]!.txid, vout: 0 }], [{ value: btcToSats(49), address: 'alice' }]);
+    collectEvents(world, (emit) => expect(receiveTx(world, m1, spend, 'm1', emit)).toBe(true));
+
+    // Schneller Zweig bis Höhe 99: weniger Blöcke, durch das Retarget aber mehr Arbeit.
+    let fast = common;
+    const events: SimEvent[] = [];
+    for (let h = 2; h <= 99; h++) events.push(...accept((fast = build(fast, 599 + h, `fast${h}`))));
+    expect(m1.tip).toBe(fast.hash);
+    expect(m1.mempool[spend.txid]).toBeUndefined();
+    const reason = `Input ${shortHash(common.txs[0]!.txid)}:0 stammt aus der Coinbase von Block 1 und ist erst ab Block 101 ausgebbar`;
+    const dropped = events.filter((e) => e.kind === 'tx-dropped' && e.txid === spend.txid).map((e) => e.text);
+    expect(dropped).toEqual([`Miner M1 verwirft Transaktion ${shortHash(spend.txid)}: ${reason}`]);
   });
 });
 

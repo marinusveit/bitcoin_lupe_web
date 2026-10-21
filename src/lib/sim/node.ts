@@ -115,10 +115,16 @@ export function checkBlock(node: ChainState, block: Block, params: SimParams): s
   return checkBlockTxs(block, utxoAfter(node, block.prevHash), params);
 }
 
+/** Aus dem Mempool entfernte Transaktion mit der Meldung der Prüfung gegen die neue Kette. */
+export interface DroppedTx {
+  tx: Tx;
+  error: string;
+}
+
 export type ChainUpdate =
   | { kind: 'none' }
-  | { kind: 'extend'; dropped: Tx[] }
-  | { kind: 'reorg'; discarded: Block[]; dropped: Tx[] };
+  | { kind: 'extend'; dropped: DroppedTx[] }
+  | { kind: 'reorg'; discarded: Block[]; dropped: DroppedTx[] };
 
 /** Nimmt einen geprüften Block auf und wechselt die beste Kette, falls er mehr Arbeit hat. */
 export function addBlock(node: ChainState, block: Block, params: SimParams): ChainUpdate {
@@ -150,14 +156,15 @@ export function addBlock(node: ChainState, block: Block, params: SimParams): Cha
   node.mempool = {};
   const work: UtxoSet = { ...node.utxo };
   const maturity = nextBlockMaturity(node, params);
-  const dropped: Tx[] = [];
+  const dropped: DroppedTx[] = [];
   for (const tx of candidates) {
     if (knowsTx(node, tx.txid)) continue;
-    if (validateTx(tx, work, undefined, maturity) === null) {
+    const error = validateTx(tx, work, undefined, maturity);
+    if (error === null) {
       node.mempool[tx.txid] = tx;
       applyTx(work, tx);
     } else {
-      dropped.push(tx);
+      dropped.push({ tx, error });
     }
   }
   return { kind: 'reorg', discarded, dropped };
@@ -174,14 +181,14 @@ export function withPendingOutputs(utxo: UtxoSet, txs: Tx[]): UtxoSet {
 }
 
 /** Entfernt Mempool-Transaktionen, deren Inputs weder unverbraucht noch Outputs früherer Mempool-Transaktionen sind. */
-function pruneMempool(node: ChainState): Tx[] {
-  const dropped: Tx[] = [];
+function pruneMempool(node: ChainState): DroppedTx[] {
+  const dropped: DroppedTx[] = [];
   if (Object.keys(node.mempool).length === 0) return dropped;
   const work: UtxoSet = { ...node.utxo };
   for (const tx of Object.values(node.mempool)) {
     if (tx.inputs.some((i) => !work[outpointKey(i.txid, i.vout)])) {
       delete node.mempool[tx.txid];
-      dropped.push(tx);
+      dropped.push({ tx, error: 'Input ist unbekannt oder schon ausgegeben' });
     } else {
       applyTx(work, tx);
     }
