@@ -43,19 +43,27 @@ gleichzeitiger Blockfund (Fork) und Double Spend mit Mehrheit der Rechenleistung
   nicht schon im Mempool ausgegeben, Summe Outputs ≤ Summe Inputs, Werte > 0. Block: prevHash bekannt,
   erste Tx ist Coinbase mit Wert ≤ subsidy + Gebühren, alle weiteren Tx gültig gegen die UTXO-Menge an dieser
   Stelle der Kette, Hash erfüllt Anzeige-Schwierigkeit, Merkle-Root stimmt.
+- **Coinbase-Reife**: Outputs einer Coinbase aus Block `h` sind erst in einem Block der Höhe `h + coinbaseMaturity`
+  (Standard 100 wie in Bitcoin Core, `COINBASE_MATURITY`) oder später ausgebbar; für den Mempool zählt die Höhe des
+  nächsten Blocks (Tip + 1). Fehlermeldung: „Input … stammt aus der Coinbase von Block h und ist erst ab Block
+  h + 100 ausgebbar“. Die Anfangsguthaben im Genesis-Block sind davon ausgenommen. Die UTXO-Menge merkt sich dafür
+  bei Coinbase-Outputs die Blockhöhe. Zahlungen (`buildPayment`), `spendableBalance` und `attackBudget` zählen
+  unreife Outputs nicht mit.
 - **Angreifer-Modus**: ein Miner mit `dishonest = true` erhält eine Ziel-Transaktion (Double Spend): Er sendet
   öffentlich `Angreifer → Opfer`, mined privat ab dem Block davor eine Kette mit `Angreifer → Angreifer`, ohne
   seine Blöcke zu senden. Sobald seine private Kette länger ist als die öffentliche, sendet er alle Blöcke auf
   einmal; ehrliche Knoten reorganisieren. Die Engine meldet je Tick den Vorsprung (`z`) und ob der Angriff
-  gelungen ist. Veröffentlicht wird erst, wenn die öffentliche Zahlung in der Sicht des Angreifers
+  gelungen ist. Liegt die private Kette `attackGiveUpDeficit` (Standard 6) Blöcke oder mehr zurück, gibt der
+  Angreifer auf (gleiche Regel wie `simulateRace` in `nakamoto.ts`: Aufgabe bei Rückstand ≥ Schwelle). Veröffentlicht wird erst, wenn die öffentliche Zahlung in der Sicht des Angreifers
   `attackConfirmations` (Standard 2) Bestätigungen hat; Kennzahl und Protokoll nennen den Wartegrund
   („läuft, Vorsprung 3 Blöcke, wartet, bis die Zahlung an Bob 2 Bestätigungen hat (aus seiner Sicht jetzt 0)“, `attackWaitText`;
   Vorsprung 0 heißt „Gleichstand“, `leadText`). Beim Veröffentlichen merkt sich die Engine die Bestätigungen aus
   Sicht des Opfers (`attack.victimConfAtRelease`); die Meldung „Angriff gelungen“ und Bobs Tafel nennen sie.
 - **Haken „Unehrlich“** (`startDishonestAttack`): startet einen Double Spend gegen Bob mit `attackBudget`
-  (bestätigtes, nicht im Mempool gebundenes Guthaben des Miners minus Gebühr, höchstens der Betrag aus dem Preset
-  `attack`, 10 BTC). Ohne Guthaben ist der Haken gesperrt, daneben steht „braucht Guthaben: erst einen Block
-  finden“. Läuft schon ein Angriff (Status `running` oder `released`, z. B. im Szenario Double Spend), startet
+  (bestätigtes, ausgebbares und nicht im Mempool gebundenes Guthaben des Miners minus Gebühr, höchstens der Betrag
+  aus dem Preset `attack`, 10 BTC). Ohne Guthaben ist der Haken gesperrt, daneben steht „braucht Guthaben: erst einen
+  Block finden“; hat der Miner nur unreife Blockbelohnungen, steht dort „braucht Guthaben: Blockbelohnung ab Block h
+  ausgebbar“ (`attackBlocker`). Läuft schon ein Angriff (Status `running` oder `released`, z. B. im Szenario Double Spend), startet
   kein zweiter; der Haken des Angreifers ist gesetzt, die anderen sind gesperrt mit „es läuft schon ein Angriff von
   M3“. Haken abwählen beendet das Zurückhalten (`setDishonest(…, false)`); eine private Kette, die schon vorn liegt, wird dabei noch veröffentlicht. Ein unehrlicher Miner ohne Angriff
   (`setDishonest(…, true)`) bleibt in der Engine möglich, verhält sich aber wie ein ehrlicher, weil er ohne
@@ -82,6 +90,9 @@ gleichzeitiger Blockfund (Fork) und Double Spend mit Mehrheit der Rechenleistung
   (Test mit festem Seed, der das zeigt).
 - Retarget: mit Hashrate 6 und Zielintervall 60 liegt der Mittelwert der Blockabstände über 200 Blöcke zwischen 40 und 80 Ticks.
 - Halving: Coinbase in Block 20 = 25 BTC.
+- Coinbase-Reife: die Belohnung aus Block 1 ist im Mempool erst angenommen, wenn der Tip Höhe 100 hat (nächster
+  Block 101); ein Block 100, der sie ausgibt, ist ungültig; `attackBudget` ist bis dahin 0. Genesis-Guthaben sind sofort ausgebbar.
+- Aufgabe des Angreifers: bei Rückstand von genau `attackGiveUpDeficit` Blöcken gibt er auf.
 
 ## Oberfläche (Svelte)
 - **Netzkarte** (SVG, links): Knoten als Kreise (Wallet mit Anfangsbuchstabe, Full Node als Sechseck, Miner als

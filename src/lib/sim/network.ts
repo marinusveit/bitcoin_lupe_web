@@ -89,7 +89,7 @@ export function addressName(world: World, address: string): string {
 /** Nimmt eine Transaktion entgegen, prüft sie und leitet sie weiter. */
 export function receiveTx(world: World, node: ChainNode, tx: Tx, from: string, emit: Emit): boolean {
   if (node.mempool[tx.txid] || node.txIndex[tx.txid]) return false;
-  const err = checkMempoolTx(node, tx);
+  const err = checkMempoolTx(node, tx, world.params);
   if (err) {
     emit({ kind: 'tx-rejected', text: `${label(node)} lehnt Transaktion ${shortHash(tx.txid)} ab: ${err}`, nodeId: node.id, txid: tx.txid });
     return false;
@@ -118,7 +118,7 @@ export function receiveBlock(world: World, node: ChainNode, block: Block, from: 
     emit({ kind: 'block-rejected', text: `${label(node)} lehnt ${blockLabel(block)} ab: ${err}`, nodeId: node.id, blockHash: block.hash });
     return false;
   }
-  const update = addBlock(node, block);
+  const update = addBlock(node, block, world.params);
   if (!own) {
     if (update.kind === 'none') {
       // First-Seen-Regel: bei gleicher Arbeit bleibt der Knoten beim zuerst gesehenen Block.
@@ -162,7 +162,7 @@ function dropReason(tx: Tx, reorg: boolean, lostCoinbases: Set<string>, droppedI
   if (tx.inputs.some((i) => droppedIds.has(i.txid))) return 'Input stammt aus einer ebenfalls verworfenen Transaktion';
   if (!reorg) return 'Coins sind schon ausgegeben';
   if (tx.inputs.some((i) => lostCoinbases.has(i.txid))) {
-    return 'Input stammt aus der Coinbase eines verworfenen Blocks (bei Bitcoin wäre sie wegen der 100-Block-Reifefrist noch gar nicht ausgebbar)';
+    return 'Input stammt aus der Coinbase eines verworfenen Blocks';
   }
   return 'Coins sind in der neuen Kette schon ausgegeben';
 }

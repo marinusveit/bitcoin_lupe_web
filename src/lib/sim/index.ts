@@ -8,6 +8,7 @@ export {
   startDoubleSpend,
   setDishonest,
   privateLead,
+  attackBlocker,
   attackBudget,
   startDishonestAttack,
   attackWaitText,

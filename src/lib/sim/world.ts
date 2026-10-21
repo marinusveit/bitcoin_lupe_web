@@ -1,6 +1,6 @@
 import type { ChainNode, MinerNode, Point, Result, SimEvent, SimParams, TxOutput, WalletNode, World } from './types';
 import { createGenesis, nextDifficulty } from './block';
-import { balances as nodeBalances, copyChainState, initChainState, type Balance } from './node';
+import { balances as nodeBalances, copyChainState, immatureOutpoints, initChainState, type Balance } from './node';
 import { btcToSats, buildPayment, mempoolSpent, outpointKey, parseOutpoint } from './tx';
 import { collectEvents, describePayment, isChainNode, label, deliverMessages, sendMessage, withEvents } from './network';
 import { mineTick } from './mining';
@@ -14,6 +14,7 @@ import { DEFAULT_PARAMS, PRESETS, type PresetName, type PresetSpec } from './pre
  */
 function lockedOutpoints(world: World, walletId: string, via: ChainNode): Set<string> {
   const locked = mempoolSpent(via.mempool);
+  for (const key of immatureOutpoints(via, world.params)) locked.add(key);
   for (const m of world.messagesInFlight) {
     if (m.kind === 'tx' && m.from === walletId) for (const i of m.payload.inputs) locked.add(outpointKey(i.txid, i.vout));
   }

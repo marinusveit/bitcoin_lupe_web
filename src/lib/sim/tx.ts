@@ -1,7 +1,7 @@
 import { SATOSHI_PER_BTC } from '../block';
 import { reverseHex, sha256dHex } from '../hash';
 import { outpointKey, parseOutpoint } from '../transaction';
-import type { Tx, TxInput, TxOutput, UtxoSet } from './types';
+import type { Tx, TxInput, TxOutput, UtxoEntry, UtxoSet } from './types';
 
 /** Kanonische Serialisierung: feste Feldreihenfolge, ohne `txid`. */
 export function serializeTx(tx: Omit<Tx, 'txid'>): string {
@@ -46,11 +46,23 @@ export function mempoolSpent(mempool: Record<string, Tx>): Set<string> {
   return spent;
 }
 
+/** Höhe des Blocks, in dem ausgegeben wird, und Reifefrist für Coinbase-Outputs in Blöcken. */
+export interface Maturity {
+  height: number;
+  blocks: number;
+}
+
+/** Erste Blockhöhe, in der ein Output ausgegeben werden darf (0 für alles außer Coinbase-Outputs). */
+export function spendableFrom(out: UtxoEntry, maturityBlocks: number): number {
+  return out.coinbaseHeight === undefined ? 0 : out.coinbaseHeight + maturityBlocks;
+}
+
 /**
  * Prüft eine normale Transaktion gegen eine UTXO-Menge. Liefert `null` bei Erfolg,
- * sonst eine deutsche Fehlermeldung. `spent` enthält zusätzlich gesperrte Outpoints.
+ * sonst eine deutsche Fehlermeldung. `spent` enthält zusätzlich gesperrte Outpoints,
+ * `maturity` prüft die Coinbase-Reife (ohne Angabe nicht geprüft).
  */
-export function validateTx(tx: Tx, utxo: UtxoSet, spent?: Set<string>): string | null {
+export function validateTx(tx: Tx, utxo: UtxoSet, spent?: Set<string>, maturity?: Maturity): string | null {
   if (tx.txid !== computeTxid(tx)) return 'TxID passt nicht zum Inhalt';
   if (tx.inputs.length === 0) return 'Transaktion hat keine Inputs';
   if (tx.outputs.length === 0) return 'Transaktion hat keine Outputs';
@@ -63,6 +75,9 @@ export function validateTx(tx: Tx, utxo: UtxoSet, spent?: Set<string>): string |
     const out = utxo[key];
     if (!out) return `Input ${shortHash(i.txid)}:${i.vout} ist unbekannt oder schon ausgegeben`;
     if (spent?.has(key)) return `Input ${shortHash(i.txid)}:${i.vout} wird schon im Mempool ausgegeben`;
+    if (maturity && maturity.height < spendableFrom(out, maturity.blocks)) {
+      return `Input ${shortHash(i.txid)}:${i.vout} stammt aus der Coinbase von Block ${out.coinbaseHeight} und ist erst ab Block ${spendableFrom(out, maturity.blocks)} ausgebbar`;
+    }
     inSum += out.value;
   }
   for (const o of tx.outputs) {
@@ -72,11 +87,16 @@ export function validateTx(tx: Tx, utxo: UtxoSet, spent?: Set<string>): string |
   return null;
 }
 
-/** Wendet eine (bereits geprüfte) Transaktion auf die UTXO-Menge an. */
-export function applyTx(utxo: UtxoSet, tx: Tx): void {
+/**
+ * Wendet eine (bereits geprüfte) Transaktion auf die UTXO-Menge an. `height` ist die Höhe ihres
+ * Blocks; Coinbase-Outputs ab Höhe 1 merken sie sich für die Reifefrist.
+ */
+export function applyTx(utxo: UtxoSet, tx: Tx, height = 0): void {
   for (const i of tx.inputs) delete utxo[outpointKey(i.txid, i.vout)];
+  const coinbaseHeight = isCoinbase(tx) && height > 0 ? height : undefined;
   tx.outputs.forEach((o, vout) => {
-    utxo[outpointKey(tx.txid, vout)] = { value: o.value, address: o.address };
+    utxo[outpointKey(tx.txid, vout)] =
+      coinbaseHeight === undefined ? { value: o.value, address: o.address } : { value: o.value, address: o.address, coinbaseHeight };
   });
 }
 

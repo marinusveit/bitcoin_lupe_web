@@ -31,7 +31,7 @@ export function minerDifficulty(world: World, miner: MinerNode): number {
 
 function privateUtxo(miner: MinerNode): UtxoSet {
   const utxo = utxoAfter(miner, miner.privateBase!);
-  for (const b of miner.privateChain) for (const tx of b.txs) applyTx(utxo, tx);
+  for (const b of miner.privateChain) for (const tx of b.txs) applyTx(utxo, tx, b.height);
   return utxo;
 }
 
@@ -41,6 +41,8 @@ export function produceBlock(world: World, miner: MinerNode, emit: Emit): Block 
   const parent = miningParent(miner);
   const utxo = isPrivate ? privateUtxo(miner) : { ...miner.utxo };
   const max = world.params.maxTxPerBlock;
+  const height = parent.height + 1;
+  const maturity = { height, blocks: world.params.coinbaseMaturity };
   const chosen: Tx[] = [];
   let fees = 0;
   const attack = world.attack;
@@ -48,16 +50,15 @@ export function produceBlock(world: World, miner: MinerNode, emit: Emit): Block 
   if (isPrivate && attack && isActiveAttacker(world, miner)) {
     candidates = candidates.filter((t) => t.txid !== attack.publicTx.txid);
     const pending = !miner.privateChain.some((b) => b.txs.some((t) => t.txid === attack.privateTx.txid));
-    if (pending && validateTx(attack.privateTx, utxo) === null) {
+    if (pending && validateTx(attack.privateTx, utxo, undefined, maturity) === null) {
       fees += txFee(attack.privateTx, utxo);
       applyTx(utxo, attack.privateTx);
       chosen.push(attack.privateTx);
     }
   }
-  const sel = selectTransactions(candidates, utxo, max - chosen.length);
+  const sel = selectTransactions(candidates, utxo, max - chosen.length, maturity);
   chosen.push(...sel.txs);
   fees += sel.fees;
-  const height = parent.height + 1;
   const difficulty = nextDifficulty(parent, lookup(miner), world.params);
   const coinbase = makeTx(
     [],

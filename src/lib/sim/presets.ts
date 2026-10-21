@@ -11,6 +11,7 @@ export const DEFAULT_PARAMS: SimParams = {
   displayZeroBits: 12,
   defaultFee: SATOSHI_PER_BTC / 10,
   attackConfirmations: 2,
+  coinbaseMaturity: 100,
   attackGiveUpDeficit: 6,
   logLimit: 500,
 };

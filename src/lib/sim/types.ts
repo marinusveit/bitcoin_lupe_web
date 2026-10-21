@@ -43,8 +43,14 @@ export interface Block {
   hash: string;
 }
 
+/** Unverbrauchter Output; Coinbase-Outputs tragen die Höhe ihres Blocks (Coinbase-Reife). */
+export interface UtxoEntry extends TxOutput {
+  /** Höhe des Blocks, wenn der Output aus einer Coinbase stammt; fehlt bei Genesis-Guthaben. */
+  coinbaseHeight?: number;
+}
+
 /** Eintrag der UTXO-Menge, Schlüssel ist `txid:vout`. */
-export type UtxoSet = Record<string, TxOutput>;
+export type UtxoSet = Record<string, UtxoEntry>;
 
 interface NodeBase {
   id: string;
@@ -148,7 +154,9 @@ export interface SimParams {
   defaultFee: number;
   /** Bestätigungen der Opfer-Transaktion, bevor der Angreifer veröffentlicht. */
   attackConfirmations: number;
-  /** Rückstand in Blöcken; liegt der Angreifer noch weiter zurück, gibt er auf. */
+  /** Blöcke, bis eine Coinbase ausgebbar ist (Bitcoin: 100); Output aus Block h ab Block h + coinbaseMaturity. */
+  coinbaseMaturity: number;
+  /** Rückstand in Blöcken, bei dem der Angreifer aufgibt (wie `giveUpDeficit` in `simulateRace`). */
   attackGiveUpDeficit: number;
   /** Länge, auf die `world.log` gekürzt wird (gekürzt wird erst ab doppelter Länge). */
   logLimit: number;

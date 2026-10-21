@@ -1,7 +1,7 @@
 <script lang="ts">
   import {
     addMiner,
-    attackBudget,
+    attackBlocker,
     attackInProgress,
     DISHONEST_VICTIM,
     PRESETS,
@@ -29,7 +29,7 @@
     void version;
     return Object.values(world.nodes)
       .filter((n): n is MinerNode => n.kind === 'miner')
-      .map((m) => ({ id: m.id, name: m.name, hashrate: m.hashrate, dishonest: m.dishonest, budget: attackBudget(world, m.id) }));
+      .map((m) => ({ id: m.id, name: m.name, hashrate: m.hashrate, dishonest: m.dishonest, blocker: attackBlocker(world, m.id) }));
   });
   /** Laufender oder veröffentlichter Angriff: kein zweiter, der Haken des Angreifers zeigt ihn an. */
   const busyBy = $derived.by(() => {
@@ -59,13 +59,12 @@
     onmutate();
   }
   /** Warum der Haken gerade nichts bewirkt, sonst leer. */
-  function blocked(m: { id: string; dishonest: boolean; budget: number }): string {
+  function blocked(m: { id: string; dishonest: boolean; blocker: string }): string {
     if (m.dishonest) return '';
     // Nach dem Veröffentlichen ist der Angreifer nicht mehr unehrlich, sein Angriff aber noch nicht entschieden.
     if (busyBy?.id === m.id) return 'sein Angriff ist noch offen';
     if (busyBy) return `es läuft schon ein Angriff von ${busyBy.name}`;
-    if (m.budget <= 0) return 'braucht Guthaben: erst einen Block finden';
-    return '';
+    return m.blocker;
   }
   function remove(id: string) {
     const res = removeNode(world, id);
@@ -133,7 +132,8 @@
     {PRESETS.attack.attack?.amount} BTC aus seinem Guthaben und baut heimlich eine Kette, in der dieselben Coins an ihn
     selbst gehen. Seine Blöcke hält er zurück, bis die Zahlung an {opfer} {world.params.attackConfirmations} Bestätigungen
     hat und in seiner geheimen Kette mehr Arbeit steckt als in der öffentlichen. Ohne Guthaben bleibt der Haken gesperrt;
-    ein Miner bekommt es über die Belohnung für seine Blöcke (bei Bitcoin erst nach 100 Blöcken ausgebbar, hier sofort).
+    ein Miner bekommt es über die Belohnung für seine Blöcke. Wie bei Bitcoin ist sie erst {world.params.coinbaseMaturity}
+    Blöcke später ausgebbar.
   </p>
 </section>
 

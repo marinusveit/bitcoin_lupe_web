@@ -3,6 +3,8 @@ import type { MinerNode, World } from './types';
 import { PRESETS, type PresetSpec } from './presets';
 import {
   addMiner,
+  attackBlocker,
+  attackBudget,
   bestChain,
   btcToSats,
   chainNodeOf,
@@ -23,7 +25,9 @@ import {
   subsidy,
   walletBalance,
 } from './index';
-import { hexLeadingZeroBits } from './block';
+import { hexLeadingZeroBits, subsidy as blockSubsidy } from './block';
+import { checkBlockTxs, checkMempoolTx } from './node';
+import { makeTx } from './tx';
 
 const NO_MINING = { difficulty: 1e12 };
 
@@ -391,10 +395,11 @@ describe('Double Spend', () => {
     expect(confirmations(bob, world.attack!.publicTx.txid)).toBeGreaterThan(0);
   });
 
-  // Seed 21 im Preset attack (wie im Simulator mit 10 Nullbits): Der Angreifer veröffentlicht in Tick 1001,
+  // Seed 92 im Preset attack (wie im Simulator mit 10 Nullbits): Der Angreifer veröffentlicht in Tick 676,
   // die ehrliche Kette bleibt trotzdem vorn. Der Angriff muss danach als gescheitert gelten.
-  it('verliert die veröffentlichte Kette das Rennen, gilt der Angriff als gescheitert (Seed 21)', () => {
-    const world = createWorld('attack', 21, { displayZeroBits: 10 });
+  // (Bis 21.10.2026 Seed 21; seit der Aufgabe bei 6 statt 7 Blöcken Rückstand gibt er dort vorher auf.)
+  it('verliert die veröffentlichte Kette das Rennen, gilt der Angriff als gescheitert (Seed 92)', () => {
+    const world = createWorld('attack', 92, { displayZeroBits: 10 });
     runUntil(world, () => world.log.some((e) => e.kind === 'attack-release'), 2000);
     expect(world.attack!.status).toBe('released');
     run(world, 3000);
@@ -426,7 +431,8 @@ describe('Einigkeit', () => {
 
 describe('Haken „Unehrlich“', () => {
   it('startet einen Double Spend gegen Bob nur, wenn der Miner Guthaben hat', () => {
-    const world = createWorld('normal', 1, NO_MINING);
+    // Reifefrist 1, damit die Belohnung aus Block 1 sofort ausgebbar ist (die Frist prüft „Coinbase-Reife“).
+    const world = createWorld('normal', 1, { ...NO_MINING, coinbaseMaturity: 1 });
     const m1 = world.nodes.m1 as MinerNode;
     const without = startDishonestAttack(world, 'm1');
     expect(without).toMatchObject({ ok: false, error: 'braucht Guthaben: erst einen Block finden' });
@@ -448,5 +454,54 @@ describe('Haken „Unehrlich“', () => {
     const world = createWorld('attack', 1);
     expect(startDishonestAttack(world, 'm3')).toMatchObject({ ok: false, error: 'Es läuft schon ein Angriff von M3' });
     expect(world.attack).toMatchObject({ attackerId: 'm3', amount: btcToSats(10) });
+  });
+});
+
+describe('Coinbase-Reife', () => {
+  it('Belohnung aus Block 1 ist erst im Block 101 ausgebbar, Genesis-Guthaben sofort', () => {
+    const world = createWorld('normal', 1, { ...NO_MINING, displayZeroBits: 1 });
+    const m1 = world.nodes.m1 as MinerNode;
+    expect(spendableBalance(world, 'alice')).toBe(btcToSats(50));
+    forceBlock(world, 'm1');
+    const block1 = bestChain(m1)[1]!;
+    const reward = block1.txs[0]!;
+    const spend = makeTx([{ txid: reward.txid, vout: 0 }], [{ value: btcToSats(49), address: 'alice' }]);
+    const tooEarly = `Input ${reward.txid.slice(0, 6)}…:0 stammt aus der Coinbase von Block 1 und ist erst ab Block 101 ausgebbar`;
+    expect(checkMempoolTx(m1, spend, world.params)).toBe(tooEarly);
+    expect(attackBudget(world, 'm1')).toBe(0);
+    expect(attackBlocker(world, 'm1')).toBe('braucht Guthaben: Blockbelohnung ab Block 101 ausgebbar');
+    expect(startDishonestAttack(world, 'm1')).toMatchObject({ ok: false, error: 'braucht Guthaben: Blockbelohnung ab Block 101 ausgebbar' });
+
+    for (let h = 2; h <= 99; h++) forceBlock(world, 'm1');
+    expect(bestChain(m1).at(-1)!.height).toBe(99);
+    expect(checkMempoolTx(m1, spend, world.params)).toBe(tooEarly);
+    // Ein Block 100, der die Belohnung ausgibt, ist ungültig, ein Block 101 gültig.
+    const fee = btcToSats(1);
+    const blockAt = (height: number) => ({
+      ...block1,
+      height,
+      txs: [makeTx([], [{ value: blockSubsidy(height, world.params) + fee, address: 'm1' }], `test@${height}`), spend],
+    });
+    expect(checkBlockTxs(blockAt(100), { ...m1.utxo }, world.params)).toBe(`Transaktion ${spend.txid.slice(0, 6)}… ungültig: ${tooEarly}`);
+    expect(checkBlockTxs(blockAt(101), { ...m1.utxo }, world.params)).toBeNull();
+
+    forceBlock(world, 'm1');
+    expect(checkMempoolTx(m1, spend, world.params)).toBeNull();
+    expect(attackBlocker(world, 'm1')).toBe('');
+    expect(attackBudget(world, 'm1')).toBe(btcToSats(10));
+  });
+});
+
+describe('Aufgabe des Angreifers', () => {
+  it('gibt bei genau attackGiveUpDeficit Blöcken Rückstand auf (wie simulateRace)', () => {
+    const world = createWorld('attack', 1, { ...NO_MINING, displayZeroBits: 1 });
+    const deficit = world.params.attackGiveUpDeficit;
+    for (let i = 1; i <= deficit; i++) {
+      expect(world.attack!.status).toBe('running');
+      forceBlock(world, 'm1');
+      run(world, 10);
+    }
+    expect(world.attack!.status).toBe('abandoned');
+    expect(world.log.some((e) => e.text === `Angriff aufgegeben: Miner M3 liegt ${deficit} Blöcke zurück`)).toBe(true);
   });
 });
