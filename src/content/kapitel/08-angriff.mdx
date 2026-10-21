@@ -79,7 +79,7 @@ $$
 
 Wallets zählen Bestätigungen (confirmations): Der Block mit der Zahlung ist die erste, jeder Block danach eine weitere. Im Whitepaper heißt $z$ die Zahl der Blöcke nach dem Block mit der Zahlung, $z$ Blöcke danach sind also $z + 1$ Bestätigungen. Der Empfänger weiß aber nicht, wie viele Blöcke der Angreifer heimlich schon hat. Er muss alle Möglichkeiten zusammenzählen.
 
-{/* ERGÄNZT: Der Begriff Bestätigung (confirmation) steht nicht in der Arbeit; sie spricht von z nachfolgenden Blöcken. */}
+{/* ERGÄNZT: Die Arbeit nutzt „Bestätigung“ (06_Attacke.tex Z. 43, 377), erklärt den Begriff aber nicht; die Zählung z + 1 folgt aus Whitepaper Abschnitt 11. Fremdreview Opus 21.10.2026. */}
 
 Rechnet man alle Möglichkeiten zusammen, ergibt sich die Kurve im Diagramm unten. Wie das genau geht, steht in der Vertiefung.
 
@@ -121,7 +121,7 @@ $$
 
 Ein Beispiel wie in der Abbildung oben: Drei Blöcke sind angehängt ($z = 3$), der Angreifer hat 10 Prozent der Rechenleistung ($q = 0{,}1$). Seine Erfolgschance beträgt dann etwa 1,3 Prozent. Bei $z = 5$ sind es noch knapp 0,1 Prozent. Nakamotos Formel ist eine Näherung, die das Risiko für $q = 0{,}1$ ab $z = 2$ etwas unterschätzt: Eine genauere Rechnung von Rosenfeld ergibt für $q = 0{,}1$ und $z = 3$ rund 1,7 statt 1,3 Prozent.
 
-{/* KORRIGIERT gegenüber der Arbeit: Dort stehen für q = 0,1 und z = 3 „0,35 %“. Die Formel ergibt 1,32 % (so auch die Tabelle im Whitepaper, Abschnitt 11); 0,35 % ist der Wert für z = 4. Auch die Kurvendaten in der Abbildung der Arbeit sind um einen Block verschoben. ERGÄNZT: Der Wert für z = 5 (0,09 %) ist nachgerechnet und steht nicht in der Arbeit. */}
+{/* Werte wie Arbeit 06_Attacke.tex Z. 131 (1,32 % bei z = 3, 0,35 % bei z = 4). ERGÄNZT: z = 5 (0,09 %) nachgerechnet, in der Arbeit nicht genannt. Einschränkung der Unterschätzung auf q = 0,1 siehe plan/AUFGABEN.md A3 k8-02. Fremdreview Opus 21.10.2026. */}
 
 Ein Händler legt fest, welches Risiko er hinnimmt, zum Beispiel 0,1 Prozent, also eins zu tausend. Die Tabelle unter dem Diagramm zeigt, wie viele Blöcke nach dem Block mit der Zahlung ($z$) er dafür abwarten muss. Ab 50 Prozent der Rechenleistung hilft kein Warten mehr, denn dann holt der Angreifer jeden Rückstand auf.
 

@@ -24,7 +24,7 @@ Das Netzwerk ist ein Peer-to-Peer-Netzwerk (P2P). Die Knoten sind direkt miteina
 
 Das funktioniert ähnlich wie eine Neuigkeit auf dem Schulhof. Niemand macht eine Durchsage. Jeder erzählt es seinen Freunden, die erzählen es weiter, und nach kurzer Zeit wissen es alle.
 
-{/* ERGÄNZT: Die Schulhof-Analogie für das Weiterleiten an Nachbarn ist eine Veranschaulichung; die Arbeit sagt nur, dass Knoten Daten austauschen. */}
+{/* ERGÄNZT: Schulhof-Analogie als Veranschaulichung des Weiterleitens an Nachbarn (Arbeit: 05_Bitcoin_Netzwerk.tex Z. 19). Fremdreview Opus 21.10.2026. */}
 
 ## Die drei Aufgaben eines Knotens
 
@@ -34,7 +34,7 @@ Ein vollwertiger Knoten hat drei Aufgaben.
 
 Das geht nicht sofort: Nach einer Messung von Decker und Wattenhofer (2013) dauerte es im Median 6,5 Sekunden, bis ein Knoten einen neuen Block erhielt. Findet in dieser Zeit ein zweiter Miner ebenfalls einen Block, kennen die Knoten für kurze Zeit verschiedene neueste Blöcke, und die Kette gabelt sich (Kapitel 6).
 
-{/* ERGÄNZT gegenüber der bisherigen Web-Fassung: Ausbreitungszeit wie in der Arbeit (05_Bitcoin_Netzwerk.tex Z. 19, Decker/Wattenhofer 2013, S. 5: Median 6,5 s). Die Verbindung zur Gabelung steht so nicht an dieser Stelle der Arbeit; sie folgt aus Kapitel 6 (04_blockchain.tex, Forks und Reorganisation). */}
+{/* Wie in der Arbeit: 6,5 s Median (05_Bitcoin_Netzwerk.tex Z. 19, Decker/Wattenhofer 2013, S. 5); die Gabelung als Folge der Verzögerung steht in 04_blockchain.tex Z. 371. Fremdreview Opus 21.10.2026. */}
 
 **2. Daten prüfen.** Jeder Knoten prüft alles, was er bekommt, nach den Regeln des Bitcoin-Protokolls. Bei Transaktionen gehören dazu zum Beispiel diese Regeln:
 
@@ -52,8 +52,8 @@ Bei Blöcken prüft der Knoten unter anderem diese Punkte:
 - Die Merkle-Wurzel stimmt.
 - Der Zeitstempel ist plausibel: höchstens zwei Stunden in der Zukunft und jünger als der Median der letzten elf Blöcke (Kapitel 6).
 
-{/* KORRIGIERT gegenüber der Arbeit: „kleiner als das Target“ ersetzt durch „höchstens so groß wie“, Beleg in Kapitel 6 (Bitcoin Core src/pow.cpp, CheckProofOfWork). */}
-{/* ERGÄNZT gegenüber der Arbeit: Die Arbeit nennt beim Zeitstempel nur die Zwei-Stunden-Grenze; die Median-Regel steht wie in Kapitel 6. */}
+{/* Wie Arbeit 05_Bitcoin_Netzwerk.tex Z. 36: Block-ID höchstens so groß wie das Target (Bitcoin Core src/pow.cpp, CheckProofOfWork). Fremdreview Opus 21.10.2026. */}
+{/* ERGÄNZT: Die Arbeit nennt nur die Zwei-Stunden-Grenze (05_Bitcoin_Netzwerk.tex Z. 39, 04_blockchain.tex Z. 64). Median-Regel: Bitcoin Core validation.cpp, ContextualCheckBlockHeader („time-too-old“), Median der letzten 11 Blöcke (chain.h, nMedianTimeSpan). Fremdreview Opus 21.10.2026. */}
 
 **3. Die Blockchain speichern.** Ohne die Kette kann ein Knoten neue Daten nicht prüfen. Außerdem gibt er sie an neue Teilnehmer weiter, damit auch diese auf den aktuellen Stand kommen.
 
@@ -75,7 +75,7 @@ Einen Teil davon kann er zurückgewinnen. Das Whitepaper schlägt vor, Transakti
 
 SPV steht für Simplified Payment Verification, also vereinfachte Zahlungsprüfung. Ein SPV-Knoten speichert nur die Block-Header, nicht die Transaktionen. Das spart sehr viel Platz, zum Beispiel auf einem Handy.
 
-{/* ERGÄNZT: Das Beispiel Handy steht nicht in der Arbeit. */}
+{/* ERGÄNZT: Beispiel Handy steht nicht in der Arbeit; Beleg Antonopoulos S. 173 (SPV-Wallets auf Smartphones). Fremdreview Opus 21.10.2026. */}
 
 Will er wissen, ob eine Transaktion in einem Block steht, fragt er einen Full Node nach dem Merkle-Proof. Mit ihm rechnet er bis zur Merkle-Wurzel im Header hoch (Kapitel 2).
 
@@ -106,7 +106,7 @@ Mit allen Kapiteln zusammen lässt sich der Weg einer Zahlung verfolgen:
 6. Jeder Knoten prüft den Block, hängt ihn an seine Kette und aktualisiert seine UTXO-Menge.
 7. Der Empfänger wartet, bis einige weitere Blöcke darauf folgen. Warum, zeigt Kapitel 8.
 
-{/* ERGÄNZT: Diese Schrittfolge fasst Aussagen aus mehreren Kapiteln der Arbeit zusammen; als zusammenhängender Ablauf steht sie so nicht in der Arbeit. */}
+{/* Schrittfolge wie Arbeit 05_Bitcoin_Netzwerk.tex Z. 148, ergänzt um Kapitelverweise. Fremdreview Opus 21.10.2026. */}
 
 Die Demo spielt diesen Weg in einem kleinen Netz ab. Wallets sind Kreise, Knoten sind Sechsecke, und Miner sind Sechsecke mit Balken für ihre Rechenleistung. Orange Punkte sind Transaktionen, blaue Punkte sind Blöcke. Das farbige Kästchen neben „Höhe“ zeigt, welcher Miner den obersten Block dieses Knotens gefunden hat.
 

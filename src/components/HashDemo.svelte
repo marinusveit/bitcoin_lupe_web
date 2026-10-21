@@ -3,6 +3,12 @@
 
   const START_TEXT = 'Hochschule München';
 
+  interface Props {
+    /** HASH160 zusätzlich zeigen (Werkstatt); in Kapitel 1 aus, weil HASH160 dort erst am Ende erklärt wird. */
+    showHash160?: boolean;
+  }
+  let { showHash160 = false }: Props = $props();
+
   let text = $state(START_TEXT);
   let view = $state<'hex' | 'bits'>('hex');
 
@@ -106,11 +112,13 @@
     <p class="count">Hex-Zeichen: 64, Bits: 256</p>
   </div>
 
-  <div class="result">
-    <div class="result-head"><strong>HASH160</strong> <span class="note">RIPEMD-160 von SHA-256</span></div>
-    <p class="hash hex-out">{hex160}</p>
-    <p class="count">Hex-Zeichen: 40, Bits: 160</p>
-  </div>
+  {#if showHash160}
+    <div class="result">
+      <div class="result-head"><strong>HASH160</strong> <span class="note">RIPEMD-160 von SHA-256</span></div>
+      <p class="hash hex-out">{hex160}</p>
+      <p class="count">Hex-Zeichen: 40, Bits: 160</p>
+    </div>
+  {/if}
 
   <p class="hint">
     Die Ausgabe hat immer dieselbe Länge, egal ob du ein Wort oder einen ganzen Roman eingibst: 32 Byte,

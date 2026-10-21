@@ -32,7 +32,7 @@ Ein Opcode ist ein Befehl, der durch eine feste Zahl dargestellt wird. So steht 
 | `OP_EQUALVERIFY` | `0x88` | Vergleicht die beiden obersten Elemente und entfernt sie. Sind sie verschieden, bricht das Skript ab. |
 | `OP_CHECKSIG` | `0xac` | Prüft die Signatur mit dem öffentlichen Schlüssel. Gültig: legt 1 ab. Ungültig: legt 0 ab. |
 
-{/* ERGÄNZT: Hex-Bereich 0x01 bis 0x4b für OP_PUSHBYTES_X und das Entfernen der beiden Elemente bei OP_EQUALVERIFY stehen nicht ausdrücklich in der Arbeit (Quelle: Bitcoin-Wiki „Script“). */}
+{/* ERGÄNZT: Der Hex-Bereich 0x01 bis 0x4b für OP_PUSHBYTES_X steht nicht in der Arbeit (Beleg: Antonopoulos S. 317; Bitcoin Core script.h, OP_PUSHDATA1 = 0x4c). Dass OP_EQUALVERIFY beide Elemente entfernt, steht in 03_Skripte.tex Z. 101. Fremdreview Opus 21.10.2026. */}
 
 `OP_CHECKSIG` führt die Prüfung aus Kapitel 3 aus. Unterschrieben wird der Hashwert der Transaktionsdaten ohne die Signaturen. Deshalb kann niemand die Transaktion unterwegs ändern, ohne die Signatur ungültig zu machen.
 
@@ -123,7 +123,7 @@ Eine Adresse enthält den Schlüssel-Hash und eine Prüfsumme. Vertippst du dich
 
 Für eine P2PKH-Adresse hängt man drei Teile aneinander. Vorne steht die Versionsnummer, bei P2PKH `0x00`. Dann folgt der HASH160 des öffentlichen Schlüssels. Am Ende steht eine Prüfsumme. Die Prüfsumme sind die ersten 4 Bytes von HASH256 über Version und Schlüssel-Hash. Das Ganze wird mit Base58 kodiert. Base58 ist eine Schreibweise mit 58 Zeichen, bei der leicht verwechselbare Zeichen wie `0` und `O` fehlen.
 
-{/* ERGÄNZT: Die Erklärung, welche Zeichen in Base58 fehlen, steht nicht in der Arbeit. Korrigiert: Die Arbeit schreibt HASH256(Version + Schlüssel); die Prüfsumme wird über Version + HASH160(Schlüssel) gebildet, am Beispiel nachgerechnet. */}
+{/* ERGÄNZT: Welche Zeichen Base58 auslässt, steht nicht in der Arbeit (Beleg: Antonopoulos S. 67). Prüfsumme wie Arbeit 03_Skripte.tex Z. 318 bis 320, am Beispiel nachgerechnet (edfb4f06). Fremdreview Opus 21.10.2026. */}
 
 $$
 \begin{aligned}
