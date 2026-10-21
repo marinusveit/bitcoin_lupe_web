@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { isChainNode, type SimNode, type World } from '../../lib/sim';
+  import { isChainNode, knowsTx, type SimNode, type World } from '../../lib/sim';
   import { onActivate } from '../../lib/ui';
   import { minerColor, type Highlight } from './helpers';
 
@@ -57,7 +57,7 @@
       const tip = chain ? n.blocks[n.tip] : undefined;
       let knows = false;
       if (chain && highlight) {
-        knows = highlight.kind === 'tx' ? !!(n.mempool[highlight.id] || n.txIndex[highlight.id]) : !!n.blocks[highlight.id];
+        knows = highlight.kind === 'tx' ? knowsTx(n, highlight.id) : !!n.blocks[highlight.id];
       }
       const kindText = n.kind === 'wallet' ? 'Wallet' : n.kind === 'full' ? 'Full Node' : 'Miner';
       return {

@@ -1,6 +1,6 @@
 import type { ChainNode, MinerNode, Point, Result, SimEvent, SimParams, TxOutput, WalletNode, World } from './types';
 import { createGenesis, nextDifficulty } from './block';
-import { balances as nodeBalances, copyChainState, immatureOutpoints, initChainState, type Balance } from './node';
+import { balances as nodeBalances, copyChainState, immatureOutpoints, initChainState, spendableOf, type Balance } from './node';
 import { btcToSats, buildPayment, mempoolSpent, outpointKey, parseOutpoint } from './tx';
 import { collectEvents, describePayment, isChainNode, label, deliverMessages, sendMessage, withEvents } from './network';
 import { mineTick } from './mining';
@@ -10,11 +10,11 @@ import { DEFAULT_PARAMS, PRESETS, type PresetName, type PresetSpec } from './pre
 
 /**
  * Outpoints, die eine Wallet gerade nicht ausgeben kann: schon im Mempool ihres Knotens
- * ausgegeben oder in einer eigenen Transaktion, die noch zum Knoten unterwegs ist.
+ * ausgegeben oder in einer eigenen Transaktion, die noch zum Knoten unterwegs ist
+ * (unreife Coinbase-Outputs prüfen `spendableOf` und `sendTransaction` zusätzlich).
  */
-function lockedOutpoints(world: World, walletId: string, via: ChainNode): Set<string> {
+function pendingSpent(world: World, walletId: string, via: ChainNode): Set<string> {
   const locked = mempoolSpent(via.mempool);
-  for (const key of immatureOutpoints(via, world.params)) locked.add(key);
   for (const m of world.messagesInFlight) {
     if (m.kind === 'tx' && m.from === walletId) for (const i of m.payload.inputs) locked.add(outpointKey(i.txid, i.vout));
   }
@@ -30,10 +30,7 @@ export function spendableBalance(world: World, walletId: string): number | null 
   if (!w || w.kind !== 'wallet') return null;
   const via = chainNodeOf(world, w.id);
   if (!via) return null;
-  const locked = lockedOutpoints(world, w.id, via);
-  let sum = 0;
-  for (const [key, o] of Object.entries(via.utxo)) if (o.address === w.address && !locked.has(key)) sum += o.value;
-  return sum;
+  return spendableOf(via, w.address, world.params, pendingSpent(world, w.id, via)).sum;
 }
 
 /** Legt eine Welt aus einem Preset (Name oder eigene Beschreibung) an. */
@@ -137,7 +134,9 @@ export function sendTransaction(
     if (to.id === from.id) return { ok: false, error: 'Absender und Empfänger sind gleich' };
     const via = chainNodeOf(world, from.id);
     if (!via) return { ok: false, error: `${from.name} ist mit keinem Knoten verbunden` };
-    const pay = buildPayment(via.utxo, lockedOutpoints(world, from.id, via), from.address, to.address, amount, fee);
+    const locked = pendingSpent(world, from.id, via);
+    for (const key of immatureOutpoints(via, world.params)) locked.add(key);
+    const pay = buildPayment(via.utxo, locked, from.address, to.address, amount, fee);
     if (!pay.ok) return { ok: false, error: pay.error };
     emit({ kind: 'tx-created', text: `${from.name} sendet ${describePayment(world, pay.tx, from.address)}`, nodeId: from.id, txid: pay.tx.txid });
     sendMessage(world, 'tx', pay.tx, from.id, via.id);

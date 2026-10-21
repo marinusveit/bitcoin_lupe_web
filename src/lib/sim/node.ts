@@ -1,6 +1,6 @@
 import type { Block, ChainNode, FullNode, SimParams, Tx, UtxoSet } from './types';
 import { hashHeader, hexLeadingZeroBits, merkleRoot, nextDifficulty, subsidy } from './block';
-import { applyTx, computeTxid, isCoinbase, mempoolSpent, outpointKey, spendableFrom, sumOutputs, txFee, validateTx, type Maturity } from './tx';
+import { applyTx, computeTxid, isCoinbase, mempoolSpent, outpointKey, shortHash, spendableFrom, sumOutputs, txFee, validateTx, type Maturity } from './tx';
 
 export type ChainState = Pick<FullNode, 'mempool' | 'blocks' | 'work' | 'tip' | 'utxo' | 'txIndex' | 'orphans'>;
 
@@ -87,7 +87,7 @@ export function checkBlockTxs(block: Block, utxo: UtxoSet, params: SimParams): s
   for (const tx of rest) {
     if (isCoinbase(tx)) return 'Mehr als eine Coinbase im Block';
     const err = validateTx(tx, utxo, undefined, maturity);
-    if (err) return `Transaktion ${tx.txid.slice(0, 6)}… ungültig: ${err}`;
+    if (err) return `Transaktion ${shortHash(tx.txid)} ungültig: ${err}`;
     fees += txFee(tx, utxo);
     applyTx(utxo, tx);
   }
@@ -152,7 +152,7 @@ export function addBlock(node: ChainState, block: Block, params: SimParams): Cha
   const maturity = nextBlockMaturity(node, params);
   const dropped: Tx[] = [];
   for (const tx of candidates) {
-    if (node.txIndex[tx.txid] || node.mempool[tx.txid]) continue;
+    if (knowsTx(node, tx.txid)) continue;
     if (validateTx(tx, work, undefined, maturity) === null) {
       node.mempool[tx.txid] = tx;
       applyTx(work, tx);
@@ -176,6 +176,7 @@ export function withPendingOutputs(utxo: UtxoSet, txs: Tx[]): UtxoSet {
 /** Entfernt Mempool-Transaktionen, deren Inputs weder unverbraucht noch Outputs früherer Mempool-Transaktionen sind. */
 function pruneMempool(node: ChainState): Tx[] {
   const dropped: Tx[] = [];
+  if (Object.keys(node.mempool).length === 0) return dropped;
   const work: UtxoSet = { ...node.utxo };
   for (const tx of Object.values(node.mempool)) {
     if (tx.inputs.some((i) => !work[outpointKey(i.txid, i.vout)])) {
@@ -201,6 +202,29 @@ export function immatureOutpoints(node: ChainState, params: SimParams): Set<stri
   return out;
 }
 
+/**
+ * Ausgebbares Guthaben einer Adresse für den nächsten Block in einem Durchlauf: ohne `locked` und ohne
+ * unreife Coinbase-Outputs. `nextMature` ist der früheste Block, ab dem ein unreifer Output ausgebbar
+ * wird (Infinity, wenn es keinen gibt).
+ */
+export function spendableOf(
+  node: ChainState,
+  address: string,
+  params: SimParams,
+  locked: Set<string>,
+): { sum: number; nextMature: number } {
+  const { height, blocks } = nextBlockMaturity(node, params);
+  let sum = 0;
+  let nextMature = Infinity;
+  for (const [key, o] of Object.entries(node.utxo)) {
+    if (o.address !== address || locked.has(key)) continue;
+    const from = spendableFrom(o, blocks);
+    if (height < from) nextMature = Math.min(nextMature, from);
+    else sum += o.value;
+  }
+  return { sum, nextMature };
+}
+
 /** Prüft eine Transaktion für den Mempool. `null` = gültig. */
 export function checkMempoolTx(node: ChainState, tx: Tx, params: SimParams): string | null {
   if (isCoinbase(tx)) return 'Coinbase darf nicht einzeln verschickt werden';
@@ -217,6 +241,7 @@ export function selectTransactions(
   max: number,
   maturity: Maturity,
 ): { txs: Tx[]; fees: number } {
+  if (candidates.length === 0) return { txs: [], fees: 0 };
   const view = withPendingOutputs(utxo, candidates);
   const withFee = candidates
     .map((tx) => ({ tx, fee: txFee(tx, view) }))
@@ -267,6 +292,11 @@ export function balances(node: ChainState): Record<string, Balance> {
     applyTx(work, tx);
   }
   return out;
+}
+
+/** Kennt der Knoten die Transaktion (im Mempool oder in der besten Kette)? */
+export function knowsTx(node: ChainState, txid: string): boolean {
+  return Boolean(node.mempool[txid] || node.txIndex[txid]);
 }
 
 /** Anzahl Bestätigungen einer Transaktion in der besten Kette (0 = unbestätigt oder unbekannt). */

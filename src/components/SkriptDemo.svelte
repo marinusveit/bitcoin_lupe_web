@@ -4,8 +4,6 @@
   import { flip } from 'svelte/animate';
   import {
     execute,
-    hash160Hex,
-    hexToBytes,
     p2pkhScriptPubKey,
     p2pkhScriptSig,
     p2pkScriptPubKey,
@@ -16,6 +14,7 @@
     sha256Hex,
     signMessage,
     type ScriptResult,
+    pubKeyHash,
   } from '../lib';
   import { motionAllowed } from '../lib/ui';
 
@@ -42,8 +41,8 @@
     [mallorySig, 'Signatur (Mallory)'],
     [tampered(aliceSig), 'Signatur (verfälscht)'],
     [tampered(mallorySig), 'Signatur (verfälscht)'],
-    [hash160Hex(hexToBytes(alicePub)), 'HASH160 (Alice)'],
-    [hash160Hex(hexToBytes(malloryPub)), 'HASH160 (Mallory)'],
+    [pubKeyHash(alicePub), 'HASH160 (Alice)'],
+    [pubKeyHash(malloryPub), 'HASH160 (Mallory)'],
     [MSG, 'Nachrichten-Hash'],
   ]);
 

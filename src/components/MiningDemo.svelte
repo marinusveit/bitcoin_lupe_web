@@ -133,19 +133,14 @@
           const seconds = outcome.elapsedMs / 1000;
           const find = { zeros: n, iterations: outcome.iterations, seconds, nonce: outcome.nonce, hash: outcome.hash };
           lastFind = find;
-          // Anzeige auf den Endstand setzen; der letzte Fortschrittsbericht liegt vor dem Treffer.
-          iterations = outcome.iterations;
-          elapsed = seconds;
-          rate = rateOf(outcome.iterations, outcome.elapsedMs);
-          currentNonce = outcome.nonce;
-          currentHash = outcome.hash;
-          if (outcome.zeroHist) zeroHist = outcome.zeroHist;
+          // Zähler, Hash und Histogramm hat schon onProgress mit der Treffer-Nachricht gesetzt.
           history = [find, ...history].slice(0, 10);
         } else if (outcome.status === 'exhausted') {
           error = 'Alle 4,3 Milliarden Nonces probiert, kein Treffer. Starte neu, dann gilt ein neuer Zeitstempel.';
         }
       })
       .catch((e: unknown) => {
+        if (handle !== h) return;
         finish();
         error = `Fehler im Mining-Worker: ${e instanceof Error ? e.message : String(e)}`;
       });

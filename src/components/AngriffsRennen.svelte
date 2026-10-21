@@ -65,7 +65,7 @@
 
   function startRace() {
     stopTimer();
-    const r = simulateRace(q, z, { giveUpDeficit: DEFAULT_GIVE_UP_DEFICIT });
+    const r = simulateRace(q, z);
     race = r;
     if (!motion) {
       shown = r.steps.length;
@@ -101,7 +101,7 @@
     stopTimer();
     race = null;
     shown = 0;
-    for (let i = 0; i < n; i++) finish(simulateRace(q, z, { giveUpDeficit: DEFAULT_GIVE_UP_DEFICIT }));
+    for (let i = 0; i < n; i++) finish(simulateRace(q, z));
   }
 
   function resetTally() {

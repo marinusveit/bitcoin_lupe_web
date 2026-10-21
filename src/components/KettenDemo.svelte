@@ -10,8 +10,10 @@
   const ZEROS = '0000';
   /** Eine Nonce ist eine ganze Zahl ab 0; leere, negative und gebrochene Eingaben werden so gelesen. */
   const cleanNonce = (nonce: number | null) => Math.max(0, Math.trunc(nonce || 0));
+  /** Blockinhalt vor der Nonce; Hash und Mining-Suche nutzen dasselbe Format. */
+  const prefixOf = (height: number, prev: string, data: string) => `${height}|${prev}|${data}|`;
   const hashOf = (height: number, prev: string, data: string, nonce: number | null) =>
-    sha256Hex(`${height}|${prev}|${data}|${cleanNonce(nonce)}`);
+    sha256Hex(prefixOf(height, prev, data) + cleanNonce(nonce));
 
   // Vorab gefundene Nonces, damit die Kette beim Laden sofort gültig ist.
   const START_DATA: Block[] = [
@@ -59,7 +61,7 @@
     mining = i;
     tries = 0;
     // Die Suche läuft im Web Worker, damit die Seite bedienbar bleibt.
-    const h = startTextMining(`${i + 1}|${chain[i]!.prev}|${block.data}|`, ZEROS.length, (p) => (tries = p.iterations));
+    const h = startTextMining(prefixOf(i + 1, chain[i]!.prev, block.data), ZEROS.length, (p) => (tries = p.iterations));
     handle = h;
     h.promise
       .then((outcome) => {

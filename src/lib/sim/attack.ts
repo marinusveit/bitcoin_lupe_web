@@ -1,7 +1,8 @@
 import type { AttackState, MinerNode, Result, SimEvent, World } from './types';
-import { btcToSats, buildPayment, formatBtc, makeTx, mempoolSpent, spendableFrom, sumOutputs } from './tx';
+import { btcToSats, buildPayment, formatBtc, makeTx, mempoolSpent, sumOutputs } from './tx';
 import { PRESETS } from './presets';
-import { confirmations, immatureOutpoints } from './node';
+import { givesUp } from '../nakamoto';
+import { confirmations, immatureOutpoints, spendableOf } from './node';
 import { collectEvents, isChainNode, label, receiveBlock, receiveTx, withEvents, type Emit } from './network';
 
 function getMiner(world: World, id: string): MinerNode | null {
@@ -97,12 +98,13 @@ function lockedForMiner(world: World, miner: MinerNode): Set<string> {
  */
 export function attackBudget(world: World, minerId: string): number {
   const miner = getMiner(world, minerId);
-  if (!miner) return 0;
-  const locked = lockedForMiner(world, miner);
-  let sum = 0;
-  for (const [key, o] of Object.entries(miner.utxo)) if (o.address === miner.address && !locked.has(key)) sum += o.value;
+  return miner ? budgetOf(world, miner).budget : 0;
+}
+
+function budgetOf(world: World, miner: MinerNode): { budget: number; nextMature: number } {
+  const { sum, nextMature } = spendableOf(miner, miner.address, world.params, mempoolSpent(miner.mempool));
   const cap = btcToSats(PRESETS.attack.attack!.amount);
-  return Math.max(0, Math.min(cap, sum - world.params.defaultFee));
+  return { budget: Math.max(0, Math.min(cap, sum - world.params.defaultFee)), nextMature };
 }
 
 /**
@@ -112,13 +114,9 @@ export function attackBudget(world: World, minerId: string): number {
 export function attackBlocker(world: World, minerId: string): string {
   const miner = getMiner(world, minerId);
   if (!miner) return 'Angreifer muss ein Miner sein';
-  if (attackBudget(world, minerId) > 0) return '';
-  let first = Infinity;
-  for (const key of immatureOutpoints(miner, world.params)) {
-    const o = miner.utxo[key]!;
-    if (o.address === miner.address) first = Math.min(first, spendableFrom(o, world.params.coinbaseMaturity));
-  }
-  return first < Infinity ? `braucht Guthaben: Blockbelohnung ab Block ${first} ausgebbar` : 'braucht Guthaben: erst einen Block finden';
+  const { budget, nextMature } = budgetOf(world, miner);
+  if (budget > 0) return '';
+  return nextMature < Infinity ? `braucht Guthaben: Blockbelohnung ab Block ${nextMature} ausgebbar` : 'braucht Guthaben: erst einen Block finden';
 }
 
 /**
@@ -227,7 +225,7 @@ export function attackTick(world: World, emit: Emit): void {
       world.attack!.conf = conf;
       emit({ kind: 'attack-lead', text: `Private Kette des Angreifers: ${leadText(z)}${attackWaitText(world)}`, nodeId: node.id });
     }
-    if (z <= -world.params.attackGiveUpDeficit) {
+    if (givesUp(-z, world.params.attackGiveUpDeficit)) {
       node.privateChain = [];
       if (attacking) {
         world.attack!.status = 'abandoned';

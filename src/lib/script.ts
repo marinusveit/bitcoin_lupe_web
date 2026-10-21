@@ -1,5 +1,5 @@
 import { bytesToHex, hash160Hex, hexToBytes, sha256Hex } from './hash';
-import { verifySignature } from './keys';
+import { pubKeyHash, verifySignature } from './keys';
 
 /**
  * Mini-Interpreter für Bitcoin Script. Ein Skript ist eine Liste von Tokens: Opcodes wie
@@ -97,7 +97,7 @@ export function p2pkScriptSig(sigHex: string): string[] {
 
 /** Sperr-Skript Pay-to-Public-Key-Hash; nimmt einen Public Key oder direkt dessen HASH160 (40 Hex). */
 export function p2pkhScriptPubKey(pubOrHash: string): string[] {
-  const hash = pubOrHash.length === 40 ? pubOrHash.toLowerCase() : hash160Hex(hexToBytes(pubOrHash));
+  const hash = pubOrHash.length === 40 ? pubOrHash.toLowerCase() : pubKeyHash(pubOrHash);
   return ['OP_DUP', 'OP_HASH160', hash, 'OP_EQUALVERIFY', 'OP_CHECKSIG'];
 }
 

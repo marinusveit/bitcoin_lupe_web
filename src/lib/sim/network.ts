@@ -1,5 +1,5 @@
 import type { Block, ChainNode, SimEvent, SimNode, Tx, World } from './types';
-import { addBlock, checkBlock, checkMempoolTx } from './node';
+import { addBlock, checkBlock, checkMempoolTx, knowsTx } from './node';
 import { formatBtc, shortHash } from './tx';
 
 /** Ereignis-Sammler eines Aufrufs; alles landet zusätzlich in `world.log`. */
@@ -88,7 +88,7 @@ export function addressName(world: World, address: string): string {
 
 /** Nimmt eine Transaktion entgegen, prüft sie und leitet sie weiter. */
 export function receiveTx(world: World, node: ChainNode, tx: Tx, from: string, emit: Emit): boolean {
-  if (node.mempool[tx.txid] || node.txIndex[tx.txid]) return false;
+  if (knowsTx(node, tx.txid)) return false;
   const err = checkMempoolTx(node, tx, world.params);
   if (err) {
     emit({ kind: 'tx-rejected', text: `${label(node)} lehnt Transaktion ${shortHash(tx.txid)} ab: ${err}`, nodeId: node.id, txid: tx.txid });

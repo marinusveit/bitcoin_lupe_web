@@ -121,6 +121,11 @@ export function base58CheckDecode(text: string): Uint8Array {
   return payload;
 }
 
+/** HASH160 eines Public Keys in Hex (gehasht werden die Bytes, nicht der Hex-Text). */
+export function pubKeyHash(pubHex: string): string {
+  return bytesToHex(hash160Bytes(hexToBytes(pubHex)));
+}
+
 /** Bildet die P2PKH-Adresse (Mainnet, Versionsbyte 0x00) zu einem Public Key in Hex. */
 export function addressP2PKH(pubHex: string): string {
   const payload = new Uint8Array(21);

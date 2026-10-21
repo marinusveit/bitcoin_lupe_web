@@ -120,6 +120,11 @@ export interface RaceOptions {
   maxSteps?: number;
 }
 
+/** Gibt der Angreifer bei diesem Rückstand (Blöcke) auf? Gilt für `simulateRace` und den Simulator. */
+export function givesUp(deficit: number, limit: number): boolean {
+  return deficit >= limit;
+}
+
 /**
  * Spielt ein einzelnes Wettrennen durch: Block für Block findet mit Wahrscheinlichkeit q der
  * Angreifer und sonst ein ehrlicher Miner den nächsten Block. Der Händler liefert, sobald die
@@ -140,7 +145,7 @@ export function simulateRace(q: number, z: number, options: RaceOptions = {}): R
   // Erfolg nach jedem Schritt prüfen, auch nach dem letzten erlaubten (sonst zählt ein Aufholen
   // im Schritt maxSteps als aufgegeben).
   while (!caughtUp() && steps.length < maxSteps) {
-    if (honest - attacker >= giveUp) break;
+    if (givesUp(honest - attacker, giveUp)) break;
     const who: RaceStep = random() < q ? 'attacker' : 'honest';
     steps.push(who);
     if (who === 'honest') honest++;

@@ -201,8 +201,6 @@
   const X0 = -Math.cbrt(CURVE_B);
   const sx = (x: number) => ((x - X_MIN) / (X_MAX - X_MIN)) * RW;
   const sy = (y: number) => RH / 2 - (y / Y_MAX) * (RH / 2);
-  const ux = (px: number) => X_MIN + (px / RW) * (X_MAX - X_MIN);
-  const uy = (py: number) => ((RH / 2 - py) / (RH / 2)) * Y_MAX;
   const f = curveYReal;
 
   interface RealPoint {

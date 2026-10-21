@@ -6,7 +6,6 @@ import { merkleRoot as bitcoinMerkleRoot } from '../merkle';
 import type { Block, SimParams, Tx } from './types';
 import { makeTx } from './tx';
 
-export { ZERO_HASH };
 
 /**
  * Merkle-Wurzel über die TxIDs in Anzeige-Reihenfolge, dieselbe Rechnung wie in Kapitel 2

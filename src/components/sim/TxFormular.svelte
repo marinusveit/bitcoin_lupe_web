@@ -5,6 +5,8 @@
     confirmations,
     formatBtc,
     isChainNode,
+    knowsTx,
+    label,
     sendTransaction,
     shortHash,
     spendableBalance,
@@ -36,7 +38,7 @@
     const nodes = Object.values(world.nodes);
     return {
       senders: nodes.filter((n) => n.kind === 'wallet').map((n) => ({ id: n.id, name: n.name })),
-      receivers: nodes.filter((n) => n.kind !== 'full').map((n) => ({ id: n.id, name: n.kind === 'miner' ? `Miner ${n.name}` : n.name })),
+      receivers: nodes.filter((n) => n.kind !== 'full').map((n) => ({ id: n.id, name: label(n) })),
     };
   });
 
@@ -61,7 +63,7 @@
     void version;
     if (!tracked || tracked.world !== world) return null;
     const chainNodes = Object.values(world.nodes).filter(isChainNode);
-    const known = chainNodes.filter((n) => n.mempool[tracked!.txid] || n.txIndex[tracked!.txid]).length;
+    const known = chainNodes.filter((n) => knowsTx(n, tracked!.txid)).length;
     const receiver = chainNodeOf(world, tracked.to);
     const conf = receiver ? confirmations(receiver, tracked.txid) : 0;
     const inBlock = receiver && conf > 0 ? receiver.blocks[receiver.txIndex[tracked.txid]!]!.height : null;

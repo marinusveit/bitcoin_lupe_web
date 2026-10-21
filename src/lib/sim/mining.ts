@@ -5,6 +5,7 @@ import { applyTx, makeTx, txFee, validateTx } from './tx';
 import { blockLabel, collectEvents, label, receiveBlock, type Emit } from './network';
 import { isActiveAttacker } from './attack';
 import { nextRandom } from './rng';
+import { fmtNumber } from '../format';
 
 /** Findet einen Block im eigenen Knoten oder in der privaten Kette. */
 function lookup(miner: MinerNode): (hash: string) => Block | undefined {
@@ -97,7 +98,7 @@ export function produceBlock(world: World, miner: MinerNode, emit: Emit): Block 
  * Difficulty die erwartete Rechenarbeit je Block (Fundchance je Tick = Hashrate / Difficulty).
  */
 export function formatDifficulty(d: number, start: number): string {
-  return (d / start).toLocaleString('de-DE', { maximumFractionDigits: 2 });
+  return fmtNumber(d / start, 2);
 }
 
 /** Ein Tick Mining: je Miner ein Bernoulli-Versuch mit p = hashrate / difficulty. */

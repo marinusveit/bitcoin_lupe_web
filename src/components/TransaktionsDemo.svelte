@@ -5,8 +5,6 @@
     execute,
     fee as txFee,
     fmtNumber,
-    hash160Hex,
-    hexToBytes,
     INITIAL_SUBSIDY_SAT,
     outpointKey,
     parseOutpoint,
@@ -21,6 +19,7 @@
     type Transaction,
     type TxOutput,
     type UtxoSet,
+    pubKeyHash,
   } from '../lib';
 
   interface Person {
@@ -37,7 +36,7 @@
     { name: 'Carol', priv: 'c0'.repeat(32) },
   ].map((p) => {
     const pub = publicKey(p.priv);
-    return { ...p, pub, pkh: hash160Hex(hexToBytes(pub)) };
+    return { ...p, pub, pkh: pubKeyHash(pub) };
   });
 
   /** Dust-Grenze für P2PKH-Outputs (Bitcoin Core `GetDustThreshold`): kleinere Outputs leiten Knoten nicht weiter. */
@@ -536,7 +535,6 @@
   .meta dd { margin: 0; min-width: 0; }
   .people { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); }
   .person .head { display: flex; justify-content: space-between; gap: 0.5rem; border-bottom: 2px solid var(--fg); padding-bottom: 0.3rem; }
-  .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
   .history ol { margin: 0.5rem 0 0; padding-left: 1.4rem; }
   .history li { margin-bottom: 0.2rem; }
   @media (max-width: 560px) {
