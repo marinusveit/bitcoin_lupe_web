@@ -78,8 +78,8 @@ export interface FullNode extends NodeBase {
   utxo: UtxoSet;
   /** TxID → Blockhash für alle Transaktionen der besten Kette. */
   txIndex: Record<string, string>;
-  /** Blöcke, deren Vorgänger noch fehlt. */
-  orphans: Record<string, Block>;
+  /** Blöcke, deren Vorgänger noch fehlt, mit dem Peer, von dem sie kamen (für die spätere Weiterleitung). */
+  orphans: Record<string, { block: Block; from: string }>;
 }
 
 export interface MinerNode extends Omit<FullNode, 'kind'> {

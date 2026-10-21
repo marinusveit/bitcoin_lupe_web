@@ -35,6 +35,8 @@
   let announce = $state('');
   /** Verteilung aller Versuche des laufenden oder letzten Laufs nach führenden Null-Hexzeichen. */
   let zeroHist: number[] = $state([]);
+  /** Stufe des Laufs, aus dem `zeroHist` stammt. */
+  let runZeros = $state(START_ZEROS);
 
   let handle: MiningHandle | null = null;
 
@@ -98,6 +100,7 @@
   function start() {
     clearRun();
     const n = zeros;
+    runZeros = n;
     announce = `Mining gestartet, Stufe ${n}.`;
     const t = target;
     const header: BlockHeader = {
@@ -171,8 +174,8 @@
 
   onDestroy(stop);
 
-  /** Stufe, für die die Balken gelten (während des Laufs der Regler, danach der Fund). */
-  const histZeros = $derived(lastFind && !running ? lastFind.zeros : zeros);
+  /** Stufe, für die die Balken gelten: die des Laufs, solange seine Daten zu sehen sind, sonst der Regler. */
+  const histZeros = $derived(zeroHist.length > 0 ? runZeros : zeros);
   const histTotal = $derived(zeroHist.reduce((a, b) => a + b, 0));
   /** Balken 0 bis mindestens zur Schwierigkeit; darüber nur, wenn es Treffer gab. */
   const bars = $derived.by(() => {

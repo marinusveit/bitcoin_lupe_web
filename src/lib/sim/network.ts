@@ -108,7 +108,7 @@ export function receiveBlock(world: World, node: ChainNode, block: Block, from: 
   if (node.blocks[block.hash]) return false;
   if (!node.blocks[block.prevHash]) {
     if (!node.orphans[block.hash]) {
-      node.orphans[block.hash] = block;
+      node.orphans[block.hash] = { block, from };
       emit({ kind: 'block-parked', text: `${label(node)} parkt ${blockLabel(block)}: Vorgängerblock noch unbekannt`, nodeId: node.id, blockHash: block.hash });
     }
     return false;
@@ -149,9 +149,9 @@ export function receiveBlock(world: World, node: ChainNode, block: Block, from: 
   broadcast(world, node, 'block', block, from);
   // Wartende Kinder dieses Blocks nachholen.
   for (const orphan of Object.values(node.orphans)) {
-    if (orphan.prevHash === block.hash) {
-      delete node.orphans[orphan.hash];
-      receiveBlock(world, node, orphan, from, emit);
+    if (orphan.block.prevHash === block.hash) {
+      delete node.orphans[orphan.block.hash];
+      receiveBlock(world, node, orphan.block, orphan.from, emit);
     }
   }
   return true;

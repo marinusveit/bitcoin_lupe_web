@@ -26,6 +26,7 @@
   let blocks: Block[] = $state(startChain());
   let mining: number | null = $state(null);
   let tries = $state(0);
+  let error = $state('');
   let handle: MiningHandle | null = null;
 
   /**
@@ -54,17 +55,25 @@
   function mine(i: number) {
     if (mining !== null) return;
     const block = blocks[i]!;
+    error = '';
     mining = i;
     tries = 0;
     // Die Suche läuft im Web Worker, damit die Seite bedienbar bleibt.
     const h = startTextMining(`${i + 1}|${chain[i]!.prev}|${block.data}|`, ZEROS.length, (p) => (tries = p.iterations));
     handle = h;
-    h.promise.then((outcome) => {
-      if (handle !== h) return;
-      handle = null;
-      mining = null;
-      if (outcome.status === 'found') block.nonce = outcome.nonce;
-    });
+    h.promise
+      .then((outcome) => {
+        if (handle !== h) return;
+        handle = null;
+        mining = null;
+        if (outcome.status === 'found') block.nonce = outcome.nonce;
+      })
+      .catch((e: unknown) => {
+        if (handle !== h) return;
+        handle = null;
+        mining = null;
+        error = `Fehler im Mining-Worker: ${e instanceof Error ? e.message : String(e)}`;
+      });
   }
 
   function stop() {
@@ -75,6 +84,7 @@
 
   function reset() {
     stop();
+    error = '';
     tries = 0;
     blocks = startChain();
   }
@@ -96,6 +106,7 @@
     </p>
     <button class="reset" onclick={reset}>Zurücksetzen</button>
   </div>
+  {#if error}<p class="error" role="alert">{error}</p>{/if}
 
   <div class="chain" role="list" aria-label="Blockkette">
     {#each blocks as block, i (i)}
@@ -157,6 +168,7 @@
 </div>
 
 <style>
+  .error { color: var(--danger); margin: 0.5rem 0 0; font-weight: 600; }
   .demo { display: grid; gap: 1rem; }
   .count { margin: 0; font-size: 1.05rem; color: var(--danger); }
   .count.ok { color: var(--ok); }

@@ -63,6 +63,7 @@ export function verifySignature(pubHex: string, msgHashHex: string, sigHex: stri
       lowS: false,
     });
   } catch {
+    // silent-catch: Nicht dekodierbare Signatur- oder Schlüsselbytes sind für OP_CHECKSIG wie in Bitcoin Core nur „falsch“.
     return false;
   }
 }

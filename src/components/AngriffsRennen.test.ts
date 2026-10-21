@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/svelte';
-import AngriffsRennen, { catchUpChance } from './AngriffsRennen.svelte';
+import AngriffsRennen from './AngriffsRennen.svelte';
+import { catchUpChance } from '../lib/nakamoto';
 
 describe('AngriffsRennen: Aufholchance (q/p)^Rückstand', () => {
   it('rechnet bei 30 % und einem Block Rückstand 3/7', () => {

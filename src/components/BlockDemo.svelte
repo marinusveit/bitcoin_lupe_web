@@ -107,9 +107,10 @@
   }
 
   function addTx() {
-    // Neue Beispiel-TxID: Ziffernfolge, damit das Feld gültig ist und sich die Wurzel ändert.
-    const n = txids.length + 1;
-    txids = [...txids, String(n).repeat(64)];
+    // Neue Beispiel-TxID: Ziffernfolge, damit das Feld gültig ist und sich die Wurzel ändert; nie doppelt.
+    let d = 2;
+    while (txids.includes(String(d).repeat(64))) d++;
+    txids = [...txids, String(d).repeat(64)];
   }
 </script>
 
@@ -127,7 +128,7 @@
         <div class="txrow">
           {#if i === 0}<span class="tag">Coinbase</span>{/if}
           <input type="text" class="hash" bind:value={txids[i]} aria-label={i === 0 ? 'TxID 1 (Coinbase)' : `TxID ${i + 1}`} spellcheck="false" />
-          {#if txids.length > 1}
+          {#if i > 0}
             <button type="button" class="small-btn" onclick={() => (txids = txids.filter((__, j) => j !== i))} aria-label="TxID {i + 1} entfernen">Entfernen</button>
           {/if}
         </div>

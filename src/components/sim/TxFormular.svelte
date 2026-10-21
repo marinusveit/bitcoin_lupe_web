@@ -25,9 +25,9 @@
   let amount = $state(2);
   let fee = $state(0.1);
   /** Letzte Meldung; wie bei `tracked` merkt sie sich die Welt, damit „Zurücksetzen“ sie löscht (sim-08). */
-  type Message = { ok: boolean; text: string; world: World | null };
+  type Message = { ok: boolean; text: string; world: World };
   let message = $state.raw<Message | null>(null);
-  const shownMessage = $derived(message && (message.world === null || message.world === world) ? message : null);
+  const shownMessage = $derived(message?.world === world ? message : null);
   /** Zuletzt gesendete Zahlung; `world` merkt sich die Welt, damit „Zurücksetzen“ die Verfolgung beendet. */
   let tracked: { txid: string; to: string; toName: string; world: World } | null = $state.raw(null);
 
@@ -71,11 +71,11 @@
   function submit(e: SubmitEvent) {
     e.preventDefault();
     if (!(amount > 0)) {
-      message = { ok: false, text: 'Der Betrag muss größer als 0 sein.', world: null };
+      message = { ok: false, text: 'Der Betrag muss größer als 0 sein.', world };
       return;
     }
     if (!(fee >= 0)) {
-      message = { ok: false, text: 'Die Gebühr darf nicht negativ sein.', world: null };
+      message = { ok: false, text: 'Die Gebühr darf nicht negativ sein.', world };
       return;
     }
     const needed = btcToSats(amount) + btcToSats(fee);

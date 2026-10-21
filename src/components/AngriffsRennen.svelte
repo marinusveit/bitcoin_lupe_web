@@ -1,7 +1,3 @@
-<script lang="ts" module>
-  export { catchUpChance } from '../lib/nakamoto';
-</script>
-
 <script lang="ts">
   import { onDestroy } from 'svelte';
   import {

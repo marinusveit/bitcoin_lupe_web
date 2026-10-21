@@ -93,7 +93,14 @@ function getWorker(): Worker {
 
 function runWorker(request: StartRequest, onProgress: (progress: MiningWorkerResponse) => void): MiningHandle {
   const id = ++lastRunId;
-  const worker = getWorker();
+  let worker: Worker;
+  try {
+    worker = getWorker();
+  } catch (e) {
+    // Etwa bei file:// oder gesperrten Workern: als abgelehntes Promise melden, damit die Demo den Fehler zeigt.
+    const error = new Error(`Mining-Worker lässt sich nicht starten: ${e instanceof Error ? e.message : String(e)}`);
+    return { promise: Promise.reject(error), cancel: () => {} };
+  }
   let finish: (outcome: MiningOutcome) => void = () => {};
   let fail: (error: Error) => void = () => {};
   const promise = new Promise<MiningOutcome>((resolve, reject) => {
