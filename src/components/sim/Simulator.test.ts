@@ -47,4 +47,15 @@ describe('Simulator', () => {
     await fireEvent.click(screen.getByRole('checkbox', { name: 'Weiterleitungen zeigen' }));
     expect(screen.getAllByText(/nimmt Transaktion .* in den Mempool/).length).toBeGreaterThan(0);
   });
+
+  it('zeigt im geführten Einstieg nur die erste Aufgabe und im freien Modus alles', async () => {
+    render(Simulator, { guided: true });
+    expect(screen.getByRole('button', { name: 'Netz starten' })).toBeTruthy();
+    expect(screen.queryByLabelText('Szenario')).toBeNull();
+    expect(screen.queryByText('Gesamt-Hashrate')).toBeNull();
+    await fireEvent.click(screen.getByRole('button', { name: /^Frei/ }));
+    expect(screen.getByLabelText('Szenario')).toBeTruthy();
+    expect(screen.getByText('Gesamt-Hashrate')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Start' })).toBeTruthy();
+  });
 });

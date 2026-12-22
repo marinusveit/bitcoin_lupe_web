@@ -18,8 +18,12 @@
     world: World;
     version: number;
     onmutate: () => void;
+    /** Meldet eine angenommene Zahlung (TxID und Empfänger). */
+    onsent?: (txid: string, to: string) => void;
+    /** Für die Aufgaben: Alice zahlt, die Gebühr ist fest, ohne Verfolgung unter dem Formular. */
+    einfach?: boolean;
   }
-  let { world, version, onmutate }: Props = $props();
+  let { world, version, onmutate, onsent, einfach = false }: Props = $props();
 
   const uid = $props.id();
   let from = $state('alice');
@@ -41,6 +45,8 @@
       receivers: nodes.filter((n) => n.kind !== 'full').map((n) => ({ id: n.id, name: label(n) })),
     };
   });
+
+  const empfaenger = $derived(einfach ? options.receivers.filter((o) => o.id !== from && world.nodes[o.id]?.kind === 'wallet') : options.receivers);
 
   const available = $derived.by(() => {
     void version;
@@ -98,12 +104,14 @@
       message = { ok: false, text: `Nicht gesendet: ${res.error}.`, world };
     }
     onmutate();
+    if (res.ok) onsent?.(res.value, to);
   }
 </script>
 
-<form class="card txform" onsubmit={submit} aria-labelledby="tx-titel-{uid}">
-  <h3 id="tx-titel-{uid}">Neue Transaktion</h3>
+<form class="txform" class:card={!einfach} class:einfach onsubmit={submit} aria-labelledby="tx-titel-{uid}">
+  <h3 id="tx-titel-{uid}" class:visually-hidden={einfach}>Neue Transaktion</h3>
   <div class="felder">
+    {#if !einfach}
     <div class="feld">
       <label for="from-{uid}">Von</label>
       <select id="from-{uid}" bind:value={from}>
@@ -112,10 +120,11 @@
         {/each}
       </select>
     </div>
+    {/if}
     <div class="feld">
       <label for="to-{uid}">An</label>
       <select id="to-{uid}" bind:value={to}>
-        {#each options.receivers as o (o.id)}
+        {#each empfaenger as o (o.id)}
           <option value={o.id}>{o.name}</option>
         {/each}
       </select>
@@ -124,26 +133,28 @@
       <label for="amount-{uid}">Betrag (BTC)</label>
       <input id="amount-{uid}" type="number" min="0.00000001" step="any" bind:value={amount} required />
     </div>
+    {#if !einfach}
     <div class="feld">
       <label for="fee-{uid}">Gebühr (BTC)</label>
       <input id="fee-{uid}" type="number" min="0" step="any" bind:value={fee} required />
     </div>
+    {/if}
   </div>
   <div class="senden">
     <button type="submit" class="primary">Senden</button>
     {#if available !== null}
       <span class="verfuegbar">
-        verfügbar: {formatBtc(available)}
-        {#if incoming > 0}
+        {einfach ? `Alice hat ${formatBtc(available)}. Dazu kommen ${formatBtc(btcToSats(fee))} Gebühr für den Miner.` : `verfügbar: ${formatBtc(available)}`}
+        {#if incoming > 0 && !einfach}
           <span class="unbestaetigt">(+{formatBtc(incoming)} unbestätigt; in diesem Simulator erst ausgebbar, wenn die Zahlung in einem Block steht)</span>
         {/if}
       </span>
     {/if}
   </div>
-  {#if shownMessage}
+  {#if shownMessage && !(einfach && shownMessage.ok)}
     <p class="meldung" class:fehler={!shownMessage.ok} role="status">{shownMessage.text}</p>
   {/if}
-  {#if progress}
+  {#if progress && !einfach}
     <ol class="weg" aria-label="Weg der Zahlung {shortHash(progress.txid)}">
       <li class:erreicht={progress.known > 0}>
         <span class="punkt"></span>

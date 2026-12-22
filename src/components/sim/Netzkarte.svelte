@@ -11,9 +11,11 @@
     highlight: Highlight;
     /** Kapitel-Fassung ohne Knotentafel: Knoten sind nicht wählbar, der Hinweis darauf entfällt. */
     compact?: boolean;
+    /** Für die Aufgaben: ohne Blockhöhen, Legende in Alltagsworten. */
+    einfach?: boolean;
     onselect: (id: string) => void;
   }
-  let { world, version, frac, selectedId, highlight, compact = false, onselect }: Props = $props();
+  let { world, version, frac, selectedId, highlight, compact = false, einfach = false, onselect }: Props = $props();
 
   const R = 26;
   const PAD = 90;
@@ -177,7 +179,7 @@
           {#if v.node.kind === 'wallet'}
             <text class="name" y={r + 21 * k}>{v.node.name}</text>
           {/if}
-          {#if v.height !== null}
+          {#if v.height !== null && !einfach}
             <g class="height" transform="translate(0 {v.node.kind === 'miner' ? r + 32 * k : r + 22 * k})">
               {#if v.tipMiner}
                 <rect x={-38 * k} y={-11 * k} width={11 * k} height={11 * k} rx="2" style="fill: {minerColor(v.tipMiner)}" />
@@ -191,10 +193,12 @@
 
   </svg>
   <figcaption>
-    <span class="key"><svg viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="5" class="msg tx" /></svg>Transaktion</span>
+    <span class="key"><svg viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="5" class="msg tx" /></svg>{einfach ? 'Zahlung' : 'Transaktion'}</span>
     <span class="key"><svg viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="5" class="msg block" /></svg>Block</span>
-    <span class="key"><svg viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="5" class="mp" /></svg>Tx im Mempool</span>
+    <span class="key"><svg viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="5" class="mp" /></svg>{einfach ? 'wartende Zahlungen' : 'Tx im Mempool'}</span>
+    {#if !einfach}
     <span class="key"><svg viewBox="0 0 12 12" aria-hidden="true"><rect x="1" y="1" width="10" height="10" rx="2" style="fill: var(--miner-1)" /></svg>Kästchen bei „Höhe“: Farbe = Miner des obersten Blocks</span>
+    {/if}
     {#if view.hasSlow}
       <span class="key"><svg viewBox="0 0 24 12" aria-hidden="true"><line x1="0" y1="6" x2="24" y2="6" class="slowkey" /></svg>langsame Verbindung</span>
     {/if}

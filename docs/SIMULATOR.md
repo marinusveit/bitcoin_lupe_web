@@ -94,6 +94,16 @@ gleichzeitiger Blockfund (Fork) und Double Spend mit Mehrheit der Rechenleistung
   Block 101); ein Block 100, der sie ausgibt, ist ungültig; `attackBudget` ist bis dahin 0. Genesis-Guthaben sind sofort ausgebbar.
 - Aufgabe des Angreifers: bei Rückstand von genau `attackGiveUpDeficit` Blöcken gibt er auf.
 
+## Geführter Einstieg (`guided`)
+- `simulator.astro` startet mit Aufgaben (`Aufgaben.svelte`), Schalter „Mit Aufgaben“ / „Frei, mit allen Reglern“. Ein Link mit
+  `?szenario=` öffnet direkt den freien Modus. Ohne `guided` (Tests, Kapitel 7) ändert sich nichts.
+- Fünf Aufgaben: Netz starten, Geld schicken, auf den Block warten, M3 stärker machen, Betrug mit 55 %. Wann eine Aufgabe
+  erledigt ist, entscheidet nur `aufgabeErledigt` in `aufgaben.ts` anhand der Welt. Danach hält die Zeit an, damit man lesen kann.
+- Sichtbar ist nur, was die Aufgabe braucht: Aufgabe und Karte (ohne Höhen), das kurze Formular nur beim Senden, die Kettenübersicht ab Aufgabe 4.
+- Startwerte `GUIDED_SEED`: Normalbetrieb 19 (Blöcke in Tick 13, 20, 54, 88), Angriff 12 (gelingt in Tick 126). Bei anderem
+  Ausgang nennt der Ergebnistext das Scheitern.
+- „Frei weiterspielen“ übernimmt die laufende Welt.
+
 ## Oberfläche (Svelte)
 - **Netzkarte** (SVG, links): Knoten als Kreise (Wallet mit Anfangsbuchstabe, Full Node als Sechseck, Miner als
   Sechseck mit Hashrate-Balken), Links als Linien, Nachrichten als bewegte Punkte (Tx orange, Block blau) zwischen

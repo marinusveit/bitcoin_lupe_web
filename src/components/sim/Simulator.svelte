@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { createWorld, step, PRESETS, type PresetName, type World } from '../../lib/sim';
+  import { createWorld, setHashrate, stats, step, PRESETS, type PresetName, type World } from '../../lib/sim';
   import { fmtNumber } from '../../lib/format';
   import { prefersReducedMotion } from '../../lib/ui';
   import type { Highlight } from './helpers';
@@ -12,12 +12,16 @@
   import Kennzahlen from './Kennzahlen.svelte';
   import Kettenuebersicht from './Kettenuebersicht.svelte';
   import Protokoll from './Protokoll.svelte';
+  import Aufgaben from './Aufgaben.svelte';
+  import { AUFGABEN, aufgabeErledigt, GUIDED_SEED, GUIDED_SPEED, STARK, type AufgabenStand } from './aufgaben';
 
   interface Props {
     /** Kurzfassung für Kapitel: nur Karte, Start/Pause, Tempo, Tx-Formular und Protokoll. */
     compact?: boolean;
+    /** Beginnt mit den Aufgaben und zeigt nur, was sie brauchen; „Frei“ schaltet auf den vollen Simulator um. */
+    guided?: boolean;
   }
-  let { compact = false }: Props = $props();
+  let { compact = false, guided = false }: Props = $props();
 
   /** 10 statt 12 Nullbits: Nonce-Suche ~4 ms statt ~15 ms je Blockfund. */
   const ZERO_BITS = 10;
@@ -27,7 +31,7 @@
    * an Seed und Tick, nicht am Senden. Der volle Simulator startet mit 1.
    */
   const COMPACT_SEED = 54;
-  const startSeed = () => (compact ? COMPACT_SEED : 1);
+  const startSeed = () => (compact ? COMPACT_SEED : guided ? GUIDED_SEED.normal : 1);
 
   let preset: PresetName = $state('normal');
   let seed = $state(startSeed());
@@ -54,6 +58,72 @@
     void version;
     return world.tick;
   });
+
+  // --- Geführter Einstieg ---
+  let modus = $state<'aufgaben' | 'frei'>(startModus());
+  let aufgabeNr = $state(0);
+  let erledigt = $state(false);
+  let stand = $state.raw<AufgabenStand>({ sent: null, strongFrom: null });
+  const gefuehrt = $derived(modus === 'aufgaben');
+  /** Miner-Kette unten erst zeigen, wenn eine Aufgabe von ihr handelt. */
+  const mitKette = $derived(!compact && (!gefuehrt || aufgabeNr >= 3));
+
+  function startModus() {
+    return guided && !compact ? 'aufgaben' : 'frei';
+  }
+
+  function ladeAufgabenWelt(p: 'normal' | 'attack') {
+    preset = p;
+    seed = GUIDED_SEED[p];
+    reset();
+  }
+
+  function aufgabeStarten() {
+    const id = AUFGABEN[aufgabeNr]!;
+    if (id === 'staerke') {
+      stand = { ...stand, strongFrom: stats(world).height };
+      setHashrate(world, STARK.minerId, STARK.hashrate);
+      touch();
+    }
+    speed = GUIDED_SPEED[id];
+    running = true;
+  }
+
+  function gesendet(txid: string, to: string) {
+    if (!gefuehrt) return;
+    stand = { ...stand, sent: { txid, to } };
+    aufgabeStarten();
+  }
+
+  function naechsteAufgabe() {
+    aufgabeNr += 1;
+    erledigt = false;
+    if (AUFGABEN[aufgabeNr] === 'angriff') ladeAufgabenWelt('attack');
+  }
+
+  function aufgabenVonVorn() {
+    aufgabeNr = 0;
+    erledigt = false;
+    stand = { sent: null, strongFrom: null };
+    ladeAufgabenWelt('normal');
+  }
+
+  function wechsleModus(m: 'aufgaben' | 'frei') {
+    if (m === modus) return;
+    running = false;
+    speed = 5;
+    modus = m;
+    if (m === 'aufgaben') aufgabenVonVorn();
+    else if (!selectedId) selectedId = START_SELECTION[preset];
+  }
+
+  /** Nach jedem Tick prüfen; ist die Aufgabe geschafft, hält die Zeit an, damit man in Ruhe lesen kann. */
+  function pruefeAufgabe() {
+    if (!gefuehrt || erledigt || !aufgabeErledigt(AUFGABEN[aufgabeNr]!, world, stand)) return;
+    erledigt = true;
+    running = false;
+    frac = restFrac;
+  }
 
   function makeWorld(p: PresetName, s: number): World {
     return createWorld(p, s, { displayZeroBits: ZERO_BITS });
@@ -140,6 +210,7 @@
       doStep();
       lastStepAt = performance.now();
       touch();
+      pruefeAufgabe();
     }, interval);
     return () => clearInterval(id);
   });
@@ -150,7 +221,13 @@
     if (compact) return;
     const wanted = new URLSearchParams(window.location.search).get('szenario');
     const match = SZENARIEN.find((name) => name === wanted);
-    if (match && match !== preset) loadPreset(match);
+    if (!match) return;
+    // Links aus den Kapiteln meinen ein bestimmtes Szenario, nicht die Aufgaben.
+    if (gefuehrt) {
+      modus = 'frei';
+      seed = 1;
+      loadPreset(match);
+    } else if (match !== preset) loadPreset(match);
   });
 
   // Die Bildschleife läuft nur, solange die Simulation läuft, und bei „Bewegung reduzieren“ gar nicht.
@@ -166,8 +243,32 @@
   });
 </script>
 
-<div class="sim" class:compact data-step-ms={stepMs.toFixed(2)}>
-  {#if !compact}
+<div class="sim" class:compact class:gefuehrt data-step-ms={stepMs.toFixed(2)}>
+  {#if guided && !compact}
+    <div class="switch modus" role="group" aria-label="Art zu spielen">
+      <button type="button" aria-pressed={gefuehrt} onclick={() => wechsleModus('aufgaben')}>Mit Aufgaben</button>
+      <button type="button" aria-pressed={!gefuehrt} onclick={() => wechsleModus('frei')}>Frei, mit allen Reglern</button>
+    </div>
+  {/if}
+  {#if gefuehrt}
+    <Aufgaben
+      {world}
+      {version}
+      nr={aufgabeNr}
+      {erledigt}
+      {running}
+      {stand}
+      onaction={aufgabeStarten}
+      onnext={naechsteAufgabe}
+      ontoggle={() => (running = !running)}
+      onreset={aufgabenVonVorn}
+      onfree={() => wechsleModus('frei')}
+    >
+      {#snippet formular()}
+        <TxFormular {world} {version} onmutate={touch} onsent={gesendet} einfach />
+      {/snippet}
+    </Aufgaben>
+  {:else if !compact}
     <aside class="callout erklaerung" aria-label="Szenario und Aufgaben">
       <p class="szenario"><strong>Szenario {szenario.titel}:</strong> {szenario.text}</p>
       <div class="aufgaben-block">
@@ -190,10 +291,19 @@
           entsteht (bei Bitcoin: alle 2016 Blöcke auf 10 Minuten). Die Difficulty zählt hier relativ zum Start; anders als
           bei Bitcoin kann sie auch unter 1 fallen, wenn Rechenleistung wegfällt.
         </p>
+        <dl class="woerter">
+          <div><dt>Hashrate</dt><dd>So schnell rechnet ein Miner. Doppelte Hashrate heißt: Er findet im Mittel doppelt so viele Blöcke.</dd></div>
+          <div><dt>Difficulty (Schwierigkeit)</dt><dd>So schwer ist es gerade, einen Block zu finden.</dd></div>
+          <div><dt>Höhe</dt><dd>Nummer des neuesten Blocks. Der allererste heißt Genesis und hat die Nummer 0.</dd></div>
+          <div><dt>Mempool</dt><dd>Warteraum für Zahlungen, die noch in keinem Block stehen. Tx ist die Abkürzung für Transaktion, also Zahlung.</dd></div>
+          <div><dt>UTXO</dt><dd>Ein Betrag, den sein Besitzer noch nicht ausgegeben hat. Alle zusammen ergeben sein Guthaben.</dd></div>
+          <div><dt>Double Spend</dt><dd>Der Versuch, dieselben Bitcoin zweimal auszugeben.</dd></div>
+        </dl>
       </details>
     </aside>
   {/if}
 
+  {#if !gefuehrt}
   <Steuerung
     {compact}
     {running}
@@ -208,6 +318,7 @@
   />
 
   <Kennzahlen {world} {version} {compact} />
+  {/if}
 
   <!-- Nur für das Kapitel-Raster ab 820 px ein eigener Kasten, sonst display: contents. -->
   <div class="seite">
@@ -217,19 +328,21 @@
           {world}
           {version}
           {frac}
-          {compact}
-          {selectedId}
+          compact={compact || gefuehrt}
+          einfach={gefuehrt}
+          selectedId={gefuehrt ? (aufgabeNr === 1 || aufgabeNr === 2 ? 'alice' : null) : selectedId}
           {highlight}
           onselect={(id) => (selectedId = id)}
         />
       </div>
-      {#if !compact}
+      {#if !compact && !gefuehrt}
         <div class="tafel-spalte">
           <Knotentafel {world} {version} {selectedId} {highlight} onhighlight={toggleHighlight} />
         </div>
       {/if}
     </div>
 
+    {#if !gefuehrt}
     <div class="unten">
       <div class="formulare">
         <TxFormular {world} {version} onmutate={touch} />
@@ -239,9 +352,10 @@
       </div>
       <Protokoll {world} {version} limit={compact ? 10 : 50} {highlight} onhighlight={toggleHighlight} />
     </div>
+    {/if}
   </div>
 
-  {#if !compact}
+  {#if mitKette}
     <Kettenuebersicht {world} {version} {highlight} onhighlight={toggleHighlight} />
   {/if}
 </div>
@@ -284,6 +398,20 @@
   .siehst p {
     margin: 0.3rem 0 0;
   }
+  .woerter {
+    margin: 0.8rem 0 0;
+    display: grid;
+    gap: 0.4rem;
+  }
+  .woerter dt {
+    font-weight: 600;
+  }
+  .woerter dd {
+    margin: 0;
+  }
+  .modus {
+    align-self: flex-start;
+  }
 
   .seite {
     display: contents;
@@ -316,7 +444,7 @@
     .erklaerung .siehst {
       grid-column: 1 / -1;
     }
-    .sim:not(.compact) .main {
+    .sim:not(.compact, .gefuehrt) .main {
       grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
       align-items: start;
     }
@@ -328,11 +456,30 @@
   /* Mobil (Karte einspaltig): Karte vor die Steuerung ziehen, Erklärkasten bleibt oben (Pflichtenheft Layout/Mobil).
      Nur visuell per order, die DOM- und Tab-Reihenfolge bleibt Steuerung vor Karte. compact bleibt unverändert. */
   @container (max-width: 859.98px) {
-    .sim:not(.compact) .erklaerung {
+    .sim:not(.compact, .gefuehrt) .modus {
+      order: -3;
+    }
+    .sim:not(.compact, .gefuehrt) .erklaerung {
       order: -2;
     }
-    .sim:not(.compact) .main {
+    .sim:not(.compact, .gefuehrt) .main {
       order: -1;
+    }
+  }
+  /* Aufgaben breit: Aufgabe links, Karte rechts daneben, damit Handlung und Folge zusammen im Bild sind. */
+  @media (min-width: 900px) {
+    .gefuehrt {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
+      align-items: start;
+    }
+    .gefuehrt > .modus,
+    .gefuehrt > :global(.uebersicht) {
+      grid-column: 1 / -1;
+      justify-self: start;
+    }
+    .gefuehrt > :global(.uebersicht) {
+      justify-self: stretch;
     }
   }
   @container (min-width: 620px) and (max-width: 819.98px) {
