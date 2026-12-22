@@ -91,7 +91,7 @@ $$
 K_{\text{pub}} = k_{\text{pr}} \cdot G
 $$
 
-Der private Schlüssel ist dabei einfach eine Zufallszahl zwischen 1 und $n - 1$. Man muss sie mit einem guten Zufallsgenerator erzeugen. Weil es so viele Möglichkeiten gibt, wählen zwei Menschen praktisch nie dieselbe Zahl.
+Der private Schlüssel ist dabei einfach eine Zufallszahl zwischen 1 und $n - 1$; $n$ ist eine feste Zahl mit 78 Stellen. Man muss sie mit einem guten Zufallsgenerator erzeugen. Weil es so viele Möglichkeiten gibt, wählen zwei Menschen praktisch nie dieselbe Zahl.
 
 Die Rechnung von $k_{\text{pr}}$ nach $K_{\text{pub}}$ ist schnell. Der Rückweg ist praktisch unmöglich. Der naive Weg wäre, $G$ immer wieder zu sich selbst zu addieren, bis man $K_{\text{pub}}$ trifft. Selbst die besten bekannten Verfahren brauchen dafür rund $2^{128}$ Schritte, und das dauert länger als das Universum alt ist. Die skalare Multiplikation ist also eine Einwegfunktion.
 

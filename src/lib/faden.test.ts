@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { accepts, afterPayment, blockHash, checkBlocks, hasTarget, payCoinTo, sealBlock, START_UTXO } from './faden';
 
 function chain() {
-  const b1 = sealBlock({ nr: 1, prevHash: '–', text: 'Du zahlst Bob 2 BTC' });
+  const b1 = sealBlock({ nr: 1, prevHash: 'keiner', text: 'Du zahlst Bob 2 BTC' });
   const b2 = sealBlock({ nr: 2, prevHash: blockHash(b1), text: 'Carol zahlt Dan 1 BTC' });
   return [b1, b2];
 }

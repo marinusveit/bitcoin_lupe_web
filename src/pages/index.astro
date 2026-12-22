@@ -77,7 +77,7 @@ const zu = (id: string) => withBase(`/kapitel/${id}/`);
         <h3>Das solltest du wissen</h3>
         <ul>
           <li>Verlierst du deinen geheimen Schlüssel, ist das Geld für immer weg.</li>
-          <li>Eine bestätigte Zahlung kann niemand für dich zurückholen, auch nicht nach einem Tippfehler im Betrag.</li>
+          <li>Hast du dich vertippt, holt keine Bank das Geld zurück. Nur der Empfänger kann es dir wieder schicken.</li>
           <li>Bis eine Zahlung im Kassenbuch steht, vergehen meist zehn Minuten oder mehr. Jede kostet eine Gebühr.</li>
           <li>Namen stehen nicht im Kassenbuch, alle Beträge aber schon.</li>
         </ul>
@@ -120,6 +120,7 @@ const zu = (id: string) => withBase(`/kapitel/${id}/`);
   .fragen li:last-child { border-bottom: 1px solid var(--border); }
   .fragen a { font-weight: 600; }
   .fragen p { margin: 0.1rem 0 0; color: var(--fg-muted); font-size: 0.9rem; }
+  .bausteine-abschnitt { max-width: var(--bench); }
   .aktionen { gap: 0.6rem 1.4rem; }
   /* Unter 560 px ist die Grafik zu klein. */
   @media (max-width: 559.98px) { .bausteine-abschnitt { display: none; } }

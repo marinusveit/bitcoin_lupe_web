@@ -16,6 +16,8 @@
     genauer3?: Snippet;
     genauer4?: Snippet;
     weiter?: Snippet;
+    /** Nur für die Typprüfung: Astro übergibt benannte Slots als Kinder. */
+    children?: Snippet;
   }
   let { genauer1, genauer2, genauer3, genauer4, weiter }: Props = $props();
 
@@ -26,7 +28,7 @@
   const VON_HAND = 3;
   const HOP_MS = 650;
 
-  const zahlung = { nr: 1, prevHash: '–', text: 'Du zahlst Bob 2 BTC' };
+  const zahlung = { nr: 1, prevHash: 'keiner', text: 'Du zahlst Bob 2 BTC' };
   const GEFAELSCHT = 'Du zahlst dir selbst 2 BTC';
 
   /** 1 bis 4, danach 5 = Abschluss. */
@@ -192,6 +194,12 @@
     else senden();
   }
 
+  // Das Ergebnis macht den Kasten höher: Der Knopf für den nächsten Schritt soll im Bild bleiben.
+  let hauptknopf = $state<HTMLElement>();
+  $effect(() => {
+    if (phase === 'fertig') hauptknopf?.scrollIntoView?.({ block: 'nearest' });
+  });
+
   const genauer = $derived([genauer1, genauer2, genauer3, genauer4][schritt - 1]);
 </script>
 
@@ -215,8 +223,8 @@
       {#if schritt === 1}
         Du hast 2 Bitcoin. Das ist Spielgeld, es kann nichts schiefgehen.
       {:else if schritt === 2}
-        Das Kassenbuch besteht aus Blöcken, das sind Seiten voller Zahlungen. Ein Block gilt erst, wenn sein
-        Fingerabdruck mit zwei Nullen beginnt. Such eine Zahl, mit der das klappt.
+        Das Kassenbuch besteht aus Blöcken, das sind Seiten voller Zahlungen. Aus jedem Block berechnet der Computer eine
+        Zeichenfolge, seinen Fingerabdruck. Er muss mit zwei Nullen beginnen. Such eine Zahl, mit der das klappt.
       {:else if schritt === 3}
         Eine Datei kann man kopieren. Geht das auch mit Bitcoin? Schick Carol die 2 Bitcoin, die schon Bob bekommen hat.
       {:else}
@@ -267,8 +275,7 @@
         {#each kette as b, i (b.nr)}
           {@const p = pruefung[i]!}
           <li class="block" class:bruch={!p.linkOk} class:geaendert={i === 0 && phase === 'fertig'}>
-            <p class="blocktitel">Block {b.nr}</p>
-            <p>{b.text}</p>
+            <p class="inhalt"><span class="blocktitel">Block {b.nr}</span> <span>{b.text}</span></p>
             {#if i > 0}
               <p class="abdruckzeile">
                 <span>Block davor</span>{@render abdruck(b.prevHash)}
@@ -300,7 +307,7 @@
     </p>
 
     <div class="aktionen">
-      <button type="button" class="primary" onclick={handeln} aria-disabled={phase === 'laeuft'}>{knopf}</button>
+      <button type="button" class="primary" bind:this={hauptknopf} onclick={handeln} aria-disabled={phase === 'laeuft'}>{knopf}</button>
       {#if schritt === 2 && phase === 'bereit' && versuche >= VON_HAND}
         <button type="button" onclick={probiere}>Noch eine von Hand</button>
       {/if}
@@ -372,6 +379,7 @@
   .block.geaendert { border-top-color: var(--accent); }
   .block.bruch { border-color: var(--danger); }
   .blocktitel { font-weight: 600; }
+  .inhalt { display: flex; flex-wrap: wrap; gap: 0 0.7rem; }
   .zahl { font-family: var(--font-mono); }
   .abdruckzeile { display: flex; flex-wrap: wrap; gap: 0 0.6rem; align-items: baseline; }
   .abdruckzeile > span:first-child { font-size: 0.85rem; color: var(--fg-muted); }
@@ -383,18 +391,21 @@
   .folge { margin: 0.8rem 0; min-height: 4.8em; }
   .getan { padding-left: 1.2rem; }
   .fazit { font-size: 1.1rem; }
-  button.primary { padding: 0.65rem 1.2rem; }
+  button.primary { scroll-margin: 1rem; padding: 0.65rem 1.2rem; }
   button[aria-disabled='true'] { opacity: 0.6; cursor: progress; }
   .genauer { margin-top: 0.9rem; }
   .genauer > div { padding-top: 0.4rem; font-size: 0.95rem; }
   .genauer > div :global(> :last-child) { margin-bottom: 0; }
   @media (min-width: 700px) {
     .kette { grid-template-columns: repeat(3, 1fr); }
-    .kette .abdruckzeile { flex-direction: column; }
+    .kette .abdruckzeile, .inhalt { flex-direction: column; }
     .folge { min-height: 3.2em; }
   }
   @media (max-width: 480px) {
     .faden { padding: 0.8rem 0.9rem 1rem; }
     .schritte { font-size: 0.75rem; }
+    .kette { gap: 0.4rem; }
+    .kette .block { padding: 0.35rem 0.7rem; }
+    .kette .block p { margin-bottom: 0; }
   }
 </style>

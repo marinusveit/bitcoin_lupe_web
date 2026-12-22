@@ -31,6 +31,10 @@ Bachelorarbeit in `../BitcoinUnterDerLupe_Latex/663b622a01b522f82ce23253/txt/`.
   muss offline von einem USB-Stick oder einem einfachen Webserver funktionieren.
 - Jede Visualisierung hat einen Zustand „Start“, aus dem der Nutzer ohne Anleitung etwas ausprobieren
   kann, und einen Knopf „Zurücksetzen“.
+- Erst tun, dann verstehen, dann vertiefen: je Schritt eine Handlung, eine sichtbare Folge, ein Satz Erklärung; Fachinhalt
+  darunter aufklappbar. In `Werkbank` gehören mehrere Handlungen in `schritte`, die Auflösung bleibt zugeklappt.
+- Interne Links in `.astro` und `.svelte` über `withBase` (`src/lib/url.ts`), in MDX normal mit `/` beginnen (das Rehype-Plugin
+  in `astro.config.mjs` setzt den Basis-Pfad). Gegenprobe: `npx astro build --base /bitcoin/`.
 - Lange Berechnungen (Mining) laufen im Web Worker, nie im Hauptthread.
 - Vor Fertigmeldung einer UI-Änderung: im Browser ansehen (Screenshot), nicht nur bauen.
 - Commits auf Englisch nach Conventional Commits, keine KI-Attribution.
@@ -38,14 +42,14 @@ Bachelorarbeit in `../BitcoinUnterDerLupe_Latex/663b622a01b522f82ce23253/txt/`.
 ## Struktur
 ```
 src/
-  content/kapitel/*.mdx      Kapiteltexte (Frontmatter: title, order, summary)
+  content/kapitel/*.mdx      Kapiteltexte (Frontmatter: title, order, summary, frage, kurz)
   content.config.ts          Collection-Schema
   layouts/Base.astro         Seitengerüst mit Navigation
   pages/                     index.astro, kapitel/[slug].astro, simulator.astro,
                              werkstatt/{krypto,kette}.astro (nur per URL erreichbar)
-  components/                Svelte-Visualisierungen mit *.test.ts, sim/ = Simulator-Oberfläche
+  components/                Spielfaden (Startseite), Svelte-Visualisierungen mit *.test.ts, sim/ = Simulator-Oberfläche
   lib/                       Fachlogik mit *.test.ts: hash, merkle, keys, transaction, script,
-                             block, nakamoto, toycurve, mining-client, format, nav, ui
+                             block, nakamoto, toycurve, faden, mining-client, format, nav, ui, url
     sim/                     Simulator-Engine (world, network, node, mining, attack, tx, block)
     workers/                 mining.worker.ts
   styles/global.css          Tokens und Basistypografie
