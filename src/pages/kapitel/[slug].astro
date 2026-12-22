@@ -2,6 +2,7 @@
 import Base from '../../layouts/Base.astro';
 import { render } from 'astro:content';
 import { chapters } from '../../lib/nav';
+import { withBase } from '../../lib/url';
 
 export async function getStaticPaths() {
   const kapitel = await chapters();
@@ -20,12 +21,16 @@ const next = idx < alle.length - 1 ? alle[idx + 1] : undefined;
   <article class="kapitel">
     <p class="kicker">Kapitel {idx + 1} von {alle.length}</p>
     <h1>{entry.data.title}</h1>
-    <p class="summary">{entry.data.summary}</p>
+    <p class="frage">{entry.data.frage}</p>
+    <div class="kurz">
+      <p><strong>Kurz gesagt:</strong> {entry.data.kurz}</p>
+      <p><a href="#ausprobieren">Gleich ausprobieren</a></p>
+    </div>
     <Content />
   </article>
   <nav class="pager" aria-label="Kapitelnavigation">
-    {prev ? <a class="zurueck" href={`/kapitel/${prev.id}/`}>Zurück: {prev.data.title}</a> : <span />}
-    {next ? <a class="weiter" href={`/kapitel/${next.id}/`}>Weiter: {next.data.title}</a> : <a class="weiter" href="/simulator/">Weiter: Netzwerk-Simulator</a>}
+    {prev ? <a class="zurueck" href={withBase(`/kapitel/${prev.id}/`)}>Zurück: {prev.data.title}</a> : <span />}
+    {next ? <a class="weiter" href={withBase(`/kapitel/${next.id}/`)}>Weiter: {next.data.title}</a> : <a class="weiter" href={withBase('/simulator/')}>Weiter: Netzwerk-Simulator</a>}
   </nav>
 </Base>
 
@@ -36,7 +41,10 @@ const next = idx < alle.length - 1 ? alle[idx + 1] : undefined;
   .kapitel > :global(.werkbank) { max-width: var(--bench); }
   .kicker { font-family: var(--font-mono); font-size: 0.85rem; color: var(--fg-muted); margin: 0.5rem 0 0; }
   .kicker + h1 { margin-top: 0.3rem; }
-  .summary { font-size: 1.1rem; color: var(--fg-muted); }
+  .frage { font-size: 1.15rem; color: var(--fg-muted); margin-bottom: 0.8rem; }
+  .kurz { padding: 0.8rem 1rem; margin-bottom: 1.6rem; background: var(--bg-elevated); border: 1px solid var(--border); border-radius: var(--radius); }
+  .kurz p { margin: 0 0 0.4rem; }
+  .kurz p:last-child { margin: 0; font-weight: 600; }
   .pager {
     display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap;
     max-width: var(--measure); margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--border);

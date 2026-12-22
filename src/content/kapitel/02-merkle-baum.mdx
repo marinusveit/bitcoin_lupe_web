@@ -3,6 +3,8 @@ title: Merkle-Baum
 navTitle: Merkle
 order: 2
 summary: Ein Merkle-Baum fasst tausende Transaktionen in einem einzigen Hashwert zusammen und erlaubt trotzdem, eine einzelne Transaktion mit wenigen Hashwerten nachzuweisen.
+frage: "Wie prüft man eine Zahlung unter tausenden?"
+kurz: "Tausende Zahlungen lassen sich zu einem einzigen Fingerabdruck zusammenfassen. Wer wissen will, ob seine Zahlung dabei ist, braucht nur wenige Zwischenwerte statt der ganzen Liste."
 ---
 
 import MerkleDemo from '../../components/MerkleDemo.svelte';
@@ -62,7 +64,7 @@ Was passiert, wenn auf einer Ebene eine ungerade Zahl von Knoten steht? Dann wir
   <figcaption>H12 = HASH256(TxID1 + TxID2), H33 = HASH256(TxID3 + TxID3), Merkle-Wurzel = HASH256(H12 + H33). Der gestrichelte Knoten ist die Kopie von TxID3.</figcaption>
 </figure>
 
-<Werkbank id="merkle-demo" aufgabe="Ändere in Tx 3 einen Buchstaben. Sag vorher: Welche Kästchen ändern sich mit? Füge danach eine fünfte Transaktion hinzu: Wo taucht ein gestrichelter, verdoppelter Knoten auf?" deutung="Eine Änderung in einem Blatt ändert jeden Knoten auf dem Weg nach oben bis zur Wurzel. Die Wurzel im Block-Header passt dann nicht mehr. Bei einer ungeraden Zahl von Knoten wird der letzte verdoppelt, genau wie TxID3 im Bild oben.">
+<Werkbank id="ausprobieren" schritte={["Ändere in Tx 3 einen Buchstaben. Rate vorher: Welche Kästchen ändern sich mit?", "Füge eine fünfte Transaktion hinzu: Wo taucht ein gestrichelter, verdoppelter Knoten auf?"]} deutung="Eine Änderung in einem Blatt ändert jeden Knoten auf dem Weg nach oben bis zur Wurzel. Die Wurzel im Block-Header passt dann nicht mehr. Bei einer ungeraden Zahl von Knoten wird der letzte verdoppelt, genau wie TxID3 im Bild oben.">
   <MerkleDemo client:visible />
 </Werkbank>
 
@@ -92,7 +94,7 @@ Ein Beispiel mit 8 Transaktionen. Wir wollen prüfen, ob die Transaktion $\text{
 
 Der Merkle-Proof besteht hier also aus nur drei Hashwerten. Die anderen sieben Transaktionen selbst braucht man nicht.
 
-[Scrolle zur Demo zurück](#merkle-demo): Füge Transaktionen hinzu, bis es acht sind, und klicke auf Tx 5. Die Demo zeigt dieselben drei Beweis-Hashes.
+[Scrolle zur Demo zurück](#ausprobieren): Füge Transaktionen hinzu, bis es acht sind, und klicke auf Tx 5. Die Demo zeigt dieselben drei Beweis-Hashes.
 
 <div class="callout achtung">
 

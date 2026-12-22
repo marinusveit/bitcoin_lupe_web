@@ -3,13 +3,20 @@ title: Hashfunktionen
 navTitle: Hash
 order: 1
 summary: Eine Hashfunktion macht aus beliebigen Daten einen kurzen digitalen Fingerabdruck, und auf diesem Baustein beruht fast alles in Bitcoin.
+frage: "Wie fällt auf, dass jemand etwas geändert hat?"
+kurz: "Aus jedem Text kann ein Computer einen Fingerabdruck berechnen, den Hash. Ändert sich auch nur ein Zeichen, sieht der Fingerabdruck völlig anders aus. So bemerkt Bitcoin jede Änderung."
 ---
 
+import HashHero from '../../components/HashHero.svelte';
 import HashDemo from '../../components/HashDemo.svelte';
 import LawinenDemo from '../../components/LawinenDemo.svelte';
 import Werkbank from '../../components/Werkbank.astro';
 
 Fast jeder Teil von Bitcoin nutzt Hashfunktionen. Transaktionen, Blöcke und Adressen beruhen auf ihnen. Deshalb stehen sie am Anfang.
+
+<Werkbank id="ausprobieren" schritte={["Ändere einen Buchstaben und beobachte die lange Zeile darunter.", "Mach die Änderung rückgängig: Kommt der alte Wert zurück?"]} deutung="Jede Änderung ergibt einen völlig anderen Hash, und derselbe Text ergibt immer wieder denselben Hash. Deshalb taugt er als Fingerabdruck.">
+  <HashHero client:visible />
+</Werkbank>
 
 ## Ein Fingerabdruck für Daten
 
@@ -17,7 +24,7 @@ Eine Hashfunktion (hash function) ist ein Rechenverfahren. Sie nimmt beliebige D
 
 Der Hashwert funktioniert wie ein Fingerabdruck. Ein Fingerabdruck ist klein und gehört eindeutig zu einem Menschen. Trotzdem kann man aus ihm nicht den ganzen Menschen nachbauen. Genauso ist es mit Daten und ihrem Hashwert.
 
-Ganz passt der Vergleich nicht: In der Theorie können zwei verschiedene Daten denselben Hashwert haben. Das nennt man Kollision. In der Praxis kommt das bei einer guten Hashfunktion nie vor. Warum, erklärt der Abschnitt über Kollisionen weiter unten.
+Ganz passt der Vergleich nicht: In der Theorie können zwei verschiedene Daten denselben Hashwert haben. Das nennt man Kollision. In der Praxis kommt das bei einer guten Hashfunktion nie vor. Warum, erklärt die Vertiefung über Kollisionen weiter unten.
 
 In Worten: Die Hashfunktion bekommt ein Datum und gibt seinen Fingerabdruck zurück.
 
@@ -35,7 +42,7 @@ Hashwerte werden meist hexadezimal geschrieben. Das Hexadezimalsystem hat 16 Zif
 
 In der Demo kannst du selbst Texte hashen.
 
-<Werkbank aufgabe="Tippe deinen Namen ein und hänge dann einen Punkt an. Schätze vorher: Wie viel vom Hash bleibt gleich? Lösche danach alles: Hat auch ein leerer Text einen Hash?" deutung="Der Hash ist immer 64 Hex-Zeichen lang, auch für einen leeren Text. Schon ein Punkt mehr ergibt einen ganz anderen Hash. So fällt in Bitcoin jede noch so kleine Änderung an Daten auf.">
+<Werkbank schritte={["Tippe deinen Namen ein und hänge dann einen Punkt an. Wie viel vom Hash bleibt gleich?", "Lösche alles: Hat auch ein leerer Text einen Hash?"]} deutung="Der Hash ist immer 64 Hex-Zeichen lang, auch für einen leeren Text. Schon ein Punkt mehr ergibt einen ganz anderen Hash. So fällt in Bitcoin jede noch so kleine Änderung an Daten auf.">
   <HashDemo client:visible />
 </Werkbank>
 
@@ -51,7 +58,7 @@ Jede brauchbare Hashfunktion muss fünf Eigenschaften haben:
 
 Der Lawineneffekt (avalanche effect) ist besonders auffällig. Ändert man „Hochschule München“ zu „Hochschule Munchen“, fehlen nur zwei Punkte über dem u. Der neue Hashwert lautet aber `885bc1d5f370ea770b69fed36d6db76a05d859a65fe7291ced3a8422d2f1ceee`. Etwa die Hälfte der 256 Bits hat sich verändert.
 
-<Werkbank aufgabe="Ändere in Text B einen Buchstaben und sag vorher, wie viele der 256 Bits sich wohl ändern. Drücke dann mehrmals „Ein Zeichen von Text A ändern“ und beobachte die Prozentzahl und den Mittelwert." deutung="Jedes Mal kippt etwa die Hälfte der Bits, egal wie klein die Änderung ist. Deshalb verrät ein ähnlicher Hash nichts über einen ähnlichen Text, und Raten in kleinen Schritten hilft nicht weiter.">
+<Werkbank schritte={["Ändere in Text B einen Buchstaben. Rate vorher: Wie viele der 256 Bits ändern sich?", "Drücke mehrmals „Ein Zeichen von Text A ändern“ und beobachte die Prozentzahl."]} deutung="Jedes Mal kippt etwa die Hälfte der Bits, egal wie klein die Änderung ist. Deshalb verrät ein ähnlicher Hash nichts über einen ähnlichen Text, und Raten in kleinen Schritten hilft nicht weiter.">
   <LawinenDemo client:visible />
 </Werkbank>
 
@@ -61,12 +68,10 @@ Für Sicherheit reichen diese fünf Eigenschaften nicht. Eine kryptografische Ha
 
 **Urbildresistenz (preimage resistance):** Aus einem Hashwert lässt sich die Nachricht praktisch nicht zurückrechnen. Die Hashfunktion ist damit eine Einwegfunktion (one-way function). In eine Richtung ist sie leicht zu berechnen, in die andere praktisch gar nicht.
 
-### Wie groß ist 2 hoch 256?
+<details class="vertiefung">
+<summary>Vertiefung: Wie groß ist 2 hoch 256?</summary>
 
 Warum kann man nicht einfach alle Möglichkeiten durchprobieren? Um zu einem Hashwert ein passendes Urbild zu finden, bleibt nur Raten: Eingabe wählen, Hash berechnen, vergleichen. Ein Hashwert mit 256 Bit kann $2^{256}$ verschiedene Werte annehmen, man bräuchte also im Mittel etwa so viele Versuche. Das ist ungefähr eine 1 mit 77 Nullen. Selbst einer der schnellsten Supercomputer der Welt bräuchte für so viele Versuche viel länger, als das Universum alt ist. Ein Urbild durch Ausprobieren zu finden ist also praktisch unmöglich.
-
-<details class="vertiefung">
-<summary>Vertiefung: Die Rechnung zu 2 hoch 256</summary>
 
 Die Zahl lautet genauer:
 
@@ -94,7 +99,8 @@ Das Universum ist erst etwa $1{,}37 \cdot 10^{10}$ Jahre alt.
 
 </details>
 
-### Kollisionen
+<details class="vertiefung">
+<summary>Vertiefung: Was ist eine Kollision?</summary>
 
 Eine Kollision (collision) liegt vor, wenn zwei verschiedene Nachrichten denselben Hashwert haben.
 
@@ -110,10 +116,7 @@ Eine Kollision (collision) liegt vor, wenn zwei verschiedene Nachrichten denselb
 
 Diese Eigenschaft ist am schwersten zu erreichen. Sie wird meist als erste gebrochen. Dann gilt die Hashfunktion als unsicher.
 
-<details class="vertiefung">
-<summary>Vertiefung: Kollisionsresistenz als Formel</summary>
-
-Bei der schwachen Kollisionsresistenz ist $x_1$ vorgegeben und $x_2$ gesucht. Das Fragezeichen markiert, was man finden müsste:
+**Als Formel:** Bei der schwachen Kollisionsresistenz ist $x_1$ vorgegeben und $x_2$ gesucht. Das Fragezeichen markiert, was man finden müsste:
 
 $$
 \text{hash}(x_1) = \text{hash}(x_2 = \,?) \quad \text{mit} \quad x_1 \neq x_2

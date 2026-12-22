@@ -3,6 +3,8 @@ title: Der 51-Prozent-Angriff
 order: 8
 navTitle: Angriff
 summary: Ein Angreifer mit viel Rechenleistung kann eigene Zahlungen rückgängig machen. Hat er weniger als die Hälfte der Rechenleistung, sinkt seine Chance mit jedem Block stark. Ab der Hälfte hilft kein Warten.
+frage: "Kann man Bitcoin trotzdem betrügen?"
+kurz: "Wer mehr als die Hälfte der gesamten Rechenleistung hat, kann seine eigenen Zahlungen rückgängig machen. Fremde Bitcoin stehlen kann er nicht. Mit weniger Rechenleistung sinkt seine Chance mit jedem Block, den der Empfänger abwartet."
 ---
 
 import AngriffsDiagramm from '../../components/AngriffsDiagramm.svelte';
@@ -47,9 +49,12 @@ Stell dir ein Wettrennen vor. Die ehrlichen Miner laufen vorne, der Angreifer li
 
 Bevor wir rechnen, kannst du das Rennen laufen lassen. Jeder neue Block ist ein Würfelwurf: Mit der Wahrscheinlichkeit $q$ findet ihn der Angreifer, sonst ein ehrlicher Miner. Der Händler liefert, sobald die ehrliche Kette $z$ Blöcke nach der Zahlung hat.
 
-<Werkbank aufgabe="Starte ein Rennen mit 30 % und z = 3. Sag vorher: Holt der Angreifer auf? Lass dann „100 Rennen“ und „1000 Rennen“ laufen und vergleiche die Quote mit der Formel. Stelle zum Schluss 60 % ein." deutung="Ein einzelnes Rennen ist Zufall, aber über viele Rennen zeigt sich eine feste Quote. Die Demo zeigt sie als „Formel aus dem Whitepaper“; wie diese Formel zustande kommt, rechnen wir jetzt Schritt für Schritt nach. Mit mehr als der Hälfte der Rechenleistung holt der Angreifer früher oder später jeden Rückstand auf, solange er nicht aufgibt.">
+<Werkbank id="ausprobieren" schritte={["Starte ein Rennen mit 30 % und z = 3. Rate vorher: Holt der Angreifer auf?", "Lass „100 Rennen“ und „1000 Rennen“ laufen: Wie oft gelingt es ihm?", "Stelle 60 % ein und versuche es noch einmal."]} deutung="Ein einzelnes Rennen ist Zufall, aber über viele Rennen zeigt sich eine feste Quote. Die Demo zeigt sie als „Formel aus dem Whitepaper“; wie sie zustande kommt, zeigen die beiden Vertiefungen weiter unten. Mit mehr als der Hälfte der Rechenleistung holt der Angreifer früher oder später jeden Rückstand auf, solange er nicht aufgibt.">
   <AngriffsRennen client:visible />
 </Werkbank>
+
+<details class="vertiefung">
+<summary>Vertiefung: Die Chance beim Aufholen als Formel</summary>
 
 Um das auszurechnen, definieren wir drei Wahrscheinlichkeiten:
 
@@ -68,6 +73,8 @@ Ein Beispiel: Der Angreifer hat 30 Prozent der Rechenleistung und liegt 10 Blöc
 $$
 q_{10} = \left(\frac{0{,}3}{0{,}7}\right)^{10} \approx 0{,}000209 \approx 0{,}02\,\%
 $$
+
+</details>
 
 <div class="callout merke">
 
@@ -125,7 +132,7 @@ Ein Beispiel wie in der Abbildung oben: Drei Blöcke sind angehängt ($z = 3$), 
 
 Ein Händler legt fest, welches Risiko er hinnimmt, zum Beispiel 0,1 Prozent, also eins zu tausend. Die Tabelle unter dem Diagramm zeigt, wie viele Blöcke nach dem Block mit der Zahlung ($z$) er dafür abwarten muss. Ab 50 Prozent der Rechenleistung hilft kein Warten mehr, denn dann holt der Angreifer jeden Rückstand auf.
 
-<Werkbank aufgabe="Die Demo startet mit dem Beispiel: q = 10 % und z = 3, also etwa 1,3 %. Schiebe den Regler auf 45 %. Schätze, wie viele Blöcke der Händler jetzt abwarten muss, dann prüfe in der Tabelle. Schiebe ihn danach über 50 %." deutung="Mit jeder Bestätigung sinkt die Chance des Angreifers. Je mehr Rechenleistung er hat, desto langsamer sinkt sie. Ab 50 % bleibt die Kurve oben: Der Angriff gelingt immer.">
+<Werkbank schritte={["Die Demo startet mit q = 10 % und z = 3, also etwa 1,3 %. Schiebe den Regler auf 45 %. Rate: Wie viele Blöcke muss der Händler jetzt abwarten? Die Tabelle verrät es.", "Schiebe den Regler über 50 %."]} deutung="Mit jeder Bestätigung sinkt die Chance des Angreifers. Je mehr Rechenleistung er hat, desto langsamer sinkt sie. Ab 50 % bleibt die Kurve oben: Der Angriff gelingt immer.">
   <AngriffsDiagramm client:visible />
 </Werkbank>
 

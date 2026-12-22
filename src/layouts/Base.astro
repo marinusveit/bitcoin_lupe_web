@@ -6,6 +6,7 @@ import '@fontsource/ibm-plex-mono/700.css';
 import '../styles/global.css';
 import 'katex/dist/katex.min.css';
 import { chapters, extraNav } from '../lib/nav';
+import { withBase } from '../lib/url';
 
 interface Props {
   title: string;
@@ -15,7 +16,7 @@ const { title, description = 'Die technischen Grundlagen von Bitcoin, anschaulic
 
 const kapitel = await chapters();
 const path = Astro.url.pathname;
-const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWith(href));
+const isActive = (href: string) => path.startsWith(withBase(href));
 ---
 
 <!doctype html>
@@ -24,14 +25,14 @@ const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWit
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} />
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href={withBase('/favicon.svg')} type="image/svg+xml" />
     <title>{title} · Bitcoin unter der Lupe</title>
   </head>
   <body>
     <a class="skip" href="#inhalt">Zum Inhalt springen</a>
     <header class="site-header">
       <div class="container bar">
-        <a href="/" class="brand" aria-label="Bitcoin unter der Lupe, Startseite">
+        <a href={withBase('/')} class="brand" aria-label="Bitcoin unter der Lupe, Startseite">
           <span class="coin" aria-hidden="true">₿</span>
           <span class="brand-text">Bitcoin unter der Lupe</span>
         </a>
@@ -41,7 +42,7 @@ const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWit
             {kapitel.map((k, i) => (
               <li>
                 <a
-                  href={`/kapitel/${k.id}/`}
+                  href={withBase(`/kapitel/${k.id}/`)}
                   title={k.data.title}
                   aria-current={isActive(`/kapitel/${k.id}/`) ? 'page' : undefined}
                 ><span class="num">{i + 1}</span> {k.data.navTitle ?? k.data.title}</a>
@@ -50,7 +51,7 @@ const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWit
           </ol>
           <ul>
             {extraNav.map((n) => (
-              <li><a href={n.href} aria-current={isActive(n.href) ? 'page' : undefined}>{n.label}</a></li>
+              <li><a href={withBase(n.href)} aria-current={isActive(n.href) ? 'page' : undefined}>{n.label}</a></li>
             ))}
           </ul>
         </nav>

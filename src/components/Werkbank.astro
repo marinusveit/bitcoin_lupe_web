@@ -1,33 +1,38 @@
 ---
 /**
  * Rahmen für eine interaktive Demo: oben die Aufgabe („Probiere“), in der Mitte die Demo (Slot),
- * unten die Deutung („Was du siehst“). Nutzung in MDX:
+ * unten zugeklappt die Auflösung, damit sie das eigene Ergebnis nicht verrät. Mehrere Handlungen
+ * gehören als `schritte` in eine Liste, `aufgabe` bleibt bei einer. Nutzung in MDX:
  *   <Werkbank aufgabe="Ändere …" deutung="Der Hash …"><KettenDemo client:visible /></Werkbank>
  */
 interface Props {
   aufgabe?: string;
+  schritte?: string[];
   deutung?: string;
   titel?: string;
   /** Optionaler Anker, damit der Kapiteltext zur Demo zurückspringen kann. */
   id?: string;
 }
-const { aufgabe, deutung, titel, id } = Astro.props;
+const { aufgabe, schritte, deutung, titel, id } = Astro.props;
 ---
 
 <section class="werkbank" id={id}>
-  {aufgabe && (
-    <p class="aufgabe">
+  {(aufgabe || schritte) && (
+    <div class="aufgabe">
       <span class="marke">Probiere</span>
-      <span>{aufgabe}</span>
-    </p>
+      <div>
+        {aufgabe && <p>{aufgabe}</p>}
+        {schritte && <ol>{schritte.map((s) => <li>{s}</li>)}</ol>}
+      </div>
+    </div>
   )}
   {titel && <p class="titel">{titel}</p>}
   <div class="inhalt"><slot /></div>
   {deutung && (
-    <p class="deutung">
-      <span class="marke">Was du siehst</span>
-      <span>{deutung}</span>
-    </p>
+    <details class="deutung klein">
+      <summary>Auflösung: Was du siehst</summary>
+      <p>{deutung}</p>
+    </details>
   )}
 </section>
 
@@ -39,7 +44,7 @@ const { aufgabe, deutung, titel, id } = Astro.props;
     background: var(--bg-elevated);
     overflow: hidden;
   }
-  .aufgabe, .deutung {
+  .aufgabe {
     display: grid;
     grid-template-columns: auto 1fr;
     gap: 0.4rem 0.9rem;
@@ -48,6 +53,10 @@ const { aufgabe, deutung, titel, id } = Astro.props;
     padding: 0.7rem 1rem;
     font-size: 0.95rem;
   }
+  .aufgabe p, .aufgabe ol { margin: 0; }
+  .aufgabe ol { padding-left: 1.3rem; }
+  .deutung { padding: 0.5rem 1rem; font-size: 0.95rem; }
+  .deutung p { margin: 0.3rem 0; }
   .aufgabe { background: var(--bg-muted); border-bottom: 1px solid var(--border); color: var(--fg); }
   .deutung { background: var(--bg-muted); border-top: 1px solid var(--border); color: var(--fg); }
   .marke {
@@ -62,7 +71,7 @@ const { aufgabe, deutung, titel, id } = Astro.props;
   /* Demos zeichnen außerhalb der Werkbank einen eigenen Kasten; innen reicht der Werkbank-Rahmen. */
   .inhalt > :global(.demo), .inhalt > :global(astro-island) > :global(.demo) { background: none; border: 0; padding: 0; box-shadow: none; }
   @media (max-width: 560px) {
-    .aufgabe, .deutung { grid-template-columns: 1fr; gap: 0.15rem; }
+    .aufgabe { grid-template-columns: 1fr; gap: 0.15rem; }
     .inhalt { padding: 0.7rem; }
   }
 </style>

@@ -48,7 +48,7 @@
 
   <p class="status" aria-live="polite">
     {#if nullen === 0}
-      Keine führende Null. Miner suchen Eingaben, deren Hash mit vielen Nullen beginnt.
+      Vorne steht keine Null. Beim Mining sucht man Eingaben, deren Hash mit vielen Nullen beginnt.
     {:else if versuche !== null}
       {nullen} führende {nullen === 1 ? 'Null' : 'Nullen'} nach {fmtNumber(versuche)} Versuchen.
       Genau diese Suche ist Mining.

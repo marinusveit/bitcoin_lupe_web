@@ -10,6 +10,10 @@ const kapitel = defineCollection({
     navTitle: z.string().optional(),
     order: z.number(),
     summary: z.string(),
+    /** Frage in Alltagsworten, auf die das Kapitel antwortet (Startseite und Kapitelkopf). */
+    frage: z.string(),
+    /** Antwort in zwei bis drei einfachen Sätzen, steht im Kapitelkopf unter „Kurz gesagt“. */
+    kurz: z.string(),
     draft: z.boolean().default(false),
   }),
 });

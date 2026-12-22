@@ -1,97 +1,126 @@
 ---
 import Base from '../layouts/Base.astro';
-import HashHero from '../components/HashHero.svelte';
+import Spielfaden from '../components/Spielfaden.svelte';
 import Bausteine from '../components/Bausteine.astro';
 import { chapters } from '../lib/nav';
+import { withBase } from '../lib/url';
 const kapitel = await chapters();
-const erstes = kapitel[0];
-// Abhängigkeiten wie die Pfeile in Bausteine.astro; bei Änderungen dort mitziehen.
-// Erscheint nur auf schmalen Bildschirmen, wo die Grafik ausgeblendet ist.
-const bautAuf: Record<string, string> = {
-  '02-merkle-baum': 'baut auf Kapitel 1 und 4 auf',
-  '04-transaktionen': 'baut auf Kapitel 3 auf',
-  '05-skripte': 'baut auf Kapitel 4 auf',
-  '06-blockchain': 'baut auf Kapitel 1 und 2 auf',
-  '07-netzwerk': 'baut auf Kapitel 6 auf',
-  '08-angriff': 'baut auf Kapitel 7 auf',
-};
+const zu = (id: string) => withBase(`/kapitel/${id}/`);
 ---
 
-<Base title="Start">
+<Base title="Start" description="Bitcoin in vier Schritten selbst ausprobieren: Geld verschicken, einen Block finden und beim Betrügen scheitern.">
   <section class="hero" aria-labelledby="start-titel">
     <h1 id="start-titel">Bitcoin unter der Lupe</h1>
-    <p class="lead">
-      Jeder Baustein von Bitcoin zum Ausprobieren. Der erste ist ein Hashwert: ein Fingerabdruck für beliebige Daten.
-    </p>
-    <HashHero client:load />
+    <p class="lead">Geld verschicken ohne Bank: Probier in vier Schritten aus, wie das geht.</p>
+    <Spielfaden client:load>
+      <Fragment slot="genauer1">
+        <p>
+          Im echten Netz sind es tausende Rechner. Jeder prüft, ob dir die Bitcoin gehören und ob du sie nicht schon
+          ausgegeben hast. Dass du es bist, beweist eine <a href={zu('03-schluessel-und-signaturen')}>digitale Unterschrift</a>.
+          Noch steht die Zahlung in keinem Kassenbuch, sie wartet erst darauf. Bob sollte die Ware also noch nicht herausgeben.
+        </p>
+        <p>
+          Vereinfacht: Hier fehlen die Gebühr und das Rückgeld. Wie beides funktioniert, zeigt das Kapitel
+          <a href={zu('04-transaktionen')}>Transaktionen</a>.
+        </p>
+      </Fragment>
+      <Fragment slot="genauer2">
+        <p>
+          Der Fingerabdruck heißt <a href={zu('01-hashfunktionen')}>Hash</a>. Er wird aus allem berechnet, was im Block
+          steht. Welche Zahl passt, kann niemand vorhersagen, man muss probieren. Nachprüfen geht dagegen mit einer
+          einzigen Rechnung.
+        </p>
+        <p>
+          Vereinfacht: Hier reichen zwei Nullen und im Mittel 256 Versuche. Im echten Netz sind es knapp 20 Nullen. Das sind so
+          viele Versuche, dass alle Miner der Welt zusammen im Mittel zehn Minuten brauchen. Wer trifft, bekommt neue
+          Bitcoin und die Gebühren. Mehr dazu unter <a href={zu('06-blockchain')}>Blockchain und Mining</a>.
+        </p>
+      </Fragment>
+      <Fragment slot="genauer3">
+        <p>
+          Dieser Betrug heißt doppelte Ausgabe (englisch double spending). Jeder Rechner führt eine Liste aller Beträge,
+          die noch nicht ausgegeben sind. Deine 2 Bitcoin stehen dort nicht mehr. Deshalb nehmen schon die ersten Rechner
+          die Zahlung nicht an und geben sie auch nicht weiter.
+        </p>
+        <p>Diese Liste erklärt das Kapitel <a href={zu('04-transaktionen')}>Transaktionen</a>.</p>
+      </Fragment>
+      <Fragment slot="genauer4">
+        <p>
+          Du könntest für Block 1 eine neue passende Zahl suchen, dann aber auch für Block 2 und Block 3. Währenddessen
+          rechnen alle anderen weiter und hängen neue Blöcke an. Einholen kannst du sie auf Dauer nur, wenn du mehr
+          Rechenleistung hast als alle anderen zusammen.
+        </p>
+        <p>
+          Auch dann könntest du nur deine eigenen Zahlungen zurückholen, keine fremden Bitcoin stehlen. Das Kapitel
+          <a href={zu('08-angriff')}>Der 51-Prozent-Angriff</a> rechnet es durch.
+        </p>
+      </Fragment>
+      <p slot="weiter" class="aktionen">
+        <a class="btn primary" href={withBase('/simulator/')}>Weiter im Simulator</a>
+        <a href="#fragen">Lieber erst nachlesen</a>
+      </p>
+    </Spielfaden>
   </section>
 
-  <section class="prose" aria-labelledby="problem-titel">
-    <h2 id="problem-titel">Das Problem, das Bitcoin löst</h2>
-    <p>
-      Eine digitale Münze ist nur eine Datei. Eine Datei kannst du kopieren, so oft du willst. Ein Foto bleibt ein
-      Foto, auch wenn du es zehnmal verschickst. Bei Geld darf das nicht passieren.
-    </p>
-    <p>
-      Wer eine Münze kopieren kann, kann sie zweimal ausgeben: einmal an Anna, einmal an Ben. Das heißt doppelte
-      Ausgabe. Eine Bank verhindert das, weil sie jede Zahlung in ihrem Kassenbuch prüft. Dann musst du aber der Bank
-      vertrauen.
-    </p>
-    <p>
-      Bitcoin geht einen anderen Weg. Das Kassenbuch führen tausende Rechner gemeinsam. Jeder hat eine Kopie und prüft
-      jede Zahlung selbst. Niemand kann das Buch allein ändern. Wie das gelingt, zeigen die acht Kapitel.
-    </p>
+  <section class="geht" aria-labelledby="geht-titel">
+    <h2 id="geht-titel">Was mit Bitcoin geht</h2>
+    <div class="spalten">
+      <div>
+        <h3>Das kannst du damit tun</h3>
+        <ul>
+          <li>Geld direkt an jemanden schicken, egal in welchem Land.</li>
+          <li>Geld selbst aufbewahren, ohne Konto bei einer Bank.</li>
+          <li>Jede Zahlung selbst nachprüfen, denn das Kassenbuch ist öffentlich.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Das solltest du wissen</h3>
+        <ul>
+          <li>Verlierst du deinen geheimen Schlüssel, ist das Geld für immer weg.</li>
+          <li>Eine bestätigte Zahlung kann niemand für dich zurückholen, auch nicht nach einem Tippfehler im Betrag.</li>
+          <li>Bis eine Zahlung im Kassenbuch steht, vergehen meist zehn Minuten oder mehr. Jede kostet eine Gebühr.</li>
+          <li>Namen stehen nicht im Kassenbuch, alle Beträge aber schon.</li>
+        </ul>
+      </div>
+    </div>
   </section>
 
-  <section class="bausteine-abschnitt" aria-labelledby="bausteine-titel-h2">
-    <h2 id="bausteine-titel-h2">So greifen die Bausteine ineinander</h2>
-    <p class="einleitung">Kein Kapitel steht allein. Die Pfeile zeigen, welcher Baustein auf welchem aufbaut.</p>
-    <Bausteine />
-  </section>
-
-  <section class="prose" aria-labelledby="weg-titel">
-    <h2 id="weg-titel">Der Weg durch die Seite</h2>
-    <ol class="weg">
+  <section class="prose" aria-labelledby="fragen">
+    <h2 id="fragen">Willst du es genauer wissen?</h2>
+    <p>Such dir eine Frage aus. In jedem Kapitel kannst du wieder selbst etwas ausprobieren.</p>
+    <ol class="fragen">
       {kapitel.map((k) => (
         <li>
-          <a href={`/kapitel/${k.id}/`}>{k.data.title}</a>
-          <p>{k.data.summary}</p>
-          {bautAuf[k.id] && <p class="baut-auf">{bautAuf[k.id]}</p>}
+          <a href={zu(k.id)}>{k.data.frage}</a>
+          <p>Kapitel {k.data.order}: {k.data.title}</p>
         </li>
       ))}
     </ol>
-    <p class="aktionen">
-      {erstes && <a class="btn primary" href={`/kapitel/${erstes.id}/`}>Mit Kapitel 1 beginnen</a>}
-      <a class="nebenlink" href="/simulator/">Oder gleich den Netzwerk-Simulator öffnen</a>
-    </p>
   </section>
+
+  <details class="vertiefung bausteine-abschnitt">
+    <summary>Wie die Kapitel zusammenhängen</summary>
+    <p>Die Pfeile zeigen, welcher Baustein auf welchem aufbaut.</p>
+    <Bausteine />
+  </details>
 </Base>
 
 <style>
-  .hero { max-width: 46rem; padding: 1rem 0 1.5rem; }
-  .lead { font-size: 1.15rem; color: var(--fg-muted); margin-bottom: 1.6rem; }
-  .einleitung { max-width: var(--measure); }
-  .weg { list-style: none; counter-reset: weg; padding: 0; margin: 0 0 2rem; }
-  .weg li {
-    counter-increment: weg;
-    display: grid; grid-template-columns: 2rem 1fr; column-gap: 0.6rem;
-    padding: 0.8rem 0; border-top: 1px solid var(--border);
-  }
-  .weg li:last-child { border-bottom: 1px solid var(--border); }
-  .weg li::before {
-    content: counter(weg);
-    grid-row: span 3;
-    font-family: var(--font-mono); font-weight: 700; color: var(--fg-muted); padding-top: 0.05rem;
-  }
-  .weg a { font-weight: 600; }
-  .weg p { margin: 0.2rem 0 0; color: var(--fg-muted); font-size: 0.95rem; }
-  .weg .baut-auf { display: none; font-size: 0.88rem; }
-  /* Unter 560 px ist die Grafik zu klein: Abschnitt ausblenden, die Liste nennt die Abhängigkeiten. */
-  @media (max-width: 559.98px) {
-    .bausteine-abschnitt { display: none; }
-    .weg .baut-auf { display: block; }
-  }
-  .aktionen { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 1.4rem; }
-  .btn.primary { padding: 0.6rem 1.1rem; }
-  .nebenlink { color: var(--fg-muted); }
+  .hero { padding: 0 0 1rem; }
+  .hero h1 { margin-top: 0.2em; margin-bottom: 0.3em; }
+  .lead { max-width: var(--measure); font-size: 1.15rem; color: var(--fg-muted); margin-bottom: 1rem; }
+  .geht { max-width: var(--bench); }
+  .geht h3 { margin-top: 0.4rem; }
+  .geht ul { padding-left: 1.2rem; }
+  .geht li { margin-bottom: 0.35rem; }
+  .spalten { display: grid; gap: 0.5rem 2.5rem; }
+  @media (min-width: 700px) { .spalten { grid-template-columns: 1fr 1fr; } }
+  .fragen { list-style: none; padding: 0; margin: 0 0 2rem; }
+  .fragen li { padding: 0.7rem 0; border-top: 1px solid var(--border); }
+  .fragen li:last-child { border-bottom: 1px solid var(--border); }
+  .fragen a { font-weight: 600; }
+  .fragen p { margin: 0.1rem 0 0; color: var(--fg-muted); font-size: 0.9rem; }
+  .aktionen { gap: 0.6rem 1.4rem; }
+  /* Unter 560 px ist die Grafik zu klein. */
+  @media (max-width: 559.98px) { .bausteine-abschnitt { display: none; } }
 </style>

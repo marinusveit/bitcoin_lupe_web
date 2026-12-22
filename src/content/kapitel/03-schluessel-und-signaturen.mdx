@@ -3,13 +3,15 @@ title: Schlüssel und Signaturen
 navTitle: Schlüssel
 order: 3
 summary: Mit einem geheimen Schlüssel und einer elliptischen Kurve beweist man in Bitcoin, dass einem die Coins gehören, ohne das Geheimnis zu verraten.
+frage: "Woher weiß Bitcoin, dass das Geld dir gehört?"
+kurz: "Du hast eine geheime Zahl, den privaten Schlüssel. Mit ihr unterschreibst du Zahlungen. Alle können die Unterschrift prüfen, aber niemand kann daraus deine geheime Zahl berechnen."
 ---
 
 import KurvenDemo from '../../components/KurvenDemo.svelte';
 import SignaturDemo from '../../components/SignaturDemo.svelte';
 import Werkbank from '../../components/Werkbank.astro';
 
-Wer darf Bitcoins ausgeben? Bei einer Bank prüft die Bank. Bei Bitcoin gibt es keine Bank. Stattdessen beweist man mit Mathematik, dass man einen geheimen Schlüssel besitzt. Grundlage dafür ist eine elliptische Kurve.
+Wer darf Bitcoins ausgeben? Bei einer Bank prüft die Bank. Bei Bitcoin gibt es keine Bank. Stattdessen beweist man mit Mathematik, dass man einen geheimen Schlüssel besitzt. Grundlage dafür ist eine elliptische Kurve, eine besondere Kurve, auf der man mit Punkten rechnen kann.
 
 ## Privater und öffentlicher Schlüssel
 
@@ -19,7 +21,8 @@ Der private Schlüssel (private key) $k_{\text{pr}}$ ist vergleichbar mit einem 
 
 Der öffentliche Schlüssel (public key) $K_{\text{pub}}$ ist vergleichbar mit einer Kontonummer. Man darf ihn anderen zeigen. Genauer gesagt übernimmt die Adresse, die aus dem öffentlichen Schlüssel entsteht, die Rolle der Kontonummer (siehe unten).
 
-## Die elliptische Kurve secp256k1
+<details class="vertiefung">
+<summary>Vertiefung: Die elliptische Kurve secp256k1</summary>
 
 Eine elliptische Kurve (elliptic curve) ist die Menge aller Punkte $(x, y)$, die eine bestimmte Gleichung erfüllen. Bitcoin rechnet dabei modulo einer Primzahl $p$. Modulo bedeutet: Man nimmt nur den Rest bei der Division durch $p$. Das kennst du von der Uhr: 3 Stunden nach 11 Uhr ist 2 Uhr, weil man modulo 12 rechnet.
 
@@ -37,16 +40,13 @@ $$
 
 Dazu kommen drei feste Werte, die jeder kennt: die Primzahl $p$, ein Startpunkt $G$ auf der Kurve und die Zahl $n$. $p$ und $n$ sind ungefähr so groß wie $2^{256}$, also Zahlen mit 78 Stellen. $G$ ist ein Punkt mit zwei fast ebenso großen Koordinaten.
 
-<details class="vertiefung">
-<summary>Vertiefung: Die Zahlen von secp256k1</summary>
+**Die Zahlen von secp256k1:**
 
 | Parameter | Bedeutung | Wert (hex, gekürzt) |
 | --- | --- | --- |
 | $p$ | Primzahl, begrenzt die Werte für $x$ und $y$ | `FFFF…FC2F` |
 | $G$ | Generatorpunkt, fester Startpunkt aller Rechnungen | x: `79BE…1798` |
 | $n$ | Anzahl der Punkte, die man von $G$ aus erreicht | `FFFF…4141` |
-
-</details>
 
 <figure>
   <a href="/img/secp256k1.svg" target="_blank" rel="noopener"><img src="/img/secp256k1.svg" alt="Links eine Punktwolke der Kurve über einem kleinen endlichen Feld, rechts eine glatte Kurve im Reellen" width="1200" height="615" loading="lazy" decoding="async" /></a>
@@ -55,7 +55,10 @@ Dazu kommen drei feste Werte, die jeder kennt: die Primzahl $p$, ein Startpunkt 
 
 Links sieht die Kurve aus wie zufällige Punkte. Rechts ist sie eine glatte Linie. Zum Verstehen nutzt man das rechte Bild. Die Rechenregeln funktionieren in beiden Fällen gleich.
 
-## Mit Punkten rechnen
+</details>
+
+<details class="vertiefung">
+<summary>Vertiefung: Mit Punkten rechnen</summary>
 
 Auf der Kurve kann man zwei Punkte addieren. Man legt eine Gerade durch $P$ und $Q$. Die Gerade schneidet die Kurve in einem dritten Punkt. Diesen spiegelt man an der x-Achse. Das Ergebnis ist $P + Q$.
 
@@ -63,14 +66,11 @@ Will man einen Punkt zu sich selbst addieren, nimmt man statt der Geraden die Ta
 
 Bei der skalaren Multiplikation (scalar multiplication) addiert man einen Punkt $k$-mal zu sich selbst. Das geht schnell durch geschicktes Verdoppeln und Addieren. Bei 256-Bit-Zahlen braucht man so höchstens 510 Schritte statt unvorstellbar vieler einzelner Additionen.
 
-<Werkbank aufgabe="Öffne den Reiter „Reelle Kurve“ und ziehe Q langsam auf P zu: Was wird aus der Geraden? Wechsle dann zurück zum ersten Reiter, schiebe k Schritt für Schritt nach oben und sag vorher, wo k·G als Nächstes landet." deutung="Auf der glatten Kurve sieht man die Regel mit Gerade und Spiegelung. Modulo p springt k·G scheinbar zufällig über die Punkte. Aus der Lage von k·G lässt sich k nicht ablesen.">
+<Werkbank schritte={["Öffne den Reiter „Reelle Kurve“ und ziehe Q langsam auf P zu: Was wird aus der Geraden?", "Geh zurück zum ersten Reiter und schiebe k Schritt für Schritt nach oben. Rate vorher, wo k·G als Nächstes landet."]} deutung="Auf der glatten Kurve sieht man die Regel mit Gerade und Spiegelung. Modulo p springt k·G scheinbar zufällig über die Punkte. Aus der Lage von k·G lässt sich k nicht ablesen.">
   <KurvenDemo client:visible />
 </Werkbank>
 
-<details class="vertiefung">
-<summary>Vertiefung: Verdoppeln und Addieren am Beispiel 26P</summary>
-
-Für $26P$ schreibt man 26 als Binärzahl. Es gilt $26 = 16 + 8 + 2$, als Binärzahl also $11010$. Die erste 1 ist der Start. Für jede 0 wird verdoppelt ($\cdot 2$), für jede 1 verdoppelt und dann $P$ addiert:
+**Verdoppeln und Addieren am Beispiel $26P$:** Für $26P$ schreibt man 26 als Binärzahl. Es gilt $26 = 16 + 8 + 2$, als Binärzahl also $11010$. Die erste 1 ist der Start. Für jede 0 wird verdoppelt ($\cdot 2$), für jede 1 verdoppelt und dann $P$ addiert:
 
 $$
 \begin{aligned}
@@ -85,7 +85,7 @@ Statt 24 Additionen braucht man nur sechs Schritte. Bei 256-Bit-Zahlen sind es h
 
 ## Die Einwegfunktion
 
-Den öffentlichen Schlüssel erhält man, indem man den Generatorpunkt $G$ mit dem privaten Schlüssel multipliziert:
+Auf der Kurve liegt ein fester Startpunkt, den jeder kennt: der Generatorpunkt $G$. Den öffentlichen Schlüssel erhält man, indem man $G$ mit dem privaten Schlüssel multipliziert. Was Multiplizieren hier heißt, zeigen die beiden Vertiefungen oben.
 
 $$
 K_{\text{pub}} = k_{\text{pr}} \cdot G
@@ -128,7 +128,7 @@ Wer $k$ kennt oder zwei Signaturen desselben Schlüssels für verschiedene Nachr
 
 {/* Wie Arbeit 1_Kryptographie.tex Z. 795 (k nach RFC 6979, gleiche Nachricht ergibt gleiche Signatur) und Z. 810 (Sighash). ERGÄNZT: Die Demo signiert einfaches SHA-256 statt HASH256 (SignaturDemo.svelte); src/lib/transaction.ts (sighash) rechnet vereinfacht mit geleerten scriptSigs ohne Sighash-Typ. Fremdreview Opus 21.10.2026. */}
 
-<Werkbank aufgabe="Ändere die Nachricht um ein Zeichen und schätze vorher, ob sich die Signatur ändert. Stelle die Nachricht dann wieder her: Ist die alte Signatur zurück? Die Merkzeile unter r und s verrät es. Drücke zum Schluss „Nachricht manipulieren“ und „Mallory signiert statt Alice“ und lies jeweils das Prüfergebnis." deutung="Die Signatur hängt an genau dieser Nachricht und diesem Schlüssel. Deshalb kann in Bitcoin niemand eine signierte Transaktion unbemerkt ändern. Wer Alices privaten Schlüssel nicht hat, kann keine Signatur erzeugen, die zu Alices öffentlichem Schlüssel passt.">
+<Werkbank id="ausprobieren" schritte={["Ändere die Nachricht um ein Zeichen: Ändert sich die Signatur?", "Stelle die Nachricht wieder her: Ist die alte Signatur zurück? Die Merkzeile unter r und s verrät es.", "Drücke „Nachricht manipulieren“ und lies das Prüfergebnis.", "Drücke „Mallory signiert statt Alice“ und lies es noch einmal."]} deutung="Die Signatur hängt an genau dieser Nachricht und diesem Schlüssel. Deshalb kann in Bitcoin niemand eine signierte Transaktion unbemerkt ändern. Wer Alices privaten Schlüssel nicht hat, kann keine Signatur erzeugen, die zu Alices öffentlichem Schlüssel passt.">
   <SignaturDemo client:visible />
 </Werkbank>
 

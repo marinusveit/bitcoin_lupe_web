@@ -1,4 +1,6 @@
 ---
+import { withBase } from '../lib/url';
+
 // Übersichtsgrafik: wie die acht Kapitel aufeinander aufbauen.
 // Oben der Hash-Strang (1, 2, 6), unten der Schlüssel-Strang (3, 4, 5), rechts Netzwerk und Angriff.
 type Strand = 'hash' | 'key' | 'net';
@@ -96,7 +98,7 @@ const edges: Edge[] = [
     </g>
 
     {nodes.map((n) => (
-      <a href={`/kapitel/${n.id}/`} class={`kasten ${n.strand}`} role="link" aria-label={`Kapitel ${n.nr}: ${n.long}`}>
+      <a href={withBase(`/kapitel/${n.id}/`)} class={`kasten ${n.strand}`} role="link" aria-label={`Kapitel ${n.nr}: ${n.long}`}>
         <rect x={n.x} y={n.y} width={W} height={H} rx="6" />
         <text x={cx(n.x)} y={midY(n.y) + 6} text-anchor="middle">
           <tspan class="nr">{n.nr}</tspan>

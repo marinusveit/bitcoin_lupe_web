@@ -3,6 +3,8 @@ title: Blockchain und Mining
 order: 6
 navTitle: Blockchain
 summary: Miner bündeln Transaktionen in Blöcke, verketten sie über Hashwerte und sichern sie mit Rechenarbeit, sodass sich alle auf dieselbe Geschichte einigen.
+frage: "Wer schreibt das Kassenbuch, wenn es keine Bank gibt?"
+kurz: "Miner sammeln Zahlungen in Blöcken und suchen für jeden Block eine passende Zahl. Das kostet viel Rechenarbeit. Jeder Block verweist auf den davor, deshalb kann niemand unbemerkt etwas ändern."
 ---
 
 import BlockDemo from '../../components/BlockDemo.svelte';
@@ -22,7 +24,10 @@ Die Blockchain hat vier Eigenschaften:
 
 ## Der Block
 
-Ein Block (block) speichert eine begrenzte Anzahl von Transaktionen. Er besteht aus einem Kopf, dem Block-Header, und einem Körper, dem Block-Body. Der Header fasst den ganzen Block zusammen:
+Ein Block (block) speichert eine begrenzte Anzahl von Transaktionen. Er besteht aus einem Kopf, dem Block-Header, und einem Körper, dem Block-Body. Der Header fasst den ganzen Block zusammen. Am wichtigsten sind drei Angaben darin: der Hash des vorherigen Blocks, ein gemeinsamer Fingerabdruck aller Transaktionen (die Merkle-Wurzel aus Kapitel 2) und die Nonce, eine Zahl, die Miner frei verändern dürfen.
+
+<details class="vertiefung">
+<summary>Vertiefung: Alle sechs Felder im Block-Header</summary>
 
 - `version`: die Versionsnummer der Regeln, nach denen der Block gebaut ist.
 - `previous_block_id`: der Hashwert des vorherigen Blocks.
@@ -30,6 +35,8 @@ Ein Block (block) speichert eine begrenzte Anzahl von Transaktionen. Er besteht 
 - `time`: ein Zeitstempel. Er darf höchstens zwei Stunden in der Zukunft liegen und muss jünger sein als der Median der letzten elf Zeitstempel (der mittlere Wert, wenn man sie sortiert).
 - `nBits`: eine kurze Schreibweise für das Target (siehe unten).
 - `nonce`: eine Zahl, die Miner frei verändern dürfen.
+
+</details>
 
 Die Block-ID ist der HASH256-Wert des Headers. Sie kennzeichnet den Block eindeutig.
 
@@ -41,7 +48,7 @@ Was passiert, wenn jemand eine alte Transaktion fälscht? Dann ändert sich die 
 
 In der Demo gilt ein Block als gültig, wenn sein Hash mit vier Nullen beginnt und sein Vorgänger gültig ist. Der Knopf „Block neu minen“ probiert so lange Zahlen (Nonces) durch, bis das klappt. Wie das genau funktioniert, zeigt der nächste Abschnitt.
 
-<Werkbank aufgabe="Ändere den Text in Block 2 und mine ihn neu. Sag vorher: Werden Block 3 und 4 danach gültig sein?" deutung="Nein. Die Demo passt den Zeiger von Block 3 an den neuen Hash von Block 2 an. Dadurch ändert sich auch der Hash von Block 3, und seine alte Nonce passt nicht mehr. Dasselbe gilt für Block 4. Wer einen Block ändert, muss ihn und alle folgenden neu minen.">
+<Werkbank id="ausprobieren" schritte={["Ändere den Text in Block 2: Welche Blöcke werden ungültig?", "Drücke bei Block 2 „Block neu minen“. Rate vorher: Sind Block 3 und 4 danach gültig?"]} deutung="Block 3 und 4 bleiben ungültig. Die Demo passt den Zeiger von Block 3 an den neuen Hash von Block 2 an. Dadurch ändert sich auch der Hash von Block 3, und seine alte Nonce passt nicht mehr. Dasselbe gilt für Block 4. Wer einen Block ändert, muss ihn und alle folgenden neu minen.">
   <KettenDemo client:visible />
 </Werkbank>
 
@@ -71,7 +78,7 @@ Wer mehr Rechenleistung hat, schafft mehr Versuche pro Sekunde. Er findet deshal
 
 Das Finden ist schwer, das Prüfen dagegen leicht. Jeder kann mit einer einzigen Hash-Berechnung sehen, dass der Miner die Arbeit erbracht hat. Deshalb heißt das Verfahren Arbeitsnachweis (proof of work).
 
-<Werkbank aufgabe="Starte dreimal mit 4 Nullen und vergleiche die Versuche mit dem erwarteten Wert. Sag vorher: Wie viel länger dauert es mit 5 Nullen?" deutung="Mining ist ein Glücksspiel mit festen Chancen. Jede weitere Null macht die Suche im Mittel 16-mal länger, und wer mehr Versuche pro Sekunde schafft, gewinnt öfter.">
+<Werkbank schritte={["Starte dreimal mit 4 Nullen und vergleiche die Versuche mit dem erwarteten Wert.", "Stelle 5 Nullen ein. Rate vorher: Wie viel länger dauert es?"]} deutung="Mining ist ein Glücksspiel mit festen Chancen. Jede weitere Null macht die Suche im Mittel 16-mal länger, und wer mehr Versuche pro Sekunde schafft, gewinnt öfter.">
   {/* Platzhalter in etwa der Höhe der fertigen Demo (schmal höher), damit der Text darunter beim Laden nicht springt. */}
   <MiningDemo client:only="svelte">
     <p slot="fallback" style="min-height: clamp(44rem, 60rem - 20vw, 60rem); margin: 0; color: var(--fg-muted);">Mining-Demo wird geladen …</p>
@@ -84,7 +91,8 @@ Das Finden ist schwer, das Prüfen dagegen leicht. Jeder kann mit einer einzigen
 
 </div>
 
-### So sieht der echte Genesis-Block aus
+<details class="vertiefung">
+<summary>Vertiefung: So sieht der echte Genesis-Block aus</summary>
 
 Der allererste Block heißt Genesis-Block. Die Demo enthält seine echten Header-Werte vom 3. Januar 2009. Das Target ist 32 Byte groß. Im Header steht es verkürzt im 4 Byte großen Feld `nBits`.
 
@@ -92,10 +100,7 @@ Der allererste Block heißt Genesis-Block. Die Demo enthält seine echten Header
   <BlockDemo client:visible />
 </Werkbank>
 
-<details class="vertiefung">
-<summary>Vertiefung: Wie nBits das Target verschlüsselt</summary>
-
-Das erste Byte von `nBits` ist der Exponent, die übrigen drei Bytes sind die Mantisse. Das Target ergibt sich aus der Mantisse mal 256 hoch (Exponent minus 3):
+**Wie nBits das Target verschlüsselt:** Das erste Byte von `nBits` ist der Exponent, die übrigen drei Bytes sind die Mantisse. Das Target ergibt sich aus der Mantisse mal 256 hoch (Exponent minus 3):
 
 $$
 \text{target} = \text{Mantisse} \cdot 256^{\,\text{Exponent} - 3}
@@ -154,7 +159,7 @@ $$
 
 Ganz erreicht wird diese Zahl nie. Die kleinste Einheit ist ein Satoshi, benannt nach dem Erfinder: $1 \text{ sat} = 10^{-8}$ BTC. Bei jeder Halbierung wird auf ganze Satoshi abgerundet. Ab dem Jahr 2048 geht dabei immer wieder ein Bruchteil verloren, zum ersten Mal ein halber Satoshi je Block. Deshalb wird es höchstens 20.999.999,9769 BTC geben.
 
-<Werkbank aufgabe="Schalte das Diagramm auf „bis 2140“ und fahre ganz nach rechts. Sag vorher: Wie viele Bitcoin gibt es dann, und wie hoch ist der Zuschuss?" deutung="Der Zuschuss halbiert sich alle 210.000 Blöcke. Deshalb wächst die Menge immer langsamer und erreicht 21 Millionen nie ganz.">
+<Werkbank schritte={["Schalte das Diagramm auf „bis 2140“.", "Fahre ganz nach rechts. Rate vorher: Wie viele Bitcoin gibt es dann, und wie hoch ist der Zuschuss?"]} deutung="Der Zuschuss halbiert sich alle 210.000 Blöcke. Deshalb wächst die Menge immer langsamer und erreicht 21 Millionen nie ganz.">
   <HalvingDiagramm client:visible />
 </Werkbank>
 
