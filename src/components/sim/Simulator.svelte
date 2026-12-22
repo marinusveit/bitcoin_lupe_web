@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { onMount } from 'svelte';
+  import { onMount, tick as rendered } from 'svelte';
   import { createWorld, setHashrate, stats, step, PRESETS, type PresetName, type World } from '../../lib/sim';
   import { fmtNumber } from '../../lib/format';
   import { prefersReducedMotion } from '../../lib/ui';
@@ -75,6 +75,7 @@
   function ladeAufgabenWelt(p: 'normal' | 'attack') {
     preset = p;
     seed = GUIDED_SEED[p];
+    selectedId = START_SELECTION[p];
     reset();
   }
 
@@ -108,13 +109,17 @@
     ladeAufgabenWelt('normal');
   }
 
-  function wechsleModus(m: 'aufgaben' | 'frei') {
+  let schalter = $state<HTMLElement>();
+
+  async function wechsleModus(m: 'aufgaben' | 'frei') {
     if (m === modus) return;
     running = false;
     speed = 5;
     modus = m;
     if (m === 'aufgaben') aufgabenVonVorn();
-    else if (!selectedId) selectedId = START_SELECTION[preset];
+    await rendered();
+    // „Frei weiterspielen“ verschwindet mit den Aufgaben; der Fokus geht auf den aktiven Schalter.
+    if (document.activeElement === document.body) schalter?.querySelector<HTMLElement>('[aria-pressed="true"]')?.focus();
   }
 
   /** Nach jedem Tick prüfen; ist die Aufgabe geschafft, hält die Zeit an, damit man in Ruhe lesen kann. */
@@ -167,6 +172,7 @@
 
   // Szenariotext im Erklärkasten, Zahlen aus presets.ts.
   const szenario = $derived.by(() => {
+    void version;
     const spec = PRESETS[preset];
     const miners = spec.nodes.filter((n) => n.kind === 'miner');
     const name = (id: string) => spec.nodes.find((n) => n.id === id)?.name ?? id;
@@ -189,9 +195,11 @@
         text: `${name(spec.attack.attackerId)} hat ${share} % der Rechenleistung. Er zahlt ${victim} öffentlich ${fmtNumber(spec.attack.amount, 3)} BTC und baut heimlich eine Kette, in der dieselben Coins an ihn selbst gehen; veröffentlichen will er sie erst, wenn die Zahlung an ${victim} ${conf} ${conf === 1 ? 'Bestätigung' : 'Bestätigungen'} hat, denn erst dann liefert ${victim} die Ware. Beobachte ${victim}s Bestätigungen rechts, auf dem Handy unter der Karte.`,
       };
     }
+    // Hier die aktuellen Miner, denn Aufgaben und Regler ändern sie.
+    const jetzt = Object.values(world.nodes).flatMap((n) => (n.kind === 'miner' ? [fmtNumber(n.hashrate, 3)] : []));
     return {
       titel: 'Normalbetrieb',
-      text: `${miners.length} Miner mit den Hashraten ${rates.join(', ').replace(/, ([^,]*)$/, ' und $1')} rechnen um die Wette, alle Verbindungen sind schnell. Gabelungen kommen deshalb nur selten vor.`,
+      text: `${jetzt.length} Miner mit den Hashraten ${jetzt.join(', ').replace(/, ([^,]*)$/, ' und $1')} rechnen um die Wette, alle Verbindungen sind schnell. Gabelungen kommen deshalb nur selten vor.`,
     };
   });
 
@@ -245,7 +253,7 @@
 
 <div class="sim" class:compact class:gefuehrt data-step-ms={stepMs.toFixed(2)}>
   {#if guided && !compact}
-    <div class="switch modus" role="group" aria-label="Art zu spielen">
+    <div class="switch modus" bind:this={schalter} role="group" aria-label="Art zu spielen">
       <button type="button" aria-pressed={gefuehrt} onclick={() => wechsleModus('aufgaben')}>Mit Aufgaben</button>
       <button type="button" aria-pressed={!gefuehrt} onclick={() => wechsleModus('frei')}>Frei, mit allen Reglern</button>
     </div>

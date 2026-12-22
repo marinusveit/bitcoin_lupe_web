@@ -37,7 +37,7 @@
 
   const TITEL = {
     start: 'Setz das Netz in Gang',
-    senden: 'Schick Bob Geld',
+    senden: 'Schick jemandem Geld',
     warten: 'Warte auf den nächsten Block',
     staerke: 'Mach einen Miner stärker',
     angriff: 'Betrüge mit der Mehrheit',
@@ -49,6 +49,8 @@
     staerke: `${STARK.minerId.toUpperCase()} viel stärker machen`,
     angriff: 'Betrug starten',
   };
+
+  const empfaenger = $derived(world.nodes[stand.sent?.to ?? 'bob']?.name ?? 'Bob');
 
   /** Bob aus Sicht seines Knotens, und der Stand der geheimen Kette. */
   const angriff = $derived.by(() => {
@@ -87,8 +89,7 @@
     if (id === 'senden') return { kurz: 'Alle Rechner kennen deine Zahlung.', text: 'Die Zahl 1 im orangen Kreis heißt: Hier wartet eine Zahlung. Im Kassenbuch steht sie noch nicht.' };
     if (id === 'warten') {
       const c = sentConfirmations(world, stand);
-      const wer = stand.sent ? (world.nodes[stand.sent.to]?.name ?? 'der Empfänger') : 'Bob';
-      return { kurz: 'Deine Zahlung steht im Kassenbuch.', text: `${wer} sieht ${bestaetigungen(c)}: So viele Blöcke gibt es ab dem mit deiner Zahlung. Mit jedem weiteren wird sie sicherer.` };
+      return { kurz: 'Deine Zahlung steht im Kassenbuch.', text: `${empfaenger} sieht ${bestaetigungen(c)}: So viele Blöcke gibt es ab dem mit deiner Zahlung. Mit jedem weiteren wird sie sicherer.` };
     }
     if (id === 'staerke') {
       const f = findersSince(world, stand.strongFrom ?? 0);
@@ -146,13 +147,14 @@
       {:else if id === 'senden'}
         Du spielst Alice. Wähle, wer das Geld bekommt und wie viel.
       {:else if id === 'warten'}
-        Bob sollte die Ware erst herausgeben, wenn die Zahlung im Kassenbuch steht. Dafür muss ein Miner einen Block finden.
+        Stell dir vor, du kaufst etwas bei {empfaenger}. {empfaenger} sollte die Ware erst herausgeben, wenn die Zahlung im Kassenbuch steht. Dafür muss ein Miner einen Block finden.
       {:else if id === 'staerke'}
         Der Balken unter einem Miner zeigt, wie schnell er rechnet. M3 ist bisher der langsamste. Gib ihm 15-mal so viel
         Rechenleistung und zähl mit, wer die nächsten Blöcke findet.
       {:else}
-        Neues Spiel: M3 hat jetzt {angreiferAnteil} % der Rechenleistung. Er zahlt Bob 10 BTC und baut heimlich eine zweite Kette, in der er
-        das Geld behält. Ist sie länger, zeigt er sie allen.
+        Neues Spiel: M3 hat jetzt {angreiferAnteil} % der Rechenleistung. Er kauft bei Bob für 10 BTC ein und baut heimlich eine zweite Kette,
+        in der er das Geld behält. Bob liefert nach zwei Bestätigungen. Dann zeigt M3 seine Kette, sobald mehr Rechenarbeit in ihr steckt.
+        Dieser Kette folgen alle.
       {/if}
     </p>
   {/if}

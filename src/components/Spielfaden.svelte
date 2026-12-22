@@ -234,7 +234,7 @@
     </p>
 
     {#if schritt === 1 || schritt === 3}
-      <svg class="netz" viewBox="0 0 360 200" role="img" aria-label={schritt === 1 ? 'Du, fünf Rechner und Bob, miteinander verbunden' : 'Du, fünf Rechner, Bob und Carol, miteinander verbunden'}>
+      <svg class="netz" viewBox={schritt === 1 ? '0 12 360 168' : '0 12 360 190'} role="img" aria-label={schritt === 1 ? 'Du, fünf Rechner und Bob, miteinander verbunden' : 'Du, fünf Rechner, Bob und Carol, miteinander verbunden'}>
         {#each linien as l (`${l.x1}-${l.y1}-${l.x2}-${l.y2}`)}
           <line x1={l.x1} y1={l.y1} x2={l.x2} y2={l.y2} class:aktiv={l.hop !== null && l.hop < etappen && weg > l.hop} />
         {/each}
@@ -253,7 +253,7 @@
         </g>
         <g transform="translate(326 44)" class="person" class:hat={schritt === 3 || weg >= 3}>
           <circle r="20" /><text dy="5">Bob</text>
-          <text class="stand" y="38">{schritt === 3 || weg >= 3 ? '2 BTC' : '0 BTC'}</text>
+          <text class="stand" y="38">{schritt === 3 ? '2 BTC' : weg >= 3 ? '+2 BTC' : '0 BTC'}</text>
         </g>
         {#if schritt === 3}
           <g transform="translate(326 156)" class="person">
@@ -262,7 +262,7 @@
           </g>
         {/if}
       </svg>
-      <p class="legende">Die Kästchen sind Rechner im Bitcoin-Netz. BTC ist die Abkürzung für Bitcoin.</p>
+      <p class="legende">Kästchen: Rechner im Bitcoin-Netz. BTC: Bitcoin.</p>
     {:else if schritt === 2}
       <div class="block" class:gut={treffer}>
         <p class="blocktitel">Block 1</p>
@@ -288,12 +288,12 @@
       </ol>
     {/if}
 
-    <p class="folge" class:da={phase === 'fertig'} aria-live="polite">
+    <p class="folge" class:leer={schritt === 1 && phase === 'bereit'} aria-live="polite">
       {#if phase === 'laeuft'}
         {schritt === 2 ? 'Dein Computer probiert …' : 'Die Zahlung ist unterwegs …'}
       {:else if phase === 'fertig'}
         {#if schritt === 1}
-          <strong>Angekommen.</strong> Fünf Rechner haben deine Zahlung geprüft und weitergegeben, bis Bob sie sah. Eine Bank war nicht dabei.
+          <strong>Angekommen.</strong> Fünf Rechner haben deine Zahlung geprüft und weitergegeben, ganz ohne Bank. Bob sieht sie jetzt. Im gemeinsamen Kassenbuch steht sie aber noch nicht.
         {:else if schritt === 2}
           <strong>Treffer nach {fmtNumber(versuche)} {versuche === 1 ? 'Versuch' : 'Versuchen'}.</strong> Deine Zahlung steht jetzt in Block 1. Dieses Suchen heißt Mining.
         {:else if schritt === 3}
@@ -389,6 +389,7 @@
   .kette .hex { font-size: 0.92rem; }
   .fehler { color: var(--danger); font-size: 0.9rem; }
   .folge { margin: 0.8rem 0; min-height: 4.8em; }
+  .folge.leer { min-height: 0; margin: 0.4rem 0; }
   .getan { padding-left: 1.2rem; }
   .fazit { font-size: 1.1rem; }
   button.primary { scroll-margin: 1rem; padding: 0.65rem 1.2rem; }

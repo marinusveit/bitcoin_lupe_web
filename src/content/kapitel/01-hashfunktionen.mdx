@@ -12,9 +12,9 @@ import HashDemo from '../../components/HashDemo.svelte';
 import LawinenDemo from '../../components/LawinenDemo.svelte';
 import Werkbank from '../../components/Werkbank.astro';
 
-Fast jeder Teil von Bitcoin nutzt Hashfunktionen. Transaktionen, Blöcke und Adressen beruhen auf ihnen. Deshalb stehen sie am Anfang.
+Fast jeder Teil von Bitcoin nutzt Hashfunktionen. Transaktionen, Blöcke und Adressen beruhen auf ihnen. Deshalb stehen sie am Anfang. Probier zuerst eine aus. Sie heißt SHA-256.
 
-<Werkbank id="ausprobieren" schritte={["Ändere einen Buchstaben und beobachte die lange Zeile darunter.", "Mach die Änderung rückgängig: Kommt der alte Wert zurück?"]} deutung="Jede Änderung ergibt einen völlig anderen Hash, und derselbe Text ergibt immer wieder denselben Hash. Deshalb taugt er als Fingerabdruck.">
+<Werkbank id="ausprobieren" schritte={["Ändere einen Buchstaben und beobachte die lange Zeile darunter.", "Mach die Änderung rückgängig: Kommt der alte Wert zurück?", "Such einen Hash, der mit drei Nullen beginnt. Der Knopf probiert dafür Zahlen durch. Genau das tun auch die Miner, die neue Blöcke für Bitcoin suchen."]} deutung="Jede Änderung ergibt einen völlig anderen Hash, und derselbe Text ergibt immer wieder denselben Hash. Deshalb taugt er als Fingerabdruck.">
   <HashHero client:visible />
 </Werkbank>
 

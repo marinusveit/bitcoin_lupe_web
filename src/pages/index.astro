@@ -11,12 +11,13 @@ const zu = (id: string) => withBase(`/kapitel/${id}/`);
 <Base title="Start" description="Bitcoin in vier Schritten selbst ausprobieren: Geld verschicken, einen Block finden und beim Betrügen scheitern.">
   <section class="hero" aria-labelledby="start-titel">
     <h1 id="start-titel">Bitcoin unter der Lupe</h1>
-    <p class="lead">Geld verschicken ohne Bank: Probier in vier Schritten aus, wie das geht.</p>
+    <p class="lead">Geld verschicken ohne Bank. Probier es aus!</p>
     <Spielfaden client:load>
       <Fragment slot="genauer1">
         <p>
           Im echten Netz sind es tausende Rechner. Jeder prüft, ob dir die Bitcoin gehören und ob du sie nicht schon
-          ausgegeben hast. Dass du es bist, beweist eine <a href={zu('03-schluessel-und-signaturen')}>digitale Unterschrift</a>.
+          ausgegeben hast. Deine <a href={zu('03-schluessel-und-signaturen')}>digitale Unterschrift</a> beweist, dass du den
+          passenden geheimen Schlüssel hast. Wer du bist, verrät sie nicht.
           Noch steht die Zahlung in keinem Kassenbuch, sie wartet erst darauf. Bob sollte die Ware also noch nicht herausgeben.
         </p>
         <p>
@@ -31,8 +32,9 @@ const zu = (id: string) => withBase(`/kapitel/${id}/`);
           einzigen Rechnung.
         </p>
         <p>
-          Vereinfacht: Hier reichen zwei Nullen und im Mittel 256 Versuche. Im echten Netz sind es knapp 20 Nullen. Das sind so
-          viele Versuche, dass alle Miner der Welt zusammen im Mittel zehn Minuten brauchen. Wer trifft, bekommt neue
+          Vereinfacht: Hier sucht dein Computer allein, zwei Nullen und im Mittel 256 Versuche reichen, und der Hash wird nur
+          einmal berechnet, im echten Netz zweimal hintereinander aus dem Kopf des Blocks. Dort suchen viele Rechner um die
+          Wette, sie heißen Miner. Nötig sind knapp 20 Nullen. Das sind so viele Versuche, dass alle Miner der Welt zusammen im Mittel zehn Minuten brauchen. Wer trifft, bekommt neue
           Bitcoin und die Gebühren. Mehr dazu unter <a href={zu('06-blockchain')}>Blockchain und Mining</a>.
         </p>
       </Fragment>
@@ -78,7 +80,7 @@ const zu = (id: string) => withBase(`/kapitel/${id}/`);
         <ul>
           <li>Verlierst du deinen geheimen Schlüssel, ist das Geld für immer weg.</li>
           <li>Hast du dich vertippt, holt keine Bank das Geld zurück. Nur der Empfänger kann es dir wieder schicken.</li>
-          <li>Bis eine Zahlung im Kassenbuch steht, vergehen meist zehn Minuten oder mehr. Jede kostet eine Gebühr.</li>
+          <li>Im Schnitt entsteht alle zehn Minuten ein neuer Block. Deine Zahlung kann früher oder später hineinkommen, und fast immer zahlst du eine Gebühr.</li>
           <li>Namen stehen nicht im Kassenbuch, alle Beträge aber schon.</li>
         </ul>
       </div>
