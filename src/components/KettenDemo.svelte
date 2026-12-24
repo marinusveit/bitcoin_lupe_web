@@ -63,19 +63,13 @@
     // Die Suche läuft im Web Worker, damit die Seite bedienbar bleibt.
     const h = startTextMining(prefixOf(i + 1, chain[i]!.prev, block.data), ZEROS.length, (p) => (tries = p.iterations));
     handle = h;
-    h.promise
-      .then((outcome) => {
-        if (handle !== h) return;
-        handle = null;
-        mining = null;
-        if (outcome.status === 'found') block.nonce = outcome.nonce;
-      })
-      .catch((e: unknown) => {
-        if (handle !== h) return;
-        handle = null;
-        mining = null;
-        error = `Fehler im Mining-Worker: ${e instanceof Error ? e.message : String(e)}`;
-      });
+    void h.promise.then((outcome) => {
+      if (handle !== h) return;
+      handle = null;
+      mining = null;
+      if (outcome.status === 'found') block.nonce = outcome.nonce;
+      else if (outcome.status === 'error') error = outcome.message;
+    });
   }
 
   function stop() {

@@ -25,4 +25,12 @@ describe('KettenDemo', () => {
     await fireEvent.input(nonce, { target: { value: '' } });
     expect(hashField()).toBe(zero);
   });
+
+  it('meldet sichtbar, wenn der Mining-Worker nicht startet', async () => {
+    // jsdom kennt keinen Worker, wie ein Browser, der ihn sperrt.
+    render(KettenDemo);
+    await fireEvent.input(screen.getAllByRole('spinbutton')[0]!, { target: { value: '0' } });
+    await fireEvent.click(screen.getAllByRole('button', { name: /mine/i })[0]!);
+    expect((await screen.findByRole('alert')).textContent).toMatch(/Mining-Worker lässt sich nicht starten/);
+  });
 });

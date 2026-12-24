@@ -49,7 +49,7 @@ export function bestChain(node: ChainNode): Block[] {
 }
 
 /** Baut UTXO-Menge und Tx-Index ab Genesis bis `tip` neu auf. */
-export function replayChain(
+function replayChain(
   blocks: Record<string, Block>,
   tip: string,
 ): { utxo: UtxoSet; txIndex: Record<string, string> } {
@@ -197,7 +197,7 @@ function pruneMempool(node: ChainState): DroppedTx[] {
 }
 
 /** Reifeprüfung für Transaktionen im nächsten Block nach dem Tip (so prüft auch der Mempool). */
-export function nextBlockMaturity(node: ChainState, params: SimParams): Maturity {
+function nextBlockMaturity(node: ChainState, params: SimParams): Maturity {
   return { height: node.blocks[node.tip]!.height + 1, blocks: params.coinbaseMaturity };
 }
 

@@ -5,7 +5,7 @@ import { formatBtc, outpointKey, shortHash } from './tx';
 /** Ereignis-Sammler eines Aufrufs; alles landet zusätzlich in `world.log`. */
 export type Emit = (event: Omit<SimEvent, 'tick'>) => void;
 
-export function makeEmitter(world: World, sink: SimEvent[]): Emit {
+function makeEmitter(world: World, sink: SimEvent[]): Emit {
   return (event) => {
     const full: SimEvent = { tick: world.tick, ...event };
     sink.push(full);
@@ -45,7 +45,7 @@ export function blockLabel(block: Block): string {
   return `Block ${block.height} (${shortHash(block.hash)})`;
 }
 
-export function linkLatency(world: World, a: string, b: string): number {
+function linkLatency(world: World, a: string, b: string): number {
   const link = world.links.find((l) => (l.a === a && l.b === b) || (l.a === b && l.b === a));
   return link?.latencyTicks ?? 1;
 }
@@ -63,7 +63,7 @@ export function sendMessage(world: World, kind: 'tx' | 'block', payload: Tx | Bl
 }
 
 /** Leitet an alle Peers weiter, die Knoten sind (nicht an Wallets), außer dem Absender. */
-export function broadcast(world: World, node: ChainNode, kind: 'tx' | 'block', payload: Tx | Block, except?: string): void {
+function broadcast(world: World, node: ChainNode, kind: 'tx' | 'block', payload: Tx | Block, except?: string): void {
   for (const peer of node.peers) {
     if (peer === except || !isChainNode(world.nodes[peer])) continue;
     sendMessage(world, kind, payload, node.id, peer);

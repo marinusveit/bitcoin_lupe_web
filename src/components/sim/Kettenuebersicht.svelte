@@ -1,7 +1,7 @@
 <script lang="ts">
   import { chainHashes, isChainNode, referenceNode, type Block, type World } from '../../lib/sim';
   import Kettenansicht from './Kettenansicht.svelte';
-  import { minerColor, shortName, type Highlight } from './helpers';
+  import { minerColor, minerName, shortName, type Highlight } from './helpers';
 
   interface Props {
     world: World;
@@ -42,7 +42,6 @@
       for (const h of chainHashes(n.blocks, n.tip)) active.add(h);
       (tips[n.tip] ??= []).push(shortName(n));
       if (n.kind === 'miner') {
-        minerNames[n.id] = n.name;
         miners.push({ id: n.id, name: n.name });
         for (const b of n.privateChain) {
           all[b.hash] = b;
@@ -50,8 +49,7 @@
         }
       }
     }
-    // Blöcke entfernter Miner behalten einen lesbaren Namen.
-    for (const b of Object.values(all)) minerNames[b.minerId] ??= b.minerId.toUpperCase();
+    for (const b of Object.values(all)) minerNames[b.minerId] = minerName(world, b.minerId);
     const ref = referenceNode(world);
     const best = new Set(chainHashes(ref.blocks, ref.tip));
     // Tip-Beschriftung: „alle Knoten“, wenn sich das Netz einig ist, sonst Namen in Zeilen zu je drei.

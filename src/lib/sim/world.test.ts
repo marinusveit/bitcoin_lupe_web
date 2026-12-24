@@ -467,6 +467,12 @@ describe('Haken „Unehrlich“', () => {
     expect(world.attack!.attackerId).toBe('m1');
   });
 
+  it('sperrt bei laufendem Angriff alle Miner und nennt den Angreifer', () => {
+    const world = createWorld('attack', 1);
+    expect(attackBlocker(world, 'm1')).toBe('es läuft schon ein Angriff von M3');
+    expect(attackBlocker(world, 'm3')).toBe('sein Angriff ist noch offen');
+  });
+
   it('startet im Szenario „Double Spend“ keinen zweiten Angriff', () => {
     const world = createWorld('attack', 1);
     expect(startDishonestAttack(world, 'm3')).toMatchObject({ ok: false, error: 'Es läuft schon ein Angriff von M3' });

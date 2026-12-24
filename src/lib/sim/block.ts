@@ -15,7 +15,7 @@ export function merkleRoot(txids: string[]): string {
   return txids.length === 0 ? ZERO_HASH : bitcoinMerkleRoot(txids);
 }
 
-export function headerString(prevHash: string, root: string, nonce: number, height: number): string {
+function headerString(prevHash: string, root: string, nonce: number, height: number): string {
   return `${prevHash}|${root}|${nonce}|${height}`;
 }
 
@@ -24,7 +24,7 @@ export function hashHeader(prevHash: string, root: string, nonce: number, height
 }
 
 /** Zählt führende Nullbits eines Hashes. */
-export function leadingZeroBits(bytes: Uint8Array): number {
+function leadingZeroBits(bytes: Uint8Array): number {
   let bits = 0;
   for (const b of bytes) {
     if (b === 0) {
@@ -44,7 +44,7 @@ export function hexLeadingZeroBits(hash: string): number {
  * Sucht die kleinste Nonce, deren Blockhash `zeroBits` führende Nullbits hat.
  * Der gleichbleibende Anfang `prevHash|merkleRoot|` wird nur einmal gehasht (Midstate).
  */
-export function findNonce(
+function findNonce(
   prevHash: string,
   root: string,
   height: number,

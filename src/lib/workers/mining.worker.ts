@@ -1,4 +1,4 @@
-import { mineHeader, mineText as mineTextChunk, type BlockHeader } from '../block';
+import { mineHeader, mineText, type MineResult, type TextMineResult } from '../block';
 import type { MiningWorkerRequest, MiningWorkerResponse } from '../mining-client';
 
 /**
@@ -25,39 +25,21 @@ function later(fn: () => void): void {
   channel.port2.postMessage(null);
 }
 
-function mine(header: BlockHeader, chunkSize: number, startNonce: number, target: bigint | undefined, id: number): void {
+/** Wiederholt `chunk` ab `startNonce`, bis ein Treffer da ist, die Nonces ausgehen oder „stop“ kommt. */
+function run(id: number, startNonce: number, chunk: (nonce: number) => TextMineResult & Partial<MineResult>): void {
   let nonce = startNonce;
-  let total = 0;
+  let iterations = 0;
   // Zeit ab dem ersten Hash messen, damit das Laden des Workers die Rate nicht verfälscht.
   const t0 = performance.now();
-  const zeroHist = new Array<number>(17).fill(0);
+  let zeroHist: number[] | undefined;
   const step = (): void => {
     if (!active.has(id)) return;
-    const r = mineHeader(header, { maxIterations: chunkSize, startNonce: nonce, target });
-    total += r.iterations;
+    const r = chunk(nonce);
+    iterations += r.iterations;
     nonce = r.nextNonce;
-    r.zeroHist.forEach((c, z) => (zeroHist[z]! += c));
+    zeroHist = r.zeroHist?.map((c, z) => c + (zeroHist?.[z] ?? 0));
     const type = r.found ? 'found' : r.exhausted ? 'exhausted' : 'progress';
-    const elapsedMs = performance.now() - t0;
-    scope.postMessage({ type, id, iterations: total, hash: r.hash, nonce: r.nonce, elapsedMs, zeroHist: [...zeroHist] });
-    if (type === 'progress') later(step);
-    else active.delete(id);
-  };
-  step();
-}
-
-/** Demo-Variante: SHA-256 über `prefix + nonce`, Treffer bei `zeros` führenden Null-Hexzeichen. */
-function mineText(prefix: string, zeros: number, chunkSize: number, startNonce: number, id: number): void {
-  let nonce = startNonce;
-  let total = 0;
-  const t0 = performance.now();
-  const step = (): void => {
-    if (!active.has(id)) return;
-    const r = mineTextChunk(prefix, zeros, { maxIterations: chunkSize, startNonce: nonce });
-    total += r.iterations;
-    nonce = r.nextNonce;
-    const type = r.found ? 'found' : 'progress';
-    scope.postMessage({ type, id, iterations: total, hash: r.hash, nonce: r.nonce, elapsedMs: performance.now() - t0 });
+    scope.postMessage({ type, id, iterations, hash: r.hash, nonce: r.nonce, elapsedMs: performance.now() - t0, zeroHist });
     if (type === 'progress') later(step);
     else active.delete(id);
   };
@@ -72,8 +54,11 @@ scope.onmessage = (event) => {
   }
   active.add(msg.id);
   if (msg.type === 'start') {
-    mine(msg.header, msg.chunkSize ?? 20_000, msg.startNonce ?? msg.header.nonce, msg.target, msg.id);
+    const { header, target, chunkSize: maxIterations = 20_000 } = msg;
+    run(msg.id, msg.startNonce ?? header.nonce, (startNonce) => mineHeader(header, { maxIterations, startNonce, target }));
   } else {
-    mineText(msg.prefix, msg.zeros, msg.chunkSize ?? 5_000, msg.startNonce ?? 0, msg.id);
+    // Demo-Variante: SHA-256 über `prefix + nonce`, Treffer bei `zeros` führenden Null-Hexzeichen.
+    const { prefix, zeros, chunkSize: maxIterations = 5_000 } = msg;
+    run(msg.id, msg.startNonce ?? 0, (startNonce) => mineText(prefix, zeros, { maxIterations, startNonce }));
   }
 };

@@ -125,25 +125,21 @@
       { target: t, chunkSize: 20_000 },
     );
     handle = h;
-    h.promise
-      .then((outcome) => {
-        if (handle !== h) return;
-        finish();
-        if (outcome.status === 'found') {
-          const seconds = outcome.elapsedMs / 1000;
-          const find = { zeros: n, iterations: outcome.iterations, seconds, nonce: outcome.nonce, hash: outcome.hash };
-          lastFind = find;
-          // Zähler, Hash und Histogramm hat schon onProgress mit der Treffer-Nachricht gesetzt.
-          history = [find, ...history].slice(0, 10);
-        } else if (outcome.status === 'exhausted') {
-          error = 'Alle 4,3 Milliarden Nonces probiert, kein Treffer. Starte neu, dann gilt ein neuer Zeitstempel.';
-        }
-      })
-      .catch((e: unknown) => {
-        if (handle !== h) return;
-        finish();
-        error = `Fehler im Mining-Worker: ${e instanceof Error ? e.message : String(e)}`;
-      });
+    void h.promise.then((outcome) => {
+      if (handle !== h) return;
+      finish();
+      if (outcome.status === 'found') {
+        const seconds = outcome.elapsedMs / 1000;
+        const find = { zeros: n, iterations: outcome.iterations, seconds, nonce: outcome.nonce, hash: outcome.hash };
+        lastFind = find;
+        // Zähler, Hash und Histogramm hat schon onProgress mit der Treffer-Nachricht gesetzt.
+        history = [find, ...history].slice(0, 10);
+      } else if (outcome.status === 'exhausted') {
+        error = 'Alle 4,3 Milliarden Nonces probiert, kein Treffer. Starte neu, dann gilt ein neuer Zeitstempel.';
+      } else if (outcome.status === 'error') {
+        error = outcome.message;
+      }
+    });
   }
 
   function stop() {

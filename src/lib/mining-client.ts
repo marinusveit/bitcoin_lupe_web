@@ -27,7 +27,9 @@ export interface MiningWorkerResponse {
 /** Endergebnis eines Mining-Laufs. */
 export type MiningOutcome =
   | { status: 'found' | 'exhausted'; iterations: number; hash: string; nonce: number; elapsedMs: number; zeroHist?: number[] }
-  | { status: 'cancelled' };
+  | { status: 'cancelled' }
+  /** Worker nicht ladbar oder abgestürzt; `message` ist die deutsche Meldung für die Oberfläche. */
+  | { status: 'error'; message: string };
 
 /** Weitere Optionen für `startMining`. */
 export interface StartMiningOptions {
@@ -67,7 +69,7 @@ export function startTextMining(
 
 interface Run {
   onMessage: (msg: MiningWorkerResponse) => void;
-  fail: (error: Error) => void;
+  finish: (outcome: MiningOutcome) => void;
 }
 
 /** Ein gemeinsamer Worker für alle Läufe der Seite, erst beim ersten Lauf geladen. */
@@ -84,8 +86,8 @@ function getWorker(): Worker {
     // Nach einem Fehler ist der Zustand des Workers unklar: alle offenen Läufe abbrechen, beim nächsten Lauf neu laden.
     worker.terminate();
     if (sharedWorker === worker) sharedWorker = null;
-    const error = new Error(event.message || 'Fehler im Mining-Worker.');
-    for (const run of [...runs.values()]) run.fail(error);
+    const message = `Fehler im Mining-Worker: ${event.message || 'unbekannte Ursache'}`;
+    for (const run of [...runs.values()]) run.finish({ status: 'error', message });
   };
   sharedWorker = worker;
   return worker;
@@ -97,22 +99,18 @@ function runWorker(request: StartRequest, onProgress: (progress: MiningWorkerRes
   try {
     worker = getWorker();
   } catch (e) {
-    // Etwa bei file:// oder gesperrten Workern: als abgelehntes Promise melden, damit die Demo den Fehler zeigt.
-    const error = new Error(`Mining-Worker lässt sich nicht starten: ${e instanceof Error ? e.message : String(e)}`);
-    return { promise: Promise.reject(error), cancel: () => {} };
+    // Etwa bei file:// oder gesperrten Workern.
+    const message = `Mining-Worker lässt sich nicht starten: ${e instanceof Error ? e.message : String(e)}`;
+    return { promise: Promise.resolve({ status: 'error', message }), cancel: () => {} };
   }
   let finish: (outcome: MiningOutcome) => void = () => {};
-  let fail: (error: Error) => void = () => {};
-  const promise = new Promise<MiningOutcome>((resolve, reject) => {
+  const promise = new Promise<MiningOutcome>((resolve) => {
     finish = (outcome) => {
       if (runs.delete(id)) resolve(outcome);
     };
-    fail = (error) => {
-      if (runs.delete(id)) reject(error);
-    };
   });
   runs.set(id, {
-    fail,
+    finish,
     onMessage: (msg) => {
       onProgress(msg);
       if (msg.type !== 'progress') {

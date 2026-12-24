@@ -1,6 +1,6 @@
 <script lang="ts">
   import { reverseHex, sha256dHex } from '../lib/hash';
-  import { buildMerkleTree } from '../lib/merkle';
+  import { buildMerkleTree, proofFromLevels } from '../lib/merkle';
   import { onActivate } from '../lib/ui';
 
   const START_TXS = ['Alice → Bob 2 BTC', 'Bob → Carol 1 BTC', 'Carol → Dave 0,5 BTC', 'Dave → Eve 0,2 BTC'];
@@ -172,27 +172,13 @@
     return onPath(flashLeaf, level, index, tree.levels[level]!.length);
   }
 
-  /** Geschwister-Hash des Pfads von Blatt `leaf` auf Ebene k (verdoppelt bei ungerader Ebene); unter der Wurzel keiner. */
-  function siblingAt(levels: string[][], k: number, leaf: number): string | undefined {
-    if (k >= levels.length - 1) return undefined;
-    const level = levels[k]!;
-    const i = Math.floor(leaf / 2 ** k);
-    return i % 2 === 0 ? (level[i + 1] ?? level[i]) : level[i - 1];
-  }
-
   // Die Beweis-Schritte stehen schon im Baum: eigener Knoten, Geschwister und Elternknoten je Ebene.
   const proofSteps = $derived.by(() => {
     const leaf = selected;
     if (leaf === null || leaf >= txids.length) return [];
-    return tree.levels.slice(0, -1).map((level, k) => {
+    return proofFromLevels(tree.levels, leaf).map(({ hash: sibling, position }, k) => {
       const i = Math.floor(leaf / 2 ** k);
-      return {
-        level: k,
-        own: level[i]!,
-        sibling: siblingAt(tree.levels, k, leaf)!,
-        position: i % 2 === 0 ? ('right' as const) : ('left' as const),
-        result: tree.levels[k + 1]![Math.floor(i / 2)]!,
-      };
+      return { level: k, own: tree.levels[k]![i]!, sibling, position, result: tree.levels[k + 1]![Math.floor(i / 2)]! };
     });
   });
   const headerMatches = $derived(headerRoot === tree.root);
@@ -204,7 +190,8 @@
   const staleSiblings = $derived.by(() => {
     const leaf = selected;
     if (leaf === null || leaf >= headerLevels[0]!.length) return proofSteps.map(() => false);
-    return proofSteps.map((s, k) => siblingAt(headerLevels, k, leaf) !== s.sibling);
+    const headerProof = proofFromLevels(headerLevels, leaf);
+    return proofSteps.map((s, k) => headerProof[k]?.hash !== s.sibling);
   });
   const staleHashes = $derived(proofSteps.filter((_, k) => staleSiblings[k]).map((s) => short(s.sibling)));
 

@@ -21,14 +21,14 @@ export function attackInProgress(attack: AttackState | null | undefined): attack
 }
 
 /** Miner geht in den privaten Modus: hält ab seinem Tip Blöcke zurück. */
-export function goPrivate(miner: MinerNode): void {
+function goPrivate(miner: MinerNode): void {
   miner.dishonest = true;
   miner.privateBase = miner.tip;
   miner.privateChain = [];
 }
 
 /** Miner arbeitet wieder ehrlich; die private Kette muss vorher veröffentlicht oder verworfen sein. */
-export function goHonest(miner: MinerNode): void {
+function goHonest(miner: MinerNode): void {
   miner.dishonest = false;
   miner.privateBase = null;
 }
@@ -101,12 +101,18 @@ function budgetOf(world: World, miner: MinerNode): { budget: number; nextMature:
 }
 
 /**
- * Warum der Miner mangels Guthaben keinen Double Spend starten kann, leer, wenn `attackBudget` reicht.
- * Hat er nur unreife Blockbelohnungen, nennt der Text den Block, ab dem die erste ausgebbar ist.
+ * Warum der Miner gerade keinen Double Spend starten kann: Ein Angriff läuft noch oder das Guthaben fehlt.
+ * Leer, wenn nichts dagegen spricht. Hat er nur unreife Blockbelohnungen, nennt der Text den Block, ab dem die erste ausgebbar ist.
  */
 export function attackBlocker(world: World, minerId: string): string {
   const miner = getMiner(world, minerId);
   if (!miner) return 'Angreifer muss ein Miner sein';
+  const a = world.attack;
+  if (attackInProgress(a)) {
+    // Nach dem Veröffentlichen ist der Angreifer nicht mehr unehrlich, sein Angriff aber noch nicht entschieden.
+    if (a.attackerId === minerId) return 'sein Angriff ist noch offen';
+    return `es läuft schon ein Angriff von ${world.nodes[a.attackerId]?.name ?? a.attackerId}`;
+  }
   const { budget, nextMature } = budgetOf(world, miner);
   if (budget > 0) return '';
   return nextMature < Infinity ? `braucht Guthaben: Blockbelohnung ab Block ${nextMature} ausgebbar` : 'braucht Guthaben: erst einen Block finden';
