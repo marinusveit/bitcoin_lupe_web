@@ -10,22 +10,20 @@ Offene Blöcke, so beschrieben, dass eine neue Session ohne Rückfrage starten k
 
 - **Coinbase-Reife im Simulator: 100 Blöcke oder Spielwert?** Seit 21.10.2026 gilt 100 wie in Bitcoin (`coinbaseMaturity` in `src/lib/sim/presets.ts`). Folge: Der Haken „Unehrlich“ bleibt im Normalbetrieb rund 100 Blöcke gesperrt (bei 20 Ticks/s etwa 5 Minuten), die Sperre nennt den Block. (a) 100 lassen, Bitcoin-treu (Empfehlung); (b) Spielwert 10, passend zur Halbierung alle 20 Blöcke. Umfang (b): 1 Zeile plus Text in `docs/SIMULATOR.md`.
 
-## Offene Vorschläge aus dem Simplify-Lauf vom 21.10.2026 (nicht umgesetzt: Verhaltens- oder Texteingriff, oder Nutzen zu klein für einen Lauf)
+## Offen, braucht eine Teständerung (Stand 24.12.2026)
 
-- Simulator: zweiter Zähler `dataVersion`, der nur bei Ereignissen oder Mutationen steigt, damit Knotentafel, Kettenansicht und Kennzahlen nicht jeden Tick neu rechnen (gemessen etwa 1,3 ms UI je Tick, 90 % der Ticks ohne Ereignis). Braucht einen Test, dass stille Zustandsänderungen nur in Ticks mit Ereignis vorkommen. Umfang: 8 LOC plus Test.
-- `Knotentafel.svelte`/`Kettenansicht.svelte`: Blockteil in ein eigenes `$derived` mit billigem Schlüssel (Tip, Blockanzahl), wie `Kettenuebersicht.svelte`. Umfang: 15 LOC.
-- `mining-client.ts`: Worker-Fehler als `{ status: 'error', message }` statt Rejection, dann brauchen KettenDemo und MiningDemo keinen eigenen `.catch`. Umfang: 20 LOC.
-- `buildPayment` nennt bei jeder Sperre „unbestätigte Beträge“; mit Coinbase-Reife könnte der Grund je Outpoint mitkommen (betrifft Meldungstexte, mit dem Block `buildPayment` oben bündeln). Umfang: 40 LOC.
-- `attackBlocker` prüft auch den laufenden Angriff, `MinerListe.svelte` verliert `busyBy` (Texte bleiben wörtlich). Umfang: 15 LOC.
-- `minerName(world, id)` in `components/sim/helpers.ts` für Knotentafel, Kettenübersicht und Kettenansicht. Umfang: 12 LOC.
-- `mining.worker.ts`: `mine` und `mineText` teilen eine Abschnittsschleife. Umfang: 30 LOC umgebaut.
-- `merkle.ts`: `proofFromLevels` exportieren, MerkleDemo rechnet Geschwister nicht selbst. Umfang: 15 LOC.
-- Sim-Exporte ohne Verwender außerhalb ihrer Datei (`makeEmitter`, `linkLatency`, `broadcast`, `produceBlock`, `replayChain`, `goPrivate` u. a., Liste im Simplify-Bericht) auf modulintern stellen. Umfang: 20 Zeilen berührt.
+- `startDishonestAttack` baut die Meldung „Es läuft schon ein Angriff von …“ selbst, `attackBlocker` kennt denselben Fall mit eigenem Text. Ein gemeinsamer Text spart 5 Zeilen, ändert aber den Wortlaut, den `world.test.ts` (Abschnitt Haken „Unehrlich“) zweimal festhält. Umfang: 8 LOC plus 2 Testzeilen.
+- `TxFormular.svelte` leitet „Deine 50 BTC stecken in einer Zahlung …“ selbst her, obwohl `buildPayment` den Sperrgrund je Betrag nennt. Den Sonderfall zu streichen spart 9 Zeilen, `Simulator.test.ts` hält den Satz aber fest, und er ist für Schüler verständlicher. Umfang: 10 LOC plus 1 Testzeile.
 
-## Offene Vorschläge aus dem Review vom 25.09.2026 (nicht umgesetzt, weil Verhaltens- oder Schnittstellenänderung)
+## Offen, gefunden im Review vom 24.12.2026
 
-- `buildPayment` in `src/lib/sim/tx.ts` mit Dust-Option und `parseBtcAmount` in `src/lib`, damit TransaktionsDemo und TxFormular dieselbe Regel nutzen (heute rundet TxFormular still). Seed-Tests in `world.test.ts` müssen grün bleiben. Umfang: 60 LOC.
-- `verifyTx(utxos, tx)` in `src/lib/transaction.ts` (validateTx plus Skriptausführung je Input), TransaktionsDemo ruft nur noch auf. Umfang: 40 LOC.
-- `checkHeaderPow(header)` in `src/lib/block.ts`, BlockDemo prüft Wertebereiche nicht mehr selbst. Umfang: 40 LOC.
-- `ScriptStep.consumed` in `src/lib/script.ts`, damit SkriptDemo bei OP_EQUALVERIFY nicht den Vorschritt lesen muss. Umfang: 20 LOC.
-- `NetzwerkDemo.svelte` streichen und in `07-netzwerk.mdx` direkt `Simulator compact` einbinden. Umfang: 10 LOC.
+- Hashrate-Feld in `MinerListe.svelte`: Leere und negative Eingaben werden still übergangen, das Feld zeigt sie weiter an; Werte über 100 werden trotz `max="100"` übernommen. Bereich prüfen, Meldung zeigen, Feld zurücksetzen. Umfang: 15 LOC plus Test.
+
+## Geprüft und verworfen am 24.12.2026 (nicht erneut vorschlagen)
+
+- Billiger Änderungsschlüssel für den Blockgraphen in `Knotentafel.svelte`/`Kettenansicht.svelte`: gemessen kein Gewinn (Median 0,30 zu 0,30 ms je Tick), seit die Ansichten nur nach Ticks mit Ereignis neu rechnen.
+- `verifyTx`: einziger Aufrufer ist TransaktionsDemo, die Funktion verschiebt 6 Zeilen und bringt mehr Code als sie spart.
+- `checkHeaderPow`: einziger Aufrufer ist BlockDemo, dessen Prüfungen Meldungen je Eingabefeld sind und damit in die Oberfläche gehören.
+- `ScriptStep.consumed`: ersetzt in SkriptDemo zwei Zeilen durch ein Feld, das jeder Opcode füllen müsste.
+- `NetzwerkDemo.svelte` streichen: die Datei hat 5 Zeilen, der Umbau ändert für Besucher nichts.
+- Dust-Regel im Simulator: Er kennt keine Weiterleitungsregel für kleine Beträge; TransaktionsDemo behält ihre Grenze von 546 Satoshi. Betragsregel und Münzauswahl teilen beide über `src/lib/payment.ts`.
