@@ -6,6 +6,8 @@
   interface Props {
     world: World;
     version: number;
+    /** Uhr der Welt; bewegt mit `frac` die Nachrichten, auch in Ticks ohne Ereignis. */
+    tick: number;
     frac: number;
     selectedId: string | null;
     highlight: Highlight;
@@ -15,7 +17,7 @@
     einfach?: boolean;
     onselect: (id: string) => void;
   }
-  let { world, version, frac, selectedId, highlight, compact = false, einfach = false, onselect }: Props = $props();
+  let { world, version, tick, frac, selectedId, highlight, compact = false, einfach = false, onselect }: Props = $props();
 
   const R = 26;
   const PAD = 90;
@@ -92,7 +94,7 @@
 
   const messages = $derived.by(() => {
     void version;
-    const now = world.tick + frac;
+    const now = tick + frac;
     return world.messagesInFlight.flatMap((m) => {
       const a = world.nodes[m.from];
       const b = world.nodes[m.to];

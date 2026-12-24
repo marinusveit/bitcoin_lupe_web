@@ -569,7 +569,7 @@ describe('Aufgabe des Angreifers', () => {
 });
 
 describe('stille Ticks', () => {
-  // Der Simulator rechnet seine Ansichten nur nach Ticks mit Ereignis neu. Ändert ein Tick ohne Ereignis
+  // Außer Karte und Uhr rechnet der Simulator seine Ansichten nur nach Ticks mit Ereignis neu. Ändert ein Tick ohne Ereignis
   // mehr als Uhr, Zufall und Nachrichten, zeigt die Oberfläche einen veralteten Stand.
   it.each(['normal', 'fork', 'attack'] as const)('ändern im Szenario „%s“ weder Knoten noch Angriff', (preset) => {
     const world = createWorld(preset, 1, { displayZeroBits: 1 });

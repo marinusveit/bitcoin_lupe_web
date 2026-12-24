@@ -103,34 +103,28 @@ function runWorker(request: StartRequest, onProgress: (progress: MiningWorkerRes
     const message = `Mining-Worker lässt sich nicht starten: ${e instanceof Error ? e.message : String(e)}`;
     return { promise: Promise.resolve({ status: 'error', message }), cancel: () => {} };
   }
-  let finish: (outcome: MiningOutcome) => void = () => {};
   const promise = new Promise<MiningOutcome>((resolve) => {
-    finish = (outcome) => {
+    const finish = (outcome: MiningOutcome) => {
       if (runs.delete(id)) resolve(outcome);
     };
-  });
-  runs.set(id, {
-    finish,
-    onMessage: (msg) => {
-      onProgress(msg);
-      if (msg.type !== 'progress') {
-        finish({
-          status: msg.type,
-          iterations: msg.iterations,
-          hash: msg.hash,
-          nonce: msg.nonce,
-          elapsedMs: msg.elapsedMs,
-          zeroHist: msg.zeroHist,
-        });
-      }
-    },
+    runs.set(id, {
+      finish,
+      onMessage: (msg) => {
+        onProgress(msg);
+        if (msg.type === 'progress') return;
+        const { type: status, iterations, hash, nonce, elapsedMs, zeroHist } = msg;
+        finish({ status, iterations, hash, nonce, elapsedMs, zeroHist });
+      },
+    });
   });
   worker.postMessage({ ...request, id } satisfies MiningWorkerRequest);
   return {
     promise,
     cancel: () => {
-      if (runs.has(id)) worker.postMessage({ type: 'stop', id } satisfies MiningWorkerRequest);
-      finish({ status: 'cancelled' });
+      const run = runs.get(id);
+      if (!run) return;
+      worker.postMessage({ type: 'stop', id } satisfies MiningWorkerRequest);
+      run.finish({ status: 'cancelled' });
     },
   };
 }

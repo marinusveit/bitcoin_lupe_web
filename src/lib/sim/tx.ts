@@ -101,8 +101,16 @@ export function applyTx(utxo: UtxoSet, tx: Tx, height = 0): void {
   });
 }
 
-/** Gesperrte Outpoints mit dem Grund, der in der Fehlermeldung hinter dem Betrag steht. */
-export type Locks = Map<string, string>;
+/** Grund einer Sperre: Output steckt in einer unbestätigten Zahlung oder ist eine unreife Blockbelohnung. */
+export type Lock = { kind: 'pending' } | { kind: 'immature'; from: number };
+/** Gesperrte Outpoints mit Grund. */
+export type Locks = Map<string, Lock>;
+
+function lockText(lock: Lock): string {
+  return lock.kind === 'pending'
+    ? 'steckt in einer Zahlung, die noch in keinem Block steht'
+    : `Blockbelohnung, erst ab Block ${lock.from} ausgebbar`;
+}
 
 /**
  * Baut eine Zahlung: wählt unverbrauchte Outputs von `fromAddress` (größte zuerst),
@@ -125,8 +133,10 @@ export function buildPayment(
   if (change < 0) {
     const byReason = new Map<string, number>();
     for (const [key, o] of own) {
-      const reason = locked.get(key);
-      if (reason) byReason.set(reason, (byReason.get(reason) ?? 0) + o.value);
+      const lock = locked.get(key);
+      if (!lock) continue;
+      const reason = lockText(lock);
+      byReason.set(reason, (byReason.get(reason) ?? 0) + o.value);
     }
     const blocked = [...byReason].map(([reason, sum]) => `${formatBtc(sum)} (${reason})`).join(', ');
     return {
