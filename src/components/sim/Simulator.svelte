@@ -36,9 +36,15 @@
   let preset: PresetName = $state('normal');
   let seed = $state(startSeed());
   // Die Welt ist ein großes, von der Engine mutiertes Objekt. Sie bleibt ohne Proxy
-  // ($state.raw); nach jeder Änderung zählt `version` hoch und alle Ansichten rechnen neu.
+  // ($state.raw); nach jedem Tick und jeder Änderung zählt `version` hoch.
   let world: World = $state.raw(makeWorld('normal', startSeed()));
   let version = $state(0);
+  /**
+   * Wie `version`, steigt aber nicht bei Ticks ohne Ereignis. Außer Uhr und Nachrichten auf der Karte ändert
+   * sich die Welt nur in Ticks mit Ereignis (Test „stille Ticks“ in world.test.ts); alle anderen Ansichten
+   * rechnen deshalb nur dann neu.
+   */
+  let dataVersion = $state(0);
   let running = $state(false);
   let speed = $state(5);
   /**
@@ -136,19 +142,21 @@
 
   function touch() {
     version += 1;
+    dataVersion += 1;
   }
 
   function doStep() {
     const t = performance.now();
-    step(world);
+    const events = step(world);
     const d = performance.now() - t;
     stepMs = stepMs === 0 ? d : stepMs * 0.9 + d * 0.1;
+    version += 1;
+    if (events.length > 0) dataVersion += 1;
   }
 
   function stepOnce() {
     doStep();
     frac = restFrac;
-    touch();
   }
 
   /** Neue Welt im Zustand „Start“: angehalten, ohne Hervorhebung. */
@@ -172,7 +180,7 @@
 
   // Szenariotext im Erklärkasten, Zahlen aus presets.ts.
   const szenario = $derived.by(() => {
-    void version;
+    void dataVersion;
     const spec = PRESETS[preset];
     const miners = spec.nodes.filter((n) => n.kind === 'miner');
     const name = (id: string) => spec.nodes.find((n) => n.id === id)?.name ?? id;
@@ -217,7 +225,6 @@
     const id = setInterval(() => {
       doStep();
       lastStepAt = performance.now();
-      touch();
       pruefeAufgabe();
     }, interval);
     return () => clearInterval(id);
@@ -261,7 +268,7 @@
   {#if gefuehrt}
     <Aufgaben
       {world}
-      {version}
+      version={dataVersion}
       nr={aufgabeNr}
       {erledigt}
       {running}
@@ -273,7 +280,7 @@
       onfree={() => wechsleModus('frei')}
     >
       {#snippet formular()}
-        <TxFormular {world} {version} onmutate={touch} onsent={gesendet} einfach />
+        <TxFormular {world} version={dataVersion} onmutate={touch} onsent={gesendet} einfach />
       {/snippet}
     </Aufgaben>
   {:else if !compact}
@@ -325,7 +332,7 @@
     onpreset={loadPreset}
   />
 
-  <Kennzahlen {world} {version} {compact} />
+  <Kennzahlen {world} version={dataVersion} {compact} />
   {/if}
 
   <!-- Nur für das Kapitel-Raster ab 820 px ein eigener Kasten, sonst display: contents. -->
@@ -345,7 +352,7 @@
       </div>
       {#if !compact && !gefuehrt}
         <div class="tafel-spalte">
-          <Knotentafel {world} {version} {selectedId} {highlight} onhighlight={toggleHighlight} />
+          <Knotentafel {world} version={dataVersion} {selectedId} {highlight} onhighlight={toggleHighlight} />
         </div>
       {/if}
     </div>
@@ -353,18 +360,18 @@
     {#if !gefuehrt}
     <div class="unten">
       <div class="formulare">
-        <TxFormular {world} {version} onmutate={touch} />
+        <TxFormular {world} version={dataVersion} onmutate={touch} />
         {#if !compact}
-          <MinerListe {world} {version} onmutate={touch} onselect={(id) => (selectedId = id)} />
+          <MinerListe {world} version={dataVersion} onmutate={touch} onselect={(id) => (selectedId = id)} />
         {/if}
       </div>
-      <Protokoll {world} {version} limit={compact ? 10 : 50} {highlight} onhighlight={toggleHighlight} />
+      <Protokoll {world} version={dataVersion} limit={compact ? 10 : 50} {highlight} onhighlight={toggleHighlight} />
     </div>
     {/if}
   </div>
 
   {#if mitKette}
-    <Kettenuebersicht {world} {version} {highlight} onhighlight={toggleHighlight} />
+    <Kettenuebersicht {world} version={dataVersion} {highlight} onhighlight={toggleHighlight} />
   {/if}
 </div>
 

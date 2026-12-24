@@ -561,3 +561,29 @@ describe('Aufgabe des Angreifers', () => {
     expect(world.log.some((e) => e.text === `Angriff aufgegeben: Miner M3 liegt ${deficit} Blöcke zurück`)).toBe(true);
   });
 });
+
+describe('stille Ticks', () => {
+  // Der Simulator rechnet seine Ansichten nur nach Ticks mit Ereignis neu. Ändert ein Tick ohne Ereignis
+  // mehr als Uhr, Zufall und Nachrichten, zeigt die Oberfläche einen veralteten Stand.
+  it.each(['normal', 'fork', 'attack'] as const)('ändern im Szenario „%s“ weder Knoten noch Angriff', (preset) => {
+    const world = createWorld(preset, 1, { displayZeroBits: 1 });
+    const zustand = () =>
+      JSON.stringify([world.nodes, world.links, world.params, world.attack, world.log.length, spendableBalance(world, 'alice')]);
+    let still = 0;
+    let vorher = zustand();
+    for (let t = 1; t <= 600; t++) {
+      if (t % 40 === 0) {
+        sendTransaction(world, 'alice', 'bob', btcToSats(1));
+        vorher = zustand();
+      }
+      const events = step(world);
+      const nachher = zustand();
+      if (events.length === 0) {
+        still++;
+        if (nachher !== vorher) expect.fail(`Tick ${world.tick} ändert den Zustand ohne Ereignis`);
+      }
+      vorher = nachher;
+    }
+    expect(still).toBeGreaterThan(300);
+  });
+});
