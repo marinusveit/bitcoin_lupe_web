@@ -90,11 +90,11 @@
       message = { ok: true, text: `Transaktion ${shortHash(res.value)} ist unterwegs. Verfolge den orangen Punkt.`, world };
       const toNode = world.nodes[to];
       tracked = { txid: res.value, to, toName: toNode ? toNode.name : to, world };
-    } else if (confirmed >= needed && (available ?? 0) < needed) {
+    } else if (from !== to && confirmed >= needed && (available ?? 0) < needed) {
       // Genug Guthaben, aber gesperrt: Es steckt in eigenen Zahlungen, die noch in keinem Block stehen (k7-08).
       message = {
         ok: false,
-        text: `Nicht gesendet: Deine ${formatBtc(confirmed - (available ?? 0))} stecken in einer Zahlung, die gerade unterwegs ist. In dieser Simulation kannst du das Rückgeld erst ausgeben, sobald diese Zahlung in einem Block steht.`,
+        text: `Nicht gesendet: Deine ${formatBtc(confirmed - (available ?? 0))} stecken in einer Zahlung, die gerade unterwegs ist. In dieser Simulation kannst du ein Rückgeld daraus erst ausgeben, sobald diese Zahlung in einem Block steht.`,
         world,
       };
     } else {

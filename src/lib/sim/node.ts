@@ -221,24 +221,26 @@ export function outpointLocks(node: ChainState, params: SimParams, spent: Set<st
 
 /**
  * Ausgebbares Guthaben einer Adresse für den nächsten Block nach derselben Regel wie `outpointLocks`.
- * `nextMature` ist der früheste Block, ab dem ein unreifer Output ausgebbar wird (Infinity, wenn es keinen gibt).
+ * `pending` steckt in unbestätigten Zahlungen, `nextMature` ist der früheste Block, ab dem ein unreifer Output ausgebbar wird (Infinity, wenn es keinen gibt).
  */
 export function spendableOf(
   node: ChainState,
   address: string,
   params: SimParams,
   spent: Set<string>,
-): { sum: number; nextMature: number } {
+): { sum: number; pending: number; nextMature: number } {
   const maturity = nextBlockMaturity(node, params);
   let sum = 0;
+  let pending = 0;
   let nextMature = Infinity;
   for (const [key, o] of Object.entries(node.utxo)) {
     if (o.address !== address) continue;
     const lock = lockOf(key, o, spent, maturity);
     if (!lock) sum += o.value;
-    else if (lock.kind === 'immature') nextMature = Math.min(nextMature, lock.from);
+    else if (lock.kind === 'pending') pending += o.value;
+    else nextMature = Math.min(nextMature, lock.from);
   }
-  return { sum, nextMature };
+  return { sum, pending, nextMature };
 }
 
 /** Prüft eine Transaktion für den Mempool. `null` = gültig. */

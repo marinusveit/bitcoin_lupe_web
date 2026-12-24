@@ -16,6 +16,7 @@ import {
   leadText,
   removeNode,
   sendTransaction,
+  setDishonest,
   setHashrate,
   spendableBalance,
   startDishonestAttack,
@@ -471,6 +472,12 @@ describe('Haken „Unehrlich“', () => {
     const world = createWorld('attack', 1);
     expect(attackBlocker(world, 'm1')).toBe('es läuft schon ein Angriff von M3');
     expect(attackBlocker(world, 'm3')).toBe('sein Angriff ist noch offen');
+  });
+
+  it('nennt nach einem abgebrochenen Angriff die offene Zahlung als Sperrgrund', () => {
+    const world = createWorld('attack', 1, NO_MINING);
+    setDishonest(world, 'm3', false);
+    expect(attackBlocker(world, 'm3')).toBe('Guthaben steckt in einer Zahlung, die noch in keinem Block steht');
   });
 
   it('startet im Szenario „Double Spend“ keinen zweiten Angriff', () => {

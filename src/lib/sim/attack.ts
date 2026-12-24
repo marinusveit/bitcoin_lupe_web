@@ -94,10 +94,10 @@ export function attackBudget(world: World, minerId: string): number {
   return miner ? budgetOf(world, miner).budget : 0;
 }
 
-function budgetOf(world: World, miner: MinerNode): { budget: number; nextMature: number } {
-  const { sum, nextMature } = spendableOf(miner, miner.address, world.params, mempoolSpent(miner.mempool));
+function budgetOf(world: World, miner: MinerNode): { budget: number; pending: number; nextMature: number } {
+  const { sum, pending, nextMature } = spendableOf(miner, miner.address, world.params, mempoolSpent(miner.mempool));
   const cap = btcToSats(PRESETS.attack.attack!.amount);
-  return { budget: Math.max(0, Math.min(cap, sum - world.params.defaultFee)), nextMature };
+  return { budget: Math.max(0, Math.min(cap, sum - world.params.defaultFee)), pending, nextMature };
 }
 
 /**
@@ -113,8 +113,9 @@ export function attackBlocker(world: World, minerId: string): string {
     if (a.attackerId === minerId) return 'sein Angriff ist noch offen';
     return `es läuft schon ein Angriff von ${world.nodes[a.attackerId]?.name ?? a.attackerId}`;
   }
-  const { budget, nextMature } = budgetOf(world, miner);
+  const { budget, pending, nextMature } = budgetOf(world, miner);
   if (budget > 0) return '';
+  if (pending > 0) return 'Guthaben steckt in einer Zahlung, die noch in keinem Block steht';
   return nextMature < Infinity ? `braucht Guthaben: Blockbelohnung ab Block ${nextMature} ausgebbar` : 'braucht Guthaben: erst einen Block finden';
 }
 

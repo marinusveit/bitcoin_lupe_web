@@ -86,6 +86,7 @@ function getWorker(): Worker {
     // Nach einem Fehler ist der Zustand des Workers unklar: alle offenen Läufe abbrechen, beim nächsten Lauf neu laden.
     worker.terminate();
     if (sharedWorker === worker) sharedWorker = null;
+    console.error('Mining-Worker abgestürzt', event.message, event.filename, event.lineno);
     const message = `Fehler im Mining-Worker: ${event.message || 'unbekannte Ursache'}`;
     for (const run of [...runs.values()]) run.finish({ status: 'error', message });
   };
@@ -100,6 +101,7 @@ function runWorker(request: StartRequest, onProgress: (progress: MiningWorkerRes
     worker = getWorker();
   } catch (e) {
     // Etwa bei file:// oder gesperrten Workern.
+    console.error('Mining-Worker startet nicht', e);
     const message = `Mining-Worker lässt sich nicht starten: ${e instanceof Error ? e.message : String(e)}`;
     return { promise: Promise.resolve({ status: 'error', message }), cancel: () => {} };
   }
