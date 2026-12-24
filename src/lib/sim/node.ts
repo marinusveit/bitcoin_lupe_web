@@ -1,6 +1,6 @@
 import type { Block, ChainNode, FullNode, SimParams, Tx, UtxoSet } from './types';
 import { hashHeader, hexLeadingZeroBits, merkleRoot, nextDifficulty, subsidy } from './block';
-import { applyTx, computeTxid, isCoinbase, mempoolSpent, outpointKey, shortHash, spendableFrom, sumOutputs, txFee, validateTx, type Maturity } from './tx';
+import { applyTx, computeTxid, isCoinbase, mempoolSpent, outpointKey, shortHash, spendableFrom, sumOutputs, txFee, validateTx, type Locks, type Maturity } from './tx';
 
 export type ChainState = Pick<FullNode, 'mempool' | 'blocks' | 'work' | 'tip' | 'utxo' | 'txIndex' | 'orphans'>;
 
@@ -201,12 +201,19 @@ export function nextBlockMaturity(node: ChainState, params: SimParams): Maturity
   return { height: node.blocks[node.tip]!.height + 1, blocks: params.coinbaseMaturity };
 }
 
-/** Coinbase-Outpoints, die im nächsten Block noch nicht ausgegeben werden dürfen. */
-export function immatureOutpoints(node: ChainState, params: SimParams): Set<string> {
+/**
+ * Outpoints, die im nächsten Block nicht ausgegeben werden können, je mit Grund: `spent` steckt schon in
+ * einer unbestätigten Zahlung, dazu kommen unreife Coinbase-Outputs.
+ */
+export function outpointLocks(node: ChainState, params: SimParams, spent: Set<string>): Locks {
   const { height, blocks } = nextBlockMaturity(node, params);
-  const out = new Set<string>();
-  for (const [key, o] of Object.entries(node.utxo)) if (height < spendableFrom(o, blocks)) out.add(key);
-  return out;
+  const locks: Locks = new Map();
+  for (const [key, o] of Object.entries(node.utxo)) {
+    const from = spendableFrom(o, blocks);
+    if (spent.has(key)) locks.set(key, 'steckt in einer Zahlung, die noch in keinem Block steht');
+    else if (height < from) locks.set(key, `Blockbelohnung, erst ab Block ${from} ausgebbar`);
+  }
+  return locks;
 }
 
 /**

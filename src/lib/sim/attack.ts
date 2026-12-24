@@ -2,7 +2,7 @@ import type { AttackState, MinerNode, Result, SimEvent, World } from './types';
 import { btcToSats, buildPayment, formatBtc, makeTx, mempoolSpent, sumOutputs } from './tx';
 import { PRESETS } from './presets';
 import { givesUp } from '../nakamoto';
-import { confirmations, immatureOutpoints, spendableOf } from './node';
+import { confirmations, outpointLocks, spendableOf } from './node';
 import { collectEvents, isChainNode, label, receiveBlock, receiveTx, withEvents, type Emit } from './network';
 
 function getMiner(world: World, id: string): MinerNode | null {
@@ -51,7 +51,7 @@ export function startDoubleSpend(
     if (!attacker) return { ok: false, error: 'Angreifer muss ein Miner sein' };
     if (!victim || victim.kind !== 'wallet') return { ok: false, error: 'Opfer muss eine Wallet sein' };
     if (attackInProgress(world.attack)) return { ok: false, error: 'Es läuft schon ein Angriff' };
-    const pay = buildPayment(attacker.utxo, lockedForMiner(world, attacker), attacker.address, victim.address, amount, fee);
+    const pay = buildPayment(attacker.utxo, outpointLocks(attacker, world.params, mempoolSpent(attacker.mempool)), attacker.address, victim.address, amount, fee);
     if (!pay.ok) return { ok: false, error: pay.error };
     const publicTx = pay.tx;
     // Gleiche Inputs, alles (abzüglich Gebühr) zurück an den Angreifer.
@@ -83,13 +83,6 @@ export function startDoubleSpend(
 
 /** Opfer des Double Spends, den der Haken „Unehrlich“ startet. */
 export const DISHONEST_VICTIM = 'bob';
-
-/** Outpoints, die der Miner jetzt nicht ausgeben kann: schon im Mempool ausgegeben oder unreife Coinbase. */
-function lockedForMiner(world: World, miner: MinerNode): Set<string> {
-  const locked = mempoolSpent(miner.mempool);
-  for (const key of immatureOutpoints(miner, world.params)) locked.add(key);
-  return locked;
-}
 
 /**
  * Betrag in Satoshi, den ein Miner für einen Double Spend einsetzen kann: sein bestätigtes,

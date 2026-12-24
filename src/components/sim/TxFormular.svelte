@@ -1,6 +1,5 @@
 <script lang="ts">
   import {
-    btcToSats,
     chainNodeOf,
     confirmations,
     formatBtc,
@@ -13,6 +12,7 @@
     walletBalance,
     type World,
   } from '../../lib/sim';
+  import { parsePayment } from '../../lib/payment';
 
   interface Props {
     world: World;
@@ -28,8 +28,8 @@
   const uid = $props.id();
   let from = $state('alice');
   let to = $state('bob');
-  let amount = $state(2);
-  let fee = $state(0.1);
+  let amount = $state('2');
+  let fee = $state('0,1');
   /** Letzte Meldung; wie bei `tracked` merkt sie sich die Welt, damit „Zurücksetzen“ sie löscht (sim-08). */
   type Message = { ok: boolean; text: string; world: World };
   let message = $state.raw<Message | null>(null);
@@ -78,17 +78,14 @@
 
   function submit(e: SubmitEvent) {
     e.preventDefault();
-    if (!(amount > 0)) {
-      message = { ok: false, text: 'Der Betrag muss größer als 0 sein.', world };
+    const pay = parsePayment(amount, fee);
+    if (!pay.ok) {
+      message = { ok: false, text: `Nicht gesendet. ${pay.error}`, world };
       return;
     }
-    if (!(fee >= 0)) {
-      message = { ok: false, text: 'Die Gebühr darf nicht negativ sein.', world };
-      return;
-    }
-    const needed = btcToSats(amount) + btcToSats(fee);
+    const needed = pay.amount + pay.fee;
     const confirmed = walletBalance(world, from)?.confirmed ?? 0;
-    const res = sendTransaction(world, from, to, btcToSats(amount), btcToSats(fee));
+    const res = sendTransaction(world, from, to, pay.amount, pay.fee);
     if (res.ok) {
       message = { ok: true, text: `Transaktion ${shortHash(res.value)} ist unterwegs. Verfolge den orangen Punkt.`, world };
       const toNode = world.nodes[to];
@@ -131,12 +128,12 @@
     </div>
     <div class="feld">
       <label for="amount-{uid}">Betrag (BTC)</label>
-      <input id="amount-{uid}" type="number" min="0.00000001" step="any" bind:value={amount} required />
+      <input id="amount-{uid}" type="text" inputmode="decimal" autocomplete="off" bind:value={amount} />
     </div>
     {#if !einfach}
     <div class="feld">
       <label for="fee-{uid}">Gebühr (BTC)</label>
-      <input id="fee-{uid}" type="number" min="0" step="any" bind:value={fee} required />
+      <input id="fee-{uid}" type="text" inputmode="decimal" autocomplete="off" bind:value={fee} />
     </div>
     {/if}
   </div>
@@ -144,7 +141,7 @@
     <button type="submit" class="primary">Senden</button>
     {#if available !== null}
       <span class="verfuegbar">
-        {einfach ? `Alice hat ${formatBtc(available)}. Dazu kommen ${formatBtc(btcToSats(fee))} Gebühr für den Miner.` : `verfügbar: ${formatBtc(available)}`}
+        {einfach ? `Alice hat ${formatBtc(available)}. Dazu kommen ${fee} BTC Gebühr für den Miner.` : `verfügbar: ${formatBtc(available)}`}
         {#if incoming > 0 && !einfach}
           <span class="unbestaetigt">(+{formatBtc(incoming)} unbestätigt; in diesem Simulator erst ausgebbar, wenn die Zahlung in einem Block steht)</span>
         {/if}

@@ -101,6 +101,22 @@ describe('Transaktionen', () => {
     if (!second.ok) expect(second.error).toMatch(/Guthaben reicht nicht/);
   });
 
+  it('nennt je gesperrtem Betrag den Grund: unbestätigte Zahlung oder unreife Blockbelohnung', () => {
+    const world = createWorld('normal', 1, NO_MINING);
+    expect(sendTransaction(world, 'carol', 'bob', btcToSats(8)).ok).toBe(true);
+    expect(sendTransaction(world, 'carol', 'bob', btcToSats(1))).toMatchObject({
+      error: 'Guthaben reicht nicht: verfügbar 0 BTC, nötig 1,1 BTC, gesperrt 10 BTC (steckt in einer Zahlung, die noch in keinem Block steht)',
+    });
+    forceBlock(world, 'm1');
+    expect(startDoubleSpend(world, 'm1', 'bob', btcToSats(1))).toMatchObject({
+      error: 'Guthaben reicht nicht: verfügbar 0 BTC, nötig 1,1 BTC, gesperrt 50 BTC (Blockbelohnung, erst ab Block 101 ausgebbar)',
+    });
+    // Ohne gesperrte Beträge steht kein Grund dabei.
+    expect(sendTransaction(world, 'bob', 'alice', btcToSats(21))).toMatchObject({
+      error: 'Guthaben reicht nicht: verfügbar 20 BTC, nötig 21,1 BTC',
+    });
+  });
+
   it('verfügbarer Betrag zählt gesperrte UTXOs nicht mit, bis das Rückgeld bestätigt ist', () => {
     const world = createWorld('normal', 3, NO_MINING);
     expect(spendableBalance(world, 'alice')).toBe(btcToSats(50));

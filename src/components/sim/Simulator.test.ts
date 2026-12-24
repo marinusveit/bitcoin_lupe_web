@@ -30,6 +30,17 @@ describe('Simulator', () => {
     expect(screen.getByText(/Deine 50 BTC stecken in einer Zahlung, die gerade unterwegs ist/)).toBeTruthy();
   });
 
+  it.each([
+    ['Betrag (BTC)', '0.000000015', /Betrag: Höchstens 8 Nachkommastellen/],
+    ['Gebühr (BTC)', '0.000000004', /Gebühr: Höchstens 8 Nachkommastellen/],
+  ])('rundet im Feld „%s“ nicht still, sondern meldet den ungültigen Wert', async (feld, wert, meldung) => {
+    render(Simulator, { compact: true });
+    await fireEvent.input(screen.getByLabelText(feld), { target: { value: wert } });
+    await fireEvent.click(screen.getByRole('button', { name: 'Senden' }));
+    expect(screen.queryByText(/ist unterwegs/)).toBeNull();
+    expect(screen.getByText(meldung)).toBeTruthy();
+  });
+
   it('verspricht im Kapitel keine Knotendetails und keine langsame Verbindung', () => {
     render(Simulator, { compact: true });
     expect(screen.queryByText(/Klicke auf einen Knoten/)).toBeNull();

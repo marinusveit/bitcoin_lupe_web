@@ -8,10 +8,12 @@
     INITIAL_SUBSIDY_SAT,
     outpointKey,
     parseOutpoint,
+    parsePayment,
     p2pkhScriptPubKey,
     p2pkhScriptSig,
     publicKey,
     SATOSHI_PER_BTC,
+    selectCoins,
     sighash,
     signMessage,
     txid,
@@ -65,24 +67,6 @@
 
   function btc(sat: number): string {
     return `${fmtNumber(sat / SATOSHI_PER_BTC, 8)} BTC`;
-  }
-
-  /**
-   * Liest einen BTC-Betrag streng: Ziffern, optional Komma oder Punkt mit höchstens 8 Nachkommastellen.
-   * Liefert Satoshi oder eine Meldung. Tausenderpunkte, Hex und Exponenten werden abgelehnt statt still umgedeutet.
-   */
-  function parseBtc(text: string): number | string {
-    const t = String(text).trim();
-    if (/^-?[1-9]\d{0,2}(\.\d{3})+$/.test(t)) {
-      return 'Bitte ohne Tausenderpunkt eingeben und Nachkommastellen mit Komma abtrennen, z. B. 2,5.';
-    }
-    const m = /^(-?)(\d+)(?:[.,](\d+))?$/.exec(t);
-    if (!m) return 'Bitte eine Zahl wie 2,5 eingeben.';
-    const frac = m[3] ?? '';
-    if (frac.length > 8) return 'Höchstens 8 Nachkommastellen: Der kleinste Betrag ist 1 Satoshi = 0,00000001 BTC.';
-    const sat = Number(m[2]) * SATOSHI_PER_BTC + Number(frac.padEnd(8, '0'));
-    if (!Number.isSafeInteger(sat)) return 'Diese Zahl ist zu groß.';
-    return m[1] ? -sat : sat;
   }
 
   function short(hex: string): string {
@@ -201,33 +185,20 @@
     doubleSpend = null;
     const sender = people.find((p) => p.name === from)!;
     const receiver = people.find((p) => p.name === to)!;
-    const value = parseBtc(amount);
-    const feeSat = parseBtc(feeText);
     if (sender === receiver) return void (error = 'Absender und Empfänger müssen verschieden sein.');
-    if (typeof value === 'string') return void (error = `Betrag: ${value}`);
-    if (typeof feeSat === 'string') return void (error = `Gebühr: ${feeSat}`);
-    if (!(value > 0)) return void (error = 'Gib einen Betrag größer als 0 ein, z. B. 2,5.');
-    if (!(feeSat >= 0)) return void (error = 'Die Gebühr muss 0 oder größer sein.');
+    const pay = parsePayment(amount, feeText);
+    if (!pay.ok) return void (error = pay.error);
+    const value = pay.amount;
+    const need = value + pay.fee;
 
     // UTXOs des Absenders wählen, größte zuerst, bis Betrag + Gebühr gedeckt sind.
-    const own = [...utxos.entries()]
-      .filter(([, out]) => out.scriptPubKey[2] === sender.pkh)
-      .sort((a, b) => b[1].value - a[1].value);
-    const balance = own.reduce((s, [, o]) => s + o.value, 0);
-    const need = value + feeSat;
-    if (balance < need) {
-      error = `Guthaben reicht nicht: ${sender.name} besitzt ${btc(balance)}, gebraucht werden ${btc(need)} (Betrag + Gebühr).`;
+    const own = [...utxos.entries()].filter(([, out]) => out.scriptPubKey[2] === sender.pkh);
+    const { chosen, change } = selectCoins(own, need);
+    if (change < 0) {
+      error = `Guthaben reicht nicht: ${sender.name} besitzt ${btc(need + change)}, gebraucht werden ${btc(need)} (Betrag + Gebühr).`;
       return;
     }
-    const chosen: [string, TxOutput][] = [];
-    let sum = 0;
-    for (const entry of own) {
-      if (sum >= need) break;
-      chosen.push(entry);
-      sum += entry[1].value;
-    }
     const outputs: TxOutput[] = [{ value, scriptPubKey: p2pkhScriptPubKey(receiver.pub) }];
-    const change = sum - need;
     const notes: string[] = [];
     if (value < DUST_SAT) {
       notes.push(
