@@ -1,5 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
+import Werkbank from '../../components/Werkbank.astro';
 import Abschnitte from '../../components/Abschnitte.astro';
 import HashDemo from '../../components/HashDemo.svelte';
 import LawinenDemo from '../../components/LawinenDemo.svelte';
@@ -29,7 +30,9 @@ const abschnitte = [
       Eine Hashfunktion macht aus einem beliebigen Text eine Zahl fester Länge, den Hash. Tippe etwas ein
       und beobachte, wie sich der Hash verändert.
     </p>
-    <HashDemo client:visible showHash160 />
+    <Werkbank schritte={["Hänge an den Text einen Punkt an. Wie viel vom Hash bleibt gleich?", "Lösche alles. Hat auch ein leerer Text einen Hash?"]}>
+      <HashDemo client:visible showHash160 />
+    </Werkbank>
   </section>
 
   <section>
@@ -38,7 +41,9 @@ const abschnitte = [
       Zwei fast gleiche Texte ergeben völlig verschiedene Hashes. Deshalb kann man aus dem Hash nicht
       erraten, wie der Text aussah.
     </p>
-    <LawinenDemo client:visible />
+    <Werkbank schritte={["Drücke mehrmals „Ein Zeichen von Text A ändern“ und beobachte die Prozentzahl."]}>
+      <LawinenDemo client:visible />
+    </Werkbank>
   </section>
 
   <section>
@@ -47,7 +52,9 @@ const abschnitte = [
       Ein Merkle-Baum fasst viele Transaktionen zu einem einzigen Hash zusammen, der Merkle-Wurzel. Je zwei
       Hashes werden immer wieder zusammen gehasht, bis nur noch einer übrig ist.
     </p>
-    <MerkleDemo client:visible />
+    <Werkbank schritte={["Ändere in Tx 3 einen Buchstaben. Welche Kästchen ändern sich mit?", "Füge eine Transaktion hinzu, bis die Zahl ungerade ist. Welcher Knoten wird verdoppelt?"]}>
+      <MerkleDemo client:visible />
+    </Werkbank>
   </section>
 
   <section>
@@ -56,7 +63,9 @@ const abschnitte = [
       Bitcoin rechnet mit Punkten auf der Kurve y² = x³ + 7. Hier siehst du dieselbe Gleichung mit sehr
       kleinen Zahlen, damit alle Punkte auf den Bildschirm passen.
     </p>
-    <KurvenDemo client:visible />
+    <Werkbank schritte={["Schiebe k Schritt für Schritt nach oben. Rate vorher, wo der nächste Punkt landet.", "Öffne „Reelle Kurve“ und ziehe Q langsam auf P zu."]}>
+      <KurvenDemo client:visible />
+    </Werkbank>
   </section>
 
   <section>
@@ -65,7 +74,9 @@ const abschnitte = [
       Mit einer Signatur beweist man, dass eine Nachricht vom Besitzer eines Schlüssels stammt und
       unterwegs nicht verändert wurde.
     </p>
-    <SignaturDemo client:visible />
+    <Werkbank schritte={["Ändere die Nachricht um ein Zeichen. Bleibt die Signatur gleich?", "Drücke „Nachricht manipulieren“ und lies, was Bob feststellt."]}>
+      <SignaturDemo client:visible />
+    </Werkbank>
   </section>
 </Base>
 

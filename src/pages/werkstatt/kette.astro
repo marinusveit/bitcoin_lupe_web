@@ -1,5 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
+import Werkbank from '../../components/Werkbank.astro';
 import Abschnitte from '../../components/Abschnitte.astro';
 import TransaktionsDemo from '../../components/TransaktionsDemo.svelte';
 import SkriptDemo from '../../components/SkriptDemo.svelte';
@@ -34,17 +35,21 @@ const abschnitte = [
       Wechselgeld Alice bekommt. Eine Transaktion öffnet alte Kisten und füllt neue. So eine Kiste heißt in
       Bitcoin Output, und nur wer den passenden privaten Schlüssel (Private Key) hat, kann sie öffnen.
     </p>
-    <TransaktionsDemo client:visible />
+    <Werkbank schritte={["Schick Bob 10 Bitcoin. Rate vorher: Wie viele neue Kisten entstehen?", "Drücke „Denselben Output noch einmal ausgeben“."]}>
+      <TransaktionsDemo client:visible />
+    </Werkbank>
   </section>
 
   <section>
     <h2 id="bitcoin-script">Bitcoin Script</h2>
     <p class="prose">
       Das Schloss an einer Kiste ist ein kleines Programm, das Sperr-Skript. Wer sie öffnen will,
-      liefert ein Entsperr-Skript dazu. Beide laufen nacheinander auf einem Stapel, einem Speicher, bei dem
+      liefert ein Entsperr-Skript dazu. Beide laufen nacheinander auf einem Stapel (Stack), einem Speicher, bei dem
       man immer nur an das oberste Element kommt. Liegt am Ende „wahr“ oben, ist die Ausgabe erlaubt.
     </p>
-    <SkriptDemo client:visible />
+    <Werkbank schritte={["Drücke mehrmals „Schritt“ und beobachte den Stapel.", "Wähle „Mallory mit eigenem Schlüssel“ und drücke „Alle“. Woran scheitert Mallory?"]}>
+      <SkriptDemo client:visible />
+    </Werkbank>
   </section>
 
   <section>
@@ -54,7 +59,9 @@ const abschnitte = [
       eine Zielzahl, das Target. Die Werte unten stammen vom allerersten Bitcoin-Block, dem Genesis-Block.
       Ändere ein Feld und beobachte den Hash.
     </p>
-    <BlockDemo client:visible />
+    <Werkbank schritte={["Drücke „Nonce +1“ und sieh nach, ob der Hash noch klein genug ist.", "Ändere ein Zeichen in einer TxID. Welche Felder ändern sich mit?"]}>
+      <BlockDemo client:visible />
+    </Werkbank>
   </section>
 
   <section>
@@ -63,7 +70,9 @@ const abschnitte = [
       Mining heißt: so lange eine Zahl im Header ändern, die Nonce, bis der Hash klein genug ist. Es gibt
       keinen Trick, man muss raten. Stelle die Schwierigkeit ein und starte die Suche.
     </p>
-    <MiningDemo client:only="svelte" />
+    <Werkbank schritte={["Starte dreimal mit derselben Stufe und vergleiche die Zahl der Versuche.", "Stelle eine Null mehr ein. Rate vorher: Wie viel länger dauert es?"]}>
+      <MiningDemo client:only="svelte" />
+    </Werkbank>
   </section>
 
   <section>
@@ -72,7 +81,9 @@ const abschnitte = [
       Jeder Block enthält den Hash seines Vorgängers. Wer einen alten Block verändert, macht damit auch alle
       folgenden Blöcke ungültig und muss sie alle neu minen.
     </p>
-    <KettenDemo client:visible />
+    <Werkbank schritte={["Ändere den Text in Block 2. Welche Blöcke werden ungültig?", "Mine Block 2 neu. Rate vorher: Ist Block 3 danach gültig?"]}>
+      <KettenDemo client:visible />
+    </Werkbank>
   </section>
 
   <section>
@@ -81,7 +92,9 @@ const abschnitte = [
       Wer einen Block findet, bekommt neue Bitcoin als Belohnung. Alle 210 000 Blöcke halbiert sich diese
       Belohnung. Deshalb wird es nie mehr als 21 Millionen Bitcoin geben.
     </p>
-    <HalvingDiagramm client:visible />
+    <Werkbank schritte={["Schalte auf „bis 2140“ und fahre ganz nach rechts. Wie viele Bitcoin gibt es dann?"]}>
+      <HalvingDiagramm client:visible />
+    </Werkbank>
   </section>
 
   <section>
@@ -91,7 +104,9 @@ const abschnitte = [
       er die ehrliche Kette einholt. Jede Bestätigung, also jeder weitere Block nach der Zahlung, macht das
       unwahrscheinlicher, solange der Angreifer weniger als die Hälfte der Rechenleistung besitzt.
     </p>
-    <AngriffsDiagramm client:visible />
+    <Werkbank schritte={["Schiebe den Regler auf 45 %. Wie viele Bestätigungen braucht der Händler jetzt?", "Schiebe ihn über 50 %."]}>
+      <AngriffsDiagramm client:visible />
+    </Werkbank>
   </section>
 </Base>
 

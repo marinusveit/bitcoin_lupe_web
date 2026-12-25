@@ -10,7 +10,7 @@
 
   const FIXED = [0.1, 0.2, 0.3, 0.4, 0.45];
   // Geordnete Anteile: ein Farbton, von blass (kleines q) nach kräftig (großes q).
-  const SHADE = [60, 70, 80, 90, 100];
+  const SHADE = [38, 52, 66, 82, 100];
   const Z_MAX = 12;
   const START_Q = 0.1;
   const START_Z = 3;
@@ -149,13 +149,13 @@
 
   <div class="tabelle">
     <table>
-      <caption>Wie viele Blöcke abwarten für unter 0,1 % Risiko?</caption>
+      <caption>Wie viele Bestätigungen braucht man für unter 0,1 % Risiko?</caption>
       <thead>
         <tr>
-          <th><span class="lang">Anteil des Angreifers q</span><span class="kurz">q</span></th>
-          <th class="num"><span class="lang">nötiges z (Whitepaper)</span><span class="kurz">z Whitepaper</span></th>
-          <th class="num"><span class="lang">nötiges z (genaue Rechnung)</span><span class="kurz">z genau</span></th>
-          <th class="num"><span class="lang">Wartezeit ab der Zahlung (genau)</span><span class="kurz">Wartezeit</span></th>
+          <th><span class="lang">Anteil des Angreifers</span><span class="kurz">Anteil</span></th>
+          <th class="num">Näherung</th>
+          <th class="num"><span class="lang">genaue Rechnung</span><span class="kurz">genau</span></th>
+          <th class="num"><span class="lang">Wartezeit</span><span class="kurz">Wartezeit</span></th>
         </tr>
       </thead>
       <tbody>
@@ -167,8 +167,8 @@
               <td class="num">nie sicher</td>
               <td class="num">–</td>
             {:else}
-              <td class="num">{r.z}</td>
-              <td class="num">{r.zExact}</td>
+              <td class="num">{r.z + 1}</td>
+              <td class="num">{r.zExact + 1}</td>
               <td class="num">{waitLabel(r.zExact)}</td>
             {/if}
           </tr>
@@ -177,9 +177,9 @@
     </table>
   </div>
   <p class="hint">
-    Die Formel aus dem Whitepaper ist eine Näherung, nach der genauen Rechnung sind oft mehr Blöcke nötig. Ein Block
-    kommt im Mittel alle zehn Minuten. Viele Händler warten sechs Bestätigungen, also z = 5 und etwa eine Stunde ab der
-    Zahlung. Nach der genauen Rechnung braucht ein Händler bei 10 % für unter 0,1 % Risiko aber sechs Blöcke nach dem Block mit der Zahlung (z = 6), also sieben Bestätigungen.
+    Die erste Bestätigung ist der Block mit der Zahlung selbst, ein Block kommt im Mittel alle zehn Minuten. Die Formel
+    aus dem Whitepaper ist eine Näherung, nach der genauen Rechnung sind oft mehr Blöcke nötig. Viele Händler warten
+    sechs Bestätigungen, etwa eine Stunde. Gegen einen Angreifer mit 10 % braucht man für unter 0,1 % Risiko sieben.
   </p>
 </div>
 

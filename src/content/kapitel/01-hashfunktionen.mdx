@@ -26,13 +26,7 @@ Der Hashwert funktioniert wie ein Fingerabdruck. Ein Fingerabdruck ist klein und
 
 Ganz passt der Vergleich nicht: In der Theorie können zwei verschiedene Daten denselben Hashwert haben. Das nennt man Kollision. In der Praxis kommt das bei einer guten Hashfunktion nie vor. Warum, erklärt die Vertiefung über Kollisionen weiter unten.
 
-In Worten: Aus deinem Text berechnet die Hashfunktion einen Fingerabdruck.
-
-$$
-\text{Hashfunktion}(\text{Text}) = \text{Fingerabdruck}
-$$
-
-Das Urbild darf beliebig lang sein. Der Hashwert hat dagegen immer dieselbe Länge. In Bitcoin sind das 160, 256 oder 512 Bit. Ein Bit ist die kleinste Informationseinheit, also eine 0 oder eine 1. Acht Bit bilden ein Byte. Ein Hashwert mit 256 Bit ist also 32 Byte lang.
+Ob du ein Wort eingibst oder einen ganzen Roman: Bei SHA-256 ist der Hashwert immer 256 Bit lang. Ein Bit ist die kleinste Informationseinheit, also eine 0 oder eine 1. Acht Bit bilden ein Byte, das sind hier 32 Byte. Andere Hashfunktionen in Bitcoin liefern 160 oder 512 Bit.
 
 Ein Beispiel mit der Hashfunktion SHA-256: Aus dem Text „Hochschule München“ wird dieser Hashwert:
 
@@ -48,15 +42,9 @@ In der Demo kannst du selbst Texte hashen.
 
 ## Eigenschaften einer Hashfunktion
 
-Jede brauchbare Hashfunktion muss fünf Eigenschaften haben:
+Eine brauchbare Hashfunktion rechnet schnell und braucht wenig Speicher. Dieselbe Eingabe ergibt immer denselben Hashwert, und er ist immer gleich lang. Jeder mögliche Hashwert ist gleich wahrscheinlich, und schon eine kleine Änderung am Urbild ändert ihn stark.
 
-- **Effizient:** Der Hashwert lässt sich schnell und mit wenig Speicher berechnen.
-- **Deterministisch:** Gleiche Eingabe ergibt immer denselben Hashwert.
-- **Feste Länge:** Der Hashwert ist immer gleich lang.
-- **Gleichverteilung:** Jeder mögliche Hashwert ist gleich wahrscheinlich.
-- **Lawineneffekt:** Eine kleine Änderung am Urbild ändert den Hashwert stark.
-
-Der Lawineneffekt (avalanche effect) ist besonders auffällig. Ändert man „Hochschule München“ zu „Hochschule Munchen“, fehlen nur zwei Punkte über dem u. Der neue Hashwert lautet aber `885bc1d5f370ea770b69fed36d6db76a05d859a65fe7291ced3a8422d2f1ceee`. Etwa die Hälfte der 256 Bits hat sich verändert.
+Das Letzte heißt Lawineneffekt (avalanche effect). Ändert man „Hochschule München“ zu „Hochschule Munchen“, fehlen nur zwei Punkte über dem u. Der neue Hashwert lautet aber `885bc1d5f370ea770b69fed36d6db76a05d859a65fe7291ced3a8422d2f1ceee`. Etwa die Hälfte der 256 Bits hat sich verändert.
 
 <Werkbank schritte={["Ändere in Text B einen Buchstaben. Rate vorher: Wie viele der 256 Bits ändern sich?", "Drücke mehrmals „Ein Zeichen von Text A ändern“ und beobachte die Prozentzahl."]} deutung="Jedes Mal kippt etwa die Hälfte der Bits, egal wie klein die Änderung ist. Deshalb verrät ein ähnlicher Hash nichts über einen ähnlichen Text, und Raten in kleinen Schritten hilft nicht weiter.">
   <LawinenDemo client:visible />
@@ -64,7 +52,7 @@ Der Lawineneffekt (avalanche effect) ist besonders auffällig. Ändert man „Ho
 
 ### Kryptografische Hashfunktionen
 
-Für Sicherheit reichen diese fünf Eigenschaften nicht. Eine kryptografische Hashfunktion muss zusätzlich schwer umkehrbar sein.
+Für Sicherheit reichen diese Eigenschaften nicht. Eine kryptografische Hashfunktion muss zusätzlich schwer umkehrbar sein.
 
 **Urbildresistenz (preimage resistance):** Aus einem Hashwert lässt sich die Nachricht praktisch nicht zurückrechnen. Die Hashfunktion ist damit eine Einwegfunktion (one-way function). In eine Richtung ist sie leicht zu berechnen, in die andere praktisch gar nicht.
 
@@ -138,7 +126,7 @@ $$
 
 ## Hashfunktionen in Bitcoin
 
-**SHA-256** (Secure Hash Algorithm) wurde von der US-Normungsbehörde NIST standardisiert. Die Nachricht darf kürzer als $2^{64}$ Bit sein, das sind etwa 2,3 Millionen Terabyte. Der Hashwert ist 256 Bit lang.
+**SHA-256** (Secure Hash Algorithm) wurde von der US-Normungsbehörde NIST standardisiert. Die Nachricht muss kürzer als $2^{64}$ Bit sein, das sind etwa 2,3 Millionen Terabyte. Der Hashwert ist 256 Bit lang.
 
 **HASH256** wendet SHA-256 zweimal hintereinander an. Erst wird die Nachricht gehasht, dann das Ergebnis noch einmal:
 
@@ -160,17 +148,7 @@ $$
 \end{aligned}
 $$
 
-HASH160 kürzt einen öffentlichen Schlüssel oder ein Skript, bevor daraus eine Adresse wird. RIPEMD-160 stammt von europäischen Forschern und nicht von einer US-Behörde. Vielleicht hat Satoshi Nakamoto sie deshalb gewählt. Das ist aber nur eine Vermutung, denn er hat sich nie dazu geäußert.
-
-<div class="mitnehmen">
-
-**Das nimmst du mit:**
-
-- Eine Hashfunktion macht aus beliebigen Daten einen Fingerabdruck mit fester Länge.
-- Schon die kleinste Änderung ergibt einen völlig anderen Hash, und zurückrechnen kann man ihn nicht.
-- Bitcoin nutzt vor allem HASH256, also zweimal SHA-256 hintereinander.
-
-</div>
+HASH160 kürzt einen öffentlichen Schlüssel oder ein Skript, bevor daraus eine Adresse wird. RIPEMD-160 stammt von europäischen Forschern und nicht von einer US-Behörde.
 
 ## Zum Weiterlesen
 

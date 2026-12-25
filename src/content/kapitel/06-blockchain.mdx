@@ -15,12 +15,9 @@ import Werkbank from '../../components/Werkbank.astro';
 
 Doppelte Ausgaben lassen sich verhindern, wenn alle Transaktionen in einer festen zeitlichen Reihenfolge vorliegen. Dann sieht jeder, welche Ausgabe zuerst kam. Aber wer legt die Reihenfolge fest, wenn es keine Bank gibt? Bitcoin löst das mit der Blockchain.
 
-Die Blockchain hat vier Eigenschaften:
+Jeder Teilnehmer speichert eine eigene Kopie der Blockchain und hält sie aktuell. Lesen kann sie jeder. Damit Namen trotzdem verborgen bleiben, nutzt man für jede Transaktion ein neues Schlüsselpaar.
 
-- **Dezentral:** Jeder Teilnehmer speichert eine eigene Kopie und hält sie aktuell.
-- **Transparent:** Jeder kann alle Daten lesen. Für jede Transaktion nutzt man ein neues Schlüsselpaar, damit Namen trotzdem verborgen bleiben.
-- **Verkettet:** Die Blöcke sind über Hash-Zeiger verbunden und dadurch gegen Veränderung gesichert.
-- **Konsens:** Ein fester Mechanismus sorgt dafür, dass sich alle auf eine gültige Kette einigen.
+Die Blöcke sind über Hash-Zeiger verbunden und dadurch gegen Veränderung gesichert. Ein fester Mechanismus sorgt dafür, dass sich alle auf eine gültige Kette einigen.
 
 ## Der Block
 
@@ -180,16 +177,6 @@ Manchmal finden zwei Miner fast gleichzeitig einen Block. Dann kennen verschiede
 Wird auf den anderen Block zuerst ein weiterer Block gesetzt, steckt in diesem Zweig mehr Arbeit. Dann wechseln alle Knoten dorthin. Das nennt man Ketten-Reorganisation (chain reorganization).
 
 Im [Simulator mit dem Szenario „Gleichzeitiger Fund“](/simulator/?szenario=fork) kannst du das beobachten. Zwei gleich starke Miner sitzen dort in zwei Netzhälften, die nur langsam verbunden sind. Starte und beobachte, wann die Kette sich gabelt und welcher Zweig gewinnt.
-
-<div class="mitnehmen">
-
-**Das nimmst du mit:**
-
-- Jeder Block enthält den Hash seines Vorgängers, deshalb macht eine Änderung alle folgenden Blöcke ungültig.
-- Mining heißt, so lange Nonces zu probieren, bis die Block-ID höchstens so groß ist wie das Target.
-- Alle folgen der Kette mit der meisten Arbeit, bei einer Gabelung setzt sich der Zweig durch, der zuerst wächst.
-
-</div>
 
 ## Zum Weiterlesen
 
