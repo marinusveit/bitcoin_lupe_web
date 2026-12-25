@@ -170,7 +170,7 @@
     <div><span class="lbl">Blockhöhe</span><strong>{nf(readout.height)}</strong></div>
     <div><span class="lbl">Jahr (ungefähr)</span><strong>{readout.year}</strong></div>
     <div><span class="lbl">Blockzuschuss</span><strong>{nf(readout.reward, 8)} BTC</strong></div>
-    <div><span class="lbl">Bitcoin insgesamt</span><strong>{nf(readout.supply, readout.supply > 20_990_000 ? 4 : 0)} BTC</strong><span class="lbl">{nf(Math.floor((readout.supply / MAX_SUPPLY_BTC) * 10000) / 100, 2)} % von 21 Mio.</span></div>
+    <div><span class="lbl">Bitcoin insgesamt</span><strong>{nf(readout.supply, readout.supply > 20_990_000 ? 4 : 0)} BTC</strong><span class="lbl">{nf(Math.floor((readout.supply / MAX_SUPPLY_BTC) * 10000) / 100, 2)} % von 21 Mio.</span></div>
   </div>
 
   <div class="chart" bind:clientWidth={width}>

@@ -100,7 +100,7 @@ Eine Kollision (collision) liegt vor, wenn zwei verschiedene Nachrichten denselb
 
 **Schwache Kollisionsresistenz (second preimage resistance):** Gegeben ist eine Nachricht. Es soll praktisch unmöglich sein, eine andere Nachricht mit demselben Hashwert zu finden. Der einzige Weg ist Ausprobieren (brute force). Wegen der Größe von $2^{256}$ dauert das viel zu lange.
 
-**Starke Kollisionsresistenz (collision resistance):** Es soll praktisch unmöglich sein, überhaupt irgendein Paar verschiedener Nachrichten mit gleichem Hashwert zu finden. Diesmal sind beide Nachrichten frei wählbar. Deshalb reichen etwa $2^{128}$ Versuche statt $2^{256}$. Das kennt man vom Geburtstagsparadox: Schon bei 23 Personen haben mit über 50 % Wahrscheinlichkeit zwei am selben Tag Geburtstag, und 23 ist ungefähr die Wurzel aus 365. Genauso reicht bei $2^{256}$ Hashwerten etwa die Wurzel, also $2^{128}$. Auch das ist noch unvorstellbar groß.
+**Starke Kollisionsresistenz (collision resistance):** Es soll praktisch unmöglich sein, überhaupt irgendein Paar verschiedener Nachrichten mit gleichem Hashwert zu finden. Diesmal sind beide Nachrichten frei wählbar. Deshalb reichen etwa $2^{128}$ Versuche statt $2^{256}$. Das kennt man vom Geburtstagsparadox: Schon bei 23 Personen haben mit über 50 % Wahrscheinlichkeit zwei am selben Tag Geburtstag, und 23 ist ungefähr die Wurzel aus 365. Genauso reicht bei $2^{256}$ Hashwerten etwa die Wurzel, also $2^{128}$. Auch das ist noch unvorstellbar groß.
 
 Diese Eigenschaft ist am schwersten zu erreichen. Sie wird meist als erste gebrochen. Dann gilt die Hashfunktion als unsicher.
 

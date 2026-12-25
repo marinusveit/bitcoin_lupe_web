@@ -93,6 +93,10 @@
   dd.split {
     color: var(--warn);
   }
+  /* Achter Wert: eine eigene Zeile statt einer Lücke daneben. */
+  .angriff {
+    grid-column: 1 / -1;
+  }
   .angriff dd {
     color: var(--danger);
   }

@@ -47,7 +47,7 @@ src/
   content.config.ts          Collection-Schema
   layouts/Base.astro         Seitengerüst mit Navigation
   pages/                     index.astro, kapitel/[slug].astro, simulator.astro,
-                             werkstatt/{krypto,kette}.astro (nur per URL erreichbar)
+                             werkstatt/{krypto,kette}.astro (verlinkt am Ende der Kapitel)
   components/                Spielfaden (Startseite), Svelte-Visualisierungen mit *.test.ts, sim/ = Simulator-Oberfläche
   lib/                       Fachlogik mit *.test.ts: hash, merkle, keys, transaction, script,
                              block, nakamoto, toycurve, faden, mining-client, format, nav, ui, url

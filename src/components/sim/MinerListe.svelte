@@ -93,7 +93,7 @@
               <button type="button" class="name" onclick={() => onselect(m.id)} title="Details zu {m.name} zeigen">
                 <span class="sw" style="background: {minerColor(m.id)}"></span>{m.name}
               </button>
-              <span class="anteil-klein">{anteil(m.hashrate)} % Anteil</span>
+              <span class="anteil-klein">{anteil(m.hashrate)} % Anteil</span>
             </td>
             <td>
               <label class="visually-hidden" for="rate-{uid}-{m.id}">Hashrate von {m.name}</label>
@@ -107,7 +107,7 @@
                 onchange={(e) => rate(m.id, e.currentTarget.valueAsNumber)}
               />
             </td>
-            <td class="anteil anteil-spalte">{anteil(m.hashrate)} %</td>
+            <td class="anteil anteil-spalte">{anteil(m.hashrate)} %</td>
             <td class="unehrlich">
               <input
                 type="checkbox"

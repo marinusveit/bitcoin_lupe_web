@@ -58,8 +58,8 @@
 
   const activeZ = $derived(hoverZ ?? pinnedZ);
 
-  const pct = (v: number, d = 1) => `${fmtNumber(v * 100, v < 0.001 && v > 0 ? 4 : d)} %`;
-  const qLabel = (q: number) => `${Math.round(q * 100)} %`;
+  const pct = (v: number, d = 1) => `${fmtNumber(v * 100, v < 0.001 && v > 0 ? 4 : d)} %`;
+  const qLabel = (q: number) => `${Math.round(q * 100)} %`;
   /** Wartezeit ab der Zahlung: der Block mit der Zahlung plus z Blöcke danach, im Mittel zehn Minuten je Block. */
   const waitLabel = (z: number) => {
     const min = (z + 1) * 10;
@@ -90,9 +90,9 @@
     </label>
     <button class="reset" onclick={reset}>Zurücksetzen</button>
   </div>
-  <!-- Die Zeile bleibt immer im Fluss, damit das Diagramm beim Überschreiten von 50 % nicht springt. -->
+  <!-- Die Zeile bleibt immer im Fluss, damit das Diagramm beim Überschreiten von 50 % nicht springt. -->
   <p class="warn" role="status">
-    {#if atLeastHalf(ownQ)}Ab 50 % holt der Angreifer immer auf, egal wie lange der Händler wartet.{/if}
+    {#if atLeastHalf(ownQ)}Ab 50 % holt der Angreifer immer auf, egal wie lange der Händler wartet.{/if}
   </p>
 
   <div class="legend" aria-live="polite">
@@ -118,7 +118,7 @@
     >
       {#each [0, 0.25, 0.5, 0.75, 1] as t (t)}
         <line class="grid" x1={M.left} x2={W - M.right} y1={y(t)} y2={y(t)} />
-        <text class="tick" x={M.left - 8} y={y(t) + 4} text-anchor="end">{t * 100} %</text>
+        <text class="tick" x={M.left - 8} y={y(t) + 4} text-anchor="end">{t * 100} %</text>
       {/each}
       {#each zs as z (z)}
         {#if W >= 480 || z % 2 === 0}
@@ -149,7 +149,7 @@
 
   <div class="tabelle">
     <table>
-      <caption>Wie viele Bestätigungen braucht man für unter 0,1 % Risiko?</caption>
+      <caption>Wie viele Bestätigungen braucht man für unter 0,1 % Risiko?</caption>
       <thead>
         <tr>
           <th><span class="lang">Anteil des Angreifers</span><span class="kurz">Anteil</span></th>
@@ -176,11 +176,14 @@
       </tbody>
     </table>
   </div>
-  <p class="hint">
-    Die erste Bestätigung ist der Block mit der Zahlung selbst, ein Block kommt im Mittel alle zehn Minuten. Die Formel
-    aus dem Whitepaper ist eine Näherung, nach der genauen Rechnung sind oft mehr Blöcke nötig. Viele Händler warten
-    sechs Bestätigungen, etwa eine Stunde. Gegen einen Angreifer mit 10 % braucht man für unter 0,1 % Risiko sieben.
-  </p>
+  <p class="hint">Die erste Bestätigung ist der Block mit der Zahlung selbst, ein Block kommt im Mittel alle zehn Minuten.</p>
+  <details class="klein">
+    <summary>Was Händler in der Praxis tun</summary>
+    <p class="hint">
+      Viele warten sechs Bestätigungen, etwa eine Stunde. Gegen einen Angreifer mit 10 % braucht man für unter 0,1 % Risiko
+      nach der Formel sieben. Sie ist eine Näherung, nach der genauen Rechnung sind oft mehr Blöcke nötig.
+    </p>
+  </details>
 </div>
 
 <style>

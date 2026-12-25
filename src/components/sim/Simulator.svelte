@@ -182,6 +182,12 @@
     reset();
   }
 
+  /** Wer mit einem Szenario kommt, bekommt genau eine Aufgabe dazu statt der allgemeinen Liste. */
+  const AUFTRAG: Partial<Record<PresetName, string>> = {
+    fork: 'Drück auf Start und beobachte, wann sich die Kette gabelt und welcher Zweig gewinnt.',
+    attack: 'Drück auf Start und zähl mit: Wie viele Bestätigungen sieht Bob, bevor seine Zahlung verschwindet? Seine Anzeige steht rechts, am Handy unter der Karte.',
+  };
+
   // Szenariotext im Erklärkasten, Zahlen aus presets.ts.
   const szenario = $derived.by(() => {
     void version;
@@ -204,7 +210,7 @@
       const conf = world.params.attackConfirmations;
       return {
         titel: 'Double Spend',
-        text: `${name(spec.attack.attackerId)} hat ${share} % der Rechenleistung. Er zahlt ${victim} öffentlich ${fmtNumber(spec.attack.amount, 3)} BTC und baut heimlich eine Kette, in der dieselben Coins an ihn selbst gehen; veröffentlichen will er sie erst, wenn die Zahlung an ${victim} ${conf} ${conf === 1 ? 'Bestätigung' : 'Bestätigungen'} hat, denn erst dann liefert ${victim} die Ware. Beobachte ${victim}s Bestätigungen rechts, auf dem Handy unter der Karte.`,
+        text: `${name(spec.attack.attackerId)} hat ${share} % der Rechenleistung. Er zahlt ${victim} öffentlich ${fmtNumber(spec.attack.amount, 3)} BTC und baut heimlich eine Kette, in der dieselben Coins an ihn selbst gehen; veröffentlichen will er sie erst, wenn die Zahlung an ${victim} ${conf} ${conf === 1 ? 'Bestätigung' : 'Bestätigungen'} hat, denn erst dann liefert ${victim} die Ware.`,
       };
     }
     // Hier die aktuellen Miner, denn Aufgaben und Regler ändern sie.
@@ -293,11 +299,15 @@
       <p class="szenario"><strong>Szenario {szenario.titel}:</strong> {szenario.text}</p>
       <div class="aufgaben-block">
         <p class="aufgaben-titel">Probier es aus:</p>
+        {#if AUFTRAG[preset]}
+        <p>{AUFTRAG[preset]}</p>
+        {:else}
         <ul class="aufgaben">
           <li>Sende Alice → Bob und verfolge den Punkt.</li>
           <li>Gib einem Miner die doppelte Hashrate.</li>
           <li>Starte das Szenario „Double Spend“ und beobachte Bobs Bestätigungen.</li>
         </ul>
+        {/if}
       </div>
       <!-- Zugeklappt, damit Start-Knopf und Karte beim Laden im Bild sind (sim-09). -->
       <details class="klein siehst">
@@ -337,7 +347,7 @@
     onpreset={loadPreset}
   />
 
-  <Kennzahlen {world} {version} {compact} />
+  {#if compact}<Kennzahlen {world} {version} {compact} />{/if}
   {/if}
 
   <!-- Nur für das Kapitel-Raster ab 820 px ein eigener Kasten, sonst display: contents. -->
@@ -363,6 +373,8 @@
     </div>
 
     {#if !gefuehrt}
+    <!-- Erst das Netz, dann die Zahlen: So steht die Karte direkt unter dem Startknopf. -->
+    {#if !compact}<Kennzahlen {world} {version} {compact} />{/if}
     <div class="unten">
       <div class="formulare">
         <TxFormular {world} {version} onmutate={touch} onsent={gesendet} />
@@ -473,14 +485,30 @@
       align-items: start;
     }
   }
-  /* Mobil (Karte einspaltig): Karte vor die Steuerung ziehen, Erklärkasten bleibt oben (Pflichtenheft Layout/Mobil).
-     Nur visuell per order, die DOM- und Tab-Reihenfolge bleibt Steuerung vor Karte. compact bleibt unverändert. */
+  /* Mobil (Karte einspaltig): Start und Pause direkt über der Karte, die übrigen Regler darunter, Erklärkasten oben
+     (Pflichtenheft Layout/Mobil). Nur visuell per order, compact bleibt unverändert. */
   @container (max-width: 859.98px) {
     .sim:not(.compact, .gefuehrt) .modus {
-      order: -3;
+      order: -4;
     }
     .sim:not(.compact, .gefuehrt) .erklaerung {
+      order: -3;
+    }
+    .sim:not(.compact, .gefuehrt) > :global(.steuerung) {
+      display: contents;
+    }
+    .sim:not(.compact, .gefuehrt) > :global(.steuerung > .lauf) {
       order: -2;
+    }
+    .sim:not(.compact, .gefuehrt) > :global(.steuerung > .regler) {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.6rem 0.9rem;
+      padding: 0.6rem 0.8rem;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
     }
     .sim:not(.compact, .gefuehrt) .main {
       order: -1;

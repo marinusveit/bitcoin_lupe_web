@@ -152,7 +152,7 @@
         Der Balken unter einem Miner zeigt, wie schnell er rechnet. M3 ist bisher der langsamste. Gib ihm 15-mal so viel
         Rechenleistung und zähl mit, wer die nächsten Blöcke findet.
       {:else}
-        Neues Spiel: M3 hat jetzt {angreiferAnteil} % der Rechenleistung. Er kauft bei Bob für 10 BTC ein und baut heimlich eine zweite Kette,
+        Neues Spiel: M3 hat jetzt {angreiferAnteil} % der Rechenleistung. Er kauft bei Bob für 10 BTC ein und baut heimlich eine zweite Kette,
         in der er das Geld behält. Bob liefert nach zwei Bestätigungen. Dann zeigt M3 seine Kette, sobald mehr Rechenarbeit in ihr steckt.
         Dieser Kette folgen alle.
       {/if}

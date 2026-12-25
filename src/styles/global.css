@@ -32,8 +32,7 @@
   --radius-sm: 3px;       /* Chips, Farbmarker, kleine Tags */
   --shadow: none;
   --maxw: 72rem;
-  --measure: 46rem;         /* Textspalte */
-  --bench: 56rem;           /* Werkbank-Rahmen */
+  --measure: 48rem;         /* Textspalte, Demos und Werkstatt: überall dieselbe Breite */
   --gutter: 16px;
   --scroll-bg: var(--bg);   /* Hintergrund unter seitlich scrollbaren Blöcken, für den Scroll-Hinweis */
   color-scheme: light;
@@ -162,6 +161,7 @@ pre, .katex-display {
 
 /* Bezeichner in Tabellen (Opcodes) nicht mitten im Wort umbrechen. */
 td code, th code { overflow-wrap: normal; white-space: nowrap; }
+@media (max-width: 359px) { td code, th code { overflow-wrap: anywhere; white-space: normal; } }
 
 table { border-collapse: collapse; width: 100%; margin: 1rem 0 1.5rem; font-size: 0.95rem; }
 th, td { text-align: left; padding: 0.45rem 0.6rem; border-bottom: 1px solid var(--border); vertical-align: top; }

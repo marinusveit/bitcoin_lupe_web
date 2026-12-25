@@ -15,7 +15,7 @@ Die Blockchain ist durch Rechenarbeit geschützt. Was passiert, wenn ein Angreif
 
 ## Das Szenario
 
-Der Angreifer baut heimlich eine eigene, alternative Kette. Steckt in ihr mehr Arbeit als in der ehrlichen Kette, übernehmen die anderen Knoten sie (Kapitel 6). Weil man dafür meist mehr als die Hälfte der Rechenleistung braucht, heißt das 51-Prozent-Angriff (51 % attack).
+Der Angreifer baut heimlich eine eigene, alternative Kette. Steckt in ihr mehr Arbeit als in der ehrlichen Kette, übernehmen die anderen Knoten sie (Kapitel 6). Weil man dafür meist mehr als die Hälfte der Rechenleistung braucht, heißt das 51-Prozent-Angriff (51 % attack).
 
 Ein Beispiel zeigt, was der Angreifer davon hat:
 
@@ -41,7 +41,7 @@ Diesen Trick nennt man doppelte Ausgabe (double spending).
   <figcaption>Die Zahlung steht im grauen Block mit dem €. Danach haben ehrliche Miner schon drei Blöcke angehängt (z = 3). Wie weit der Angreifer unten ist, weiß niemand.</figcaption>
 </figure>
 
-Diesen Angriff kannst du im [Simulator mit dem Szenario „Double Spend (51 %)“](/simulator/?szenario=attack) ablaufen lassen. Dort ist Bob der Händler. Starte und beobachte, wann die Kette sich gabelt und welcher Zweig gewinnt. Wie viele Bestätigungen hatte Bob, bevor seine Zahlung verschwand?
+Diesen Angriff kannst du im [Simulator mit dem Szenario „Double Spend (51 %)“](/simulator/?szenario=attack) ablaufen lassen. Dort ist Bob der Händler. Starte und beobachte, wann die Kette sich gabelt und welcher Zweig gewinnt. Wie viele Bestätigungen hatte Bob, bevor seine Zahlung verschwand?
 
 ## Was ein Angreifer kann und was nicht
 
@@ -55,7 +55,7 @@ Stell dir ein Wettrennen vor. Die ehrlichen Miner laufen vorne, der Angreifer li
 
 Bevor wir rechnen, kannst du das Rennen laufen lassen. Jeder neue Block ist ein Würfelwurf: Mit der Wahrscheinlichkeit $q$ findet ihn der Angreifer, sonst ein ehrlicher Miner. Der Händler liefert, sobald die ehrliche Kette $z$ Blöcke nach der Zahlung hat.
 
-<Werkbank id="ausprobieren" schritte={["Starte ein Rennen mit 30 % und z = 3. Rate vorher: Holt der Angreifer auf?", "Lass „100 Rennen“ und „1000 Rennen“ laufen: Wie oft gelingt es ihm?", "Stelle 60 % ein und versuche es noch einmal."]} deutung="Ein einzelnes Rennen ist Zufall, aber über viele Rennen zeigt sich eine feste Quote. Die Demo zeigt sie als „Formel aus dem Whitepaper“; wie sie zustande kommt, zeigen die beiden Vertiefungen weiter unten. Mit mehr als der Hälfte der Rechenleistung holt der Angreifer früher oder später jeden Rückstand auf, solange er nicht aufgibt.">
+<Werkbank id="ausprobieren" schritte={["Starte ein Rennen mit 30 % und z = 3. Rate vorher: Holt der Angreifer auf?", "Lass „100 Rennen“ und „1000 Rennen“ laufen: Wie oft gelingt es ihm?", "Stelle 60 % ein und versuche es noch einmal."]} deutung="Ein einzelnes Rennen ist Zufall, aber über viele Rennen zeigt sich eine feste Quote. Die Demo zeigt sie als „Formel aus dem Whitepaper“; wie sie zustande kommt, zeigen die beiden Vertiefungen weiter unten. Mit mehr als der Hälfte der Rechenleistung holt der Angreifer früher oder später jeden Rückstand auf, solange er nicht aufgibt.">
   <AngriffsRennen client:visible />
 </Werkbank>
 
@@ -134,7 +134,7 @@ Ein Beispiel wie in der Abbildung oben: Drei Blöcke sind angehängt ($z = 3$), 
 
 Ein Händler legt fest, welches Risiko er hinnimmt, zum Beispiel 0,1 Prozent, also eins zu tausend. Die Tabelle unter dem Diagramm zeigt, wie viele Bestätigungen er dafür abwarten muss. Ab 50 Prozent der Rechenleistung hilft kein Warten mehr, denn dann holt der Angreifer jeden Rückstand auf.
 
-<Werkbank schritte={["Die Demo startet mit q = 10 % und z = 3, also etwa 1,3 %. Schiebe den Regler auf 45 %. Rate: Wie viele Bestätigungen muss der Händler jetzt abwarten? Die Tabelle verrät es.", "Schiebe den Regler über 50 %."]} deutung="Mit jeder Bestätigung sinkt die Chance des Angreifers. Je mehr Rechenleistung er hat, desto langsamer sinkt sie. Ab 50 % bleibt die Kurve oben: Der Angriff gelingt immer.">
+<Werkbank schritte={["Die Demo startet mit q = 10 % und z = 3, also etwa 1,3 %. Schiebe den Regler auf 45 %. Rate: Wie viele Bestätigungen muss der Händler jetzt abwarten? Die Tabelle verrät es.", "Schiebe den Regler über 50 %."]} deutung="Mit jeder Bestätigung sinkt die Chance des Angreifers. Je mehr Rechenleistung er hat, desto langsamer sinkt sie. Ab 50 % bleibt die Kurve oben: Der Angriff gelingt immer.">
   <AngriffsDiagramm client:visible />
 </Werkbank>
 

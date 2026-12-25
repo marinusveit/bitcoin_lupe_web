@@ -11,8 +11,10 @@ import { withBase } from '../lib/url';
 interface Props {
   title: string;
   description?: string;
+  /** Eine Spalte in Lesebreite, mittig: Kapitel und Werkstatt. */
+  schmal?: boolean;
 }
-const { title, description = 'Die technischen Grundlagen von Bitcoin, anschaulich erklärt.' } = Astro.props;
+const { title, description = 'Die technischen Grundlagen von Bitcoin, anschaulich erklärt.', schmal } = Astro.props;
 
 // Nur wenn die Seite in eine andere Website eingebunden ist: PUBLIC_HOME_URL=/#bitcoin npx astro build --base /bitcoin/
 const zuhause = import.meta.env.PUBLIC_HOME_URL;
@@ -61,7 +63,7 @@ const isActive = (href: string) => path.startsWith(withBase(href));
       </div>
     </header>
 
-    <main id="inhalt" class="container">
+    <main id="inhalt" class:list={['container', { schmal }]}>
       <slot />
     </main>
 
@@ -137,6 +139,7 @@ const isActive = (href: string) => path.startsWith(withBase(href));
   .site-nav a[aria-current="page"] { color: var(--fg); border-bottom-color: var(--accent); }
 
   main { padding: 1.5rem var(--gutter) 4rem; }
+  main.schmal { max-width: calc(var(--measure) + 2 * var(--gutter)); }
   .site-footer { border-top: 1px solid var(--border); color: var(--fg-muted); font-size: 0.88rem; padding: 1.5rem 0 2.5rem; }
 
   /* Zwischen Menügrenze und voller Breite nur die Münze als Marke, damit die Zeile nicht umbricht. */
