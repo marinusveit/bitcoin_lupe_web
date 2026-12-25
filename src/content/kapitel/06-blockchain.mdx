@@ -15,7 +15,7 @@ import Werkbank from '../../components/Werkbank.astro';
 
 Doppelte Ausgaben lassen sich verhindern, wenn alle Transaktionen in einer festen zeitlichen Reihenfolge vorliegen. Dann sieht jeder, welche Ausgabe zuerst kam. Aber wer legt die Reihenfolge fest, wenn es keine Bank gibt? Bitcoin löst das mit der Blockchain.
 
-Jeder Teilnehmer speichert eine eigene Kopie der Blockchain und hält sie aktuell. Lesen kann sie jeder. Damit Namen trotzdem verborgen bleiben, nutzt man für jede Transaktion ein neues Schlüsselpaar.
+Jeder, der das Netz vollständig mitprüft, speichert eine eigene Kopie der Blockchain und hält sie aktuell. Lesen kann sie jeder. Damit Namen trotzdem verborgen bleiben, nutzt man für jede Transaktion ein neues Schlüsselpaar.
 
 Die Blöcke sind über Hash-Zeiger verbunden und dadurch gegen Veränderung gesichert. Ein fester Mechanismus sorgt dafür, dass sich alle auf eine gültige Kette einigen.
 
@@ -82,7 +82,7 @@ Das Finden ist schwer, das Prüfen dagegen leicht. Jeder kann mit einer einzigen
   </MiningDemo>
 </Werkbank>
 
-Ein Block ist gültig, wenn seine Block-ID höchstens so groß ist wie das Target. Wer einen alten Block ändert, muss diese Arbeit für ihn und alle folgenden Blöcke neu leisten.
+Ohne eine Block-ID, die höchstens so groß ist wie das Target, ist kein Block gültig. Wer einen alten Block ändert, muss diese Arbeit für ihn und alle folgenden Blöcke neu leisten.
 
 <details class="vertiefung">
 <summary>Vertiefung: So sieht der echte Genesis-Block aus</summary>
