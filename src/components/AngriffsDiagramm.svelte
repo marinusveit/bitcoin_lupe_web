@@ -5,7 +5,7 @@
     confirmationsFor,
     exactAttackerSuccessProbability,
   } from '../lib/nakamoto';
-  import { fmtNumber } from '../lib/format';
+  import { fmtNumber, fmtPercent } from '../lib/format';
   import { svgPoint } from '../lib/ui';
 
   const FIXED = [0.1, 0.2, 0.3, 0.4, 0.45];
@@ -58,8 +58,8 @@
 
   const activeZ = $derived(hoverZ ?? pinnedZ);
 
-  const pct = (v: number, d = 1) => `${fmtNumber(v * 100, v < 0.001 && v > 0 ? 4 : d)} %`;
-  const qLabel = (q: number) => `${Math.round(q * 100)} %`;
+  const pct = (v: number, d = 1) => fmtPercent(v, v < 0.001 && v > 0 ? 4 : d);
+  const qLabel = (q: number) => fmtPercent(q, 0);
   /** Wartezeit ab der Zahlung: der Block mit der Zahlung plus z Blöcke danach, im Mittel zehn Minuten je Block. */
   const waitLabel = (z: number) => {
     const min = (z + 1) * 10;
@@ -191,7 +191,7 @@
   /* Der Regler steht links in der Aktionsleiste; der Knopf sitzt auf Höhe des Reglers, nicht der Beschriftung. */
   .aktionen { align-items: end; column-gap: 2rem; }
   .slider { display: grid; gap: 0.3rem; flex: 1 1 18rem; color: var(--fg); }
-  .slider input { width: 100%; accent-color: var(--info); }
+  .slider input { width: 100%; }
   .lbl { font-size: 0.85rem; color: var(--fg-muted); }
   .legend ul { list-style: none; padding: 0; margin: 0.3rem 0 0; display: flex; flex-wrap: wrap; gap: 0.3rem 1.2rem; font-size: 0.92rem; }
   .legend li { display: flex; align-items: center; gap: 0.4rem; font-variant-numeric: tabular-nums; }

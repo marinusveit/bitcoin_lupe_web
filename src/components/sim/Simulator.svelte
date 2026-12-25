@@ -502,13 +502,6 @@
     }
     .sim:not(.compact, .gefuehrt) > :global(.steuerung > .regler) {
       display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 0.6rem 0.9rem;
-      padding: 0.6rem 0.8rem;
-      background: var(--bg-elevated);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
     }
     .sim:not(.compact, .gefuehrt) .main {
       order: -1;

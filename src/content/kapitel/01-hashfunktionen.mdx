@@ -5,6 +5,7 @@ order: 1
 summary: Eine Hashfunktion macht aus beliebigen Daten einen kurzen digitalen Fingerabdruck, und auf diesem Baustein beruht fast alles in Bitcoin.
 frage: "Wie fällt auf, dass jemand etwas geändert hat?"
 kurz: "Aus jedem Text kann ein Computer einen Fingerabdruck berechnen, den Hash. Ändert sich auch nur ein Zeichen, sieht der Fingerabdruck völlig anders aus. So bemerkt Bitcoin jede Änderung."
+werkstatt: { ziel: "krypto/#hashfunktion-sha-256", text: "Hashwerte in der Werkstatt" }
 ---
 
 import HashHero from '../../components/HashHero.svelte';
@@ -20,7 +21,7 @@ Fast jeder Teil von Bitcoin nutzt Hashfunktionen. Transaktionen, Blöcke und Adr
 
 ## Ein Fingerabdruck für Daten
 
-Eine Hashfunktion (hash function) ist ein Rechenverfahren. Sie nimmt beliebige Daten entgegen, etwa einen Text oder eine Datei, und berechnet daraus einen Wert mit fester Länge. Diesen Wert nennt man Hashwert oder kurz Hash (englisch auch digest). Die Eingabe heißt Nachricht oder Urbild (preimage).
+Eine Hashfunktion berechnet aus einem Text oder einer Datei einen Wert mit fester Länge. Diesen Wert nennt man Hashwert oder kurz Hash. Die Eingabe heißt Nachricht oder Urbild.
 
 Der Hashwert funktioniert wie ein Fingerabdruck. Ein Fingerabdruck ist klein und gehört eindeutig zu einem Menschen. Trotzdem kann man aus ihm nicht den ganzen Menschen nachbauen. Genauso ist es mit Daten und ihrem Hashwert.
 
@@ -154,4 +155,3 @@ HASH160 kürzt einen öffentlichen Schlüssel oder ein Skript, bevor daraus eine
 
 - [Hash-Funktionen bei learnmeabitcoin.com](https://learnmeabitcoin.com/technical/cryptography/hash-function/) (englisch)
 - [Bitcoin-Whitepaper von Satoshi Nakamoto](https://bitcoin.org/bitcoin.pdf) (englisch)
-- [Mastering Bitcoin, Kapitel „Keys and Addresses“](https://github.com/bitcoinbook/bitcoinbook/blob/develop/ch04_keys.adoc) (englisch)

@@ -17,17 +17,7 @@ const alle = await chapters();
 const idx = alle.findIndex((k) => k.id === entry.id);
 const prev = idx > 0 ? alle[idx - 1] : undefined;
 const next = idx < alle.length - 1 ? alle[idx + 1] : undefined;
-/** Die Werkstatt sammelt die Demos mehrerer Kapitel; jedes Kapitel führt zu seiner Stelle. */
-const WERKSTATT: Record<number, { ziel: string; text: string }> = {
-  1: { ziel: 'krypto/#hashfunktion-sha-256', text: 'Hashwerte in der Werkstatt' },
-  2: { ziel: 'krypto/#merkle-baum', text: 'Merkle-Baum in der Werkstatt' },
-  3: { ziel: 'krypto/#elliptische-kurven', text: 'Kurven und Signaturen in der Werkstatt' },
-  4: { ziel: 'kette/#transaktionen', text: 'Transaktionen in der Werkstatt' },
-  5: { ziel: 'kette/#bitcoin-script', text: 'Skripte in der Werkstatt' },
-  6: { ziel: 'kette/#blockheader', text: 'Blöcke, Mining und Kette in der Werkstatt' },
-  8: { ziel: 'kette/#der-51-angriff', text: 'Der 51-Prozent-Angriff in der Werkstatt' },
-};
-const werkstatt = WERKSTATT[entry.data.order];
+const { werkstatt } = entry.data;
 ---
 
 <Base title={entry.data.title} description={entry.data.summary} schmal>

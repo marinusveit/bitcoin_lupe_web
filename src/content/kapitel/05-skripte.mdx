@@ -5,6 +5,7 @@ navTitle: Skripte
 summary: Kleine Programme legen fest, wer einen Output öffnen darf, und eine Adresse ist nur eine lesbare Form eines solchen Programms.
 frage: "Wer darf eine Kiste öffnen?"
 kurz: "An jeder Kiste hängt ein kleines Programm als Schloss. Es prüft den Schlüssel und die Unterschrift. Eine Bitcoin-Adresse ist nur eine gut lesbare Schreibweise für so ein Schloss."
+werkstatt: { ziel: "kette/#bitcoin-script", text: "Skripte in der Werkstatt" }
 ---
 
 import SkriptDemo from '../../components/SkriptDemo.svelte';
@@ -14,7 +15,7 @@ Im letzten Kapitel war ein Output eine Kiste mit Schloss und der Input der passe
 
 ## Schloss und Schlüssel als Skript
 
-Der `ScriptPubKey` im Output beschreibt die Bedingungen, unter denen die Bitcoins ausgegeben werden dürfen. Das `ScriptSig` im Input liefert die Daten, die diese Bedingungen erfüllen. Zum Prüfen führt ein Knoten zuerst das `ScriptSig` aus und danach das `ScriptPubKey`, beide auf demselben Stapel: Was das erste Skript ablegt, findet das zweite vor. Die Skriptsprache ist absichtlich einfach und kennt zum Beispiel keine Schleifen.
+Der `ScriptPubKey` im Output beschreibt die Bedingungen, unter denen die Bitcoin ausgegeben werden dürfen. Das `ScriptSig` im Input liefert die Daten, die diese Bedingungen erfüllen. Zum Prüfen führt ein Knoten zuerst das `ScriptSig` aus und danach das `ScriptPubKey`, beide auf demselben Stapel: Was das erste Skript ablegt, findet das zweite vor. Die Skriptsprache ist absichtlich einfach und kennt zum Beispiel keine Schleifen.
 
 ## Der Stapel
 
@@ -106,7 +107,7 @@ Heute nutzen die meisten Transaktionen neuere Skripte, weil sie weniger Platz un
 
 ## Vom Skript zur Adresse
 
-Eine Bitcoin-Adresse ist eine benutzerfreundliche Schreibweise eines ScriptPubKey. Man teilt sie, damit andere einem Bitcoins senden können.
+Eine Bitcoin-Adresse ist eine benutzerfreundliche Schreibweise eines ScriptPubKey. Man teilt sie, damit andere einem Bitcoin senden können.
 
 <div class="callout achtung">
 

@@ -2,32 +2,28 @@
 title: Transaktionen
 navTitle: Transaktionen
 order: 4
-summary: Eine Bitcoin-Transaktion öffnet alte Schatzkisten mit Bitcoins und verschließt den Inhalt in neuen Kisten für die Empfänger.
+summary: Eine Bitcoin-Transaktion öffnet alte Schatzkisten mit Bitcoin und verschließt den Inhalt in neuen Kisten für die Empfänger.
 frage: "Was passiert beim Bezahlen?"
 kurz: "Bitcoin liegen wie Geldscheine in verschlossenen Kisten. Beim Bezahlen öffnest du eine Kiste, legst den Betrag in eine neue Kiste für den Empfänger und bekommst den Rest als Rückgeld."
+werkstatt: { ziel: "kette/#transaktionen", text: "Transaktionen in der Werkstatt" }
 ---
 
 import TransaktionsDemo from '../../components/TransaktionsDemo.svelte';
 import Werkbank from '../../components/Werkbank.astro';
 
-Bei Bitcoin gibt es keine Kontostände, die eine Bank verwaltet. Es gibt nur Transaktionen. Eine Transaktion (transaction) überträgt Bitcoins von einem Besitzer zum nächsten. Wie sie aufgebaut ist, zeigt dieses Kapitel.
+Bei Bitcoin gibt es keine Kontostände, die eine Bank verwaltet. Es gibt nur Transaktionen. Eine Transaktion (transaction) überträgt Bitcoin von einem Besitzer zum nächsten. Wie sie aufgebaut ist, zeigt dieses Kapitel.
 
 ## Die Bestandteile
 
-Jede Transaktion braucht vier Dinge:
-
-- **Referenzierte Bitcoins:** Welche Bitcoins werden gesendet?
-- **Autorisierung:** Der Absender beweist mit seiner Signatur, dass er die Bitcoins ausgeben darf.
-- **Betrag:** Wie viele Bitcoins werden übertragen?
-- **Empfänger:** An wen gehen die Bitcoins, und wie kann er sie später wieder ausgeben?
+Jede Transaktion beantwortet vier Fragen: Welche Bitcoin gibst du aus? Darfst du das? Wie viel? Und an wen? Dass du es darfst, beweist deine Signatur.
 
 Eine Transaktion hat Eingänge (inputs) und Ausgänge (outputs). Jede Transaktion hat eine eigene Kennung, die TxID. Sie ist der HASH256-Wert der Transaktionsdaten, zum Beispiel `28a…cb2`.
 
 ## Outputs: verschlossene Kisten
 
-Stell dir einen Output als Kiste vor, in der eine bestimmte Menge Bitcoins liegt. Das Feld `Value` gibt an, wie viele es sind. Gespeichert wird der Betrag in Satoshi, der kleinsten Einheit: 1 BTC = 100.000.000 Satoshi. Das Feld `ScriptPubKey` ist das Schloss der Kiste. Es legt fest, wer die Kiste öffnen darf.
+Stell dir einen Output als Kiste vor, in der eine bestimmte Menge Bitcoin liegt. Das Feld `Value` gibt an, wie viele es sind. Gespeichert wird der Betrag in Satoshi, der kleinsten Einheit: 1 BTC = 100.000.000 Satoshi. Das Feld `ScriptPubKey` ist das Schloss der Kiste. Es legt fest, wer die Kiste öffnen darf.
 
-Eine Transaktion kann mehrere Outputs haben. So kann man Bitcoins an mehrere Empfänger verteilen. Ein Output kann auch an einen selbst gehen. Das ist dann Rückgeld (Wechselgeld, change), falls man mehr Bitcoins hineingesteckt hat als nötig.
+Eine Transaktion kann mehrere Outputs haben. So kann man Bitcoin an mehrere Empfänger verteilen. Ein Output kann auch an einen selbst gehen. Das ist dann Rückgeld (Wechselgeld, change), falls man mehr Bitcoin hineingesteckt hat als nötig.
 
 Ein Output, der noch nicht ausgegeben wurde, heißt UTXO (unspent transaction output), also „nicht ausgegebener Transaktionsausgang“.
 
@@ -35,19 +31,19 @@ Ein Output, der noch nicht ausgegeben wurde, heißt UTXO (unspent transaction ou
 
 Ein Input zeigt auf eine Kiste aus einer früheren Transaktion. Dafür enthält er zwei Angaben. Das Feld `Previous TxID` ist ein Hash-Zeiger auf die frühere Transaktion. Der `Index` sagt, welcher Output darin gemeint ist.
 
-Die Kiste ist aber verschlossen. Deshalb enthält der Input auch einen Schlüssel, das Feld `ScriptSig`. Es beweist, dass der Absender die Bitcoins besitzt. Bei den klassischen Skripten aus Kapitel 5 steckt darin eine Signatur aus Kapitel 3. Neuere Transaktionsarten (SegWit) legen die Signatur in ein eigenes Feld, den Witness.
+Die Kiste ist aber verschlossen. Deshalb enthält der Input auch einen Schlüssel, das Feld `ScriptSig`. Es beweist, dass der Absender die Bitcoin besitzt. Bei den klassischen Skripten aus Kapitel 5 steckt darin eine Signatur aus Kapitel 3. Neuere Transaktionsarten (SegWit) legen die Signatur in ein eigenes Feld, den Witness.
 
 Man kann mehrere Inputs kombinieren, um einen größeren Betrag zu bezahlen.
 
 ## Die UTXO-Menge
 
-Bitcoins dürfen nicht zweimal ausgegeben werden. Das Problem heißt doppelte Ausgabe (double spending). Man könnte bei jeder neuen Transaktion alle früheren durchsuchen, ob der Output schon verwendet wurde. Das wäre sehr aufwendig.
+Bitcoin dürfen nicht zweimal ausgegeben werden. Das Problem heißt doppelte Ausgabe (double spending). Man könnte bei jeder neuen Transaktion alle früheren durchsuchen, ob der Output schon verwendet wurde. Das wäre sehr aufwendig.
 
-Deshalb speichert jeder Teilnehmer die UTXO-Menge (UTXO set). Das ist die Liste aller Outputs, die noch nicht ausgegeben wurden. Mit jedem neuen Block wird sie aktualisiert. Sie umfasst alle Bitcoins, die gerade im Umlauf sind.
+Deshalb speichert jeder Teilnehmer die UTXO-Menge (UTXO set). Das ist die Liste aller Outputs, die noch nicht ausgegeben wurden. Mit jedem neuen Block wird sie aktualisiert. Sie umfasst alle Bitcoin, die gerade im Umlauf sind.
 
 {/* PRÄZISIERT gegenüber der Arbeit (02_Transaktionen.tex Z. 46: „Jede Transaktion verändert sie“): Die UTXO-Menge ändert sich erst mit dem Block, unbestätigte Transaktionen liegen im Mempool (05_Bitcoin_Netzwerk.tex Z. 148). Review k4-01, 25.09.2026. */}
 
-Bitcoins besitzen heißt, UTXOs öffnen zu können. Dein Kontostand ist die Summe aller UTXOs, für die du den passenden privaten Schlüssel hast.
+Bitcoin besitzen heißt, UTXOs öffnen zu können. Dein Kontostand ist die Summe aller UTXOs, für die du den passenden privaten Schlüssel hast.
 
 ## Gebühren
 
@@ -65,7 +61,7 @@ $$
 
 ## Die Coinbase-Transaktion
 
-Woher kommen die ersten Bitcoins? Jeder Block beginnt mit einer besonderen Transaktion, der Coinbase-Transaktion. Sie hat keinen normalen Input. In ihr entstehen neue Bitcoins. Außerdem sammelt sie alle Gebühren des Blocks ein. Warum und an wen, erklärt Kapitel 6.
+Woher kommen die ersten Bitcoin? Jeder Block beginnt mit einer besonderen Transaktion, der Coinbase-Transaktion. Sie hat keinen normalen Input. In ihr entstehen neue Bitcoin. Außerdem sammelt sie alle Gebühren des Blocks ein. Warum und an wen, erklärt Kapitel 6.
 
 {/* ERGÄNZT: Die Arbeit nennt die Rückgeld-Regel (02_Transaktionen.tex Z. 34), aber nicht ausdrücklich, dass ein Output immer ganz verbraucht wird; der Callout nennt zusätzlich die Gebühr. Beleg: Antonopoulos S. 120, Whitepaper Abschnitt 9. Fremdreview Opus 21.10.2026. */}
 
@@ -115,7 +111,7 @@ $$
 
 </details>
 
-Alle Transaktionen zusammen bilden einen Graphen ohne Kreise. Bitcoins fließen nämlich immer nur von einer früheren zu einer späteren Transaktion.
+Alle Transaktionen zusammen bilden einen Graphen ohne Kreise. Bitcoin fließen nämlich immer nur von einer früheren zu einer späteren Transaktion.
 
 ## Zum Weiterlesen
 

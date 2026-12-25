@@ -5,6 +5,7 @@ navTitle: Blockchain
 summary: Miner bündeln Transaktionen in Blöcke, verketten sie über Hashwerte und sichern sie mit Rechenarbeit, sodass sich alle auf dieselbe Geschichte einigen.
 frage: "Wer schreibt das Kassenbuch, wenn es keine Bank gibt?"
 kurz: "Miner sammeln Zahlungen in Blöcken und suchen für jeden Block eine passende Zahl. Das kostet viel Rechenarbeit. Jeder Block verweist auf den davor, deshalb kann niemand unbemerkt etwas ändern."
+werkstatt: { ziel: "kette/#blockheader", text: "Blöcke, Mining und Kette in der Werkstatt" }
 ---
 
 import BlockDemo from '../../components/BlockDemo.svelte';
@@ -132,9 +133,9 @@ Beispiel: Die letzten 2016 Blöcke kamen im Schnitt alle 8 statt alle 10 Minuten
 
 Warum rechnen Miner überhaupt? Die erste Transaktion jedes Blocks ist die Coinbase-Transaktion. Mit ihr zahlt sich der Miner eine Belohnung aus. Sie besteht aus zwei Teilen: dem Blockzuschuss (block subsidy) und den Gebühren (fees) aller Transaktionen im Block. Das deckt Strom und Rechenzeit und schafft einen Anreiz, das Netz sicher zu halten.
 
-Über den Blockzuschuss kommen neue Bitcoins in Umlauf. Am Anfang gab es 50 BTC pro Block. Alle 210.000 Blöcke halbiert sich der Zuschuss. Das nennt man Halving. Seit April 2024 sind es 3,125 BTC.
+Über den Blockzuschuss kommen neue Bitcoin in Umlauf. Am Anfang gab es 50 BTC pro Block. Alle 210.000 Blöcke halbiert sich der Zuschuss. Das nennt man Halving. Seit April 2024 sind es 3,125 BTC.
 
-Dadurch ist die Menge der Bitcoins begrenzt, auf 21 Millionen BTC.
+Dadurch ist die Menge der Bitcoin begrenzt, auf 21 Millionen BTC.
 
 <details class="vertiefung">
 <summary>Vertiefung: Warum genau 21 Millionen?</summary>

@@ -6,7 +6,7 @@ interface Props {
 const { abschnitte } = Astro.props;
 ---
 
-<details class="abschnitte">
+<details class="klein abschnitte">
   <summary>Zu den Abschnitten</summary>
   <ul>{abschnitte.map((a) => <li><a href={`#${a.id}`}>{a.titel}</a></li>)}</ul>
 </details>

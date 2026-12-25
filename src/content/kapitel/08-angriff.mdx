@@ -5,6 +5,7 @@ navTitle: Angriff
 summary: Ein Angreifer mit viel Rechenleistung kann eigene Zahlungen rückgängig machen. Hat er weniger als die Hälfte der Rechenleistung, sinkt seine Chance mit jedem Block stark. Ab der Hälfte hilft kein Warten.
 frage: "Kann man Bitcoin trotzdem betrügen?"
 kurz: "Wer mehr als die Hälfte der gesamten Rechenleistung hat, kann seine eigenen Zahlungen rückgängig machen. Fremde Bitcoin stehlen kann er nicht. Mit weniger Rechenleistung sinkt seine Chance mit jedem Block, den der Empfänger abwartet."
+werkstatt: { ziel: "kette/#der-51-angriff", text: "Der 51-Prozent-Angriff in der Werkstatt" }
 ---
 
 import AngriffsDiagramm from '../../components/AngriffsDiagramm.svelte';
@@ -20,7 +21,7 @@ Der Angreifer baut heimlich eine eigene, alternative Kette. Steckt in ihr mehr A
 Ein Beispiel zeigt, was der Angreifer davon hat:
 
 1. Der Angreifer schickt Person A eine Transaktion über 1 BTC. Sobald sie in einem Block steht, zahlt A ihm dafür einen Betrag in Euro.
-2. Gleichzeitig baut der Angreifer heimlich an seiner eigenen Kette. Darin ersetzt er die Zahlung an A durch eine Zahlung desselben Bitcoins an sich selbst.
+2. Gleichzeitig baut der Angreifer heimlich an seiner eigenen Kette. Darin ersetzt er die Zahlung an A durch eine Zahlung desselben Bitcoin an sich selbst.
 3. Sobald in seiner Kette mehr Arbeit steckt, veröffentlicht er sie.
 4. Die Knoten prüfen die Kette. Sie hält alle Regeln ein, also wechseln sie per Ketten-Reorganisation zu ihr. Die Zahlung an A ist verschwunden. Sie lässt sich auch nicht nachtragen, denn der Output ist schon ausgegeben. A hat sein Geld verloren.
 
@@ -45,9 +46,9 @@ Diesen Angriff kannst du im [Simulator mit dem Szenario „Double Spend (51 %)�
 
 ## Was ein Angreifer kann und was nicht
 
-Fremde Bitcoins stehlen oder beliebig neue erschaffen kann auch er nicht. Dafür bräuchte er fremde private Schlüssel oder müsste die Regeln brechen, und dann lehnt jeder Knoten seine Kette ab.
+Fremde Bitcoin stehlen oder beliebig neue erschaffen kann auch er nicht. Dafür bräuchte er fremde private Schlüssel oder müsste die Regeln brechen, und dann lehnt jeder Knoten seine Kette ab.
 
-Der Angreifer ist an dieselben Konsensregeln gebunden wie alle anderen. Er kann nur eigene Transaktionen rückgängig machen und so bereits ausgegebene Bitcoins zurückholen. Außerdem kann er fremde Transaktionen blockieren: Er nimmt sie nicht in seine Blöcke auf und hängt nichts an Blöcke anderer an, die sie enthalten. Weil seine Kette schneller wächst, bleiben sie draußen. Verhindern kann er nur, dass sie bestätigt werden, nicht, dass sie im Netz verschickt werden.
+Der Angreifer ist an dieselben Konsensregeln gebunden wie alle anderen. Er kann nur eigene Transaktionen rückgängig machen und so bereits ausgegebene Bitcoin zurückholen. Außerdem kann er fremde Transaktionen blockieren: Er nimmt sie nicht in seine Blöcke auf und hängt nichts an Blöcke anderer an, die sie enthalten. Weil seine Kette schneller wächst, bleiben sie draußen. Verhindern kann er nur, dass sie bestätigt werden, nicht, dass sie im Netz verschickt werden.
 
 ## Die Aufholjagd
 
@@ -142,7 +143,7 @@ Ein Händler legt fest, welches Risiko er hinnimmt, zum Beispiel 0,1 Prozent, al
 
 Mit deutlich weniger als der Hälfte der Rechenleistung und einigen Bestätigungen gelingt ein Angriff nur mit viel Glück. Knapp unter der Hälfte muss der Händler dagegen sehr lange warten. Mit mehr als der Hälfte gelingt er auf lange Sicht sicher. Alte Blöcke umzuschreiben dauert aber sehr lange. Man müsste die Arbeit vieler Jahre noch einmal leisten.
 
-Beobachtet wurde ein solcher Angriff auf Bitcoin bisher nicht. Ein Grund: Ehrlich zu minen lohnt sich mehr. Ein erfolgreicher Angriff würde das Vertrauen in Bitcoin beschädigen. Der Kurs würde fallen, und die erbeuteten Bitcoins wären weniger wert.
+Beobachtet wurde ein solcher Angriff auf Bitcoin bisher nicht. Ein Grund: Ehrlich zu minen lohnt sich mehr. Ein erfolgreicher Angriff würde das Vertrauen in Bitcoin beschädigen. Der Kurs würde fallen, und die erbeuteten Bitcoin wären weniger wert.
 
 ## Zum Weiterlesen
 

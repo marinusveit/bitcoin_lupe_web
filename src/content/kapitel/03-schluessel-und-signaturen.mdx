@@ -5,19 +5,20 @@ order: 3
 summary: Mit einem geheimen Schlüssel und einer elliptischen Kurve beweist man in Bitcoin, dass einem die Coins gehören, ohne das Geheimnis zu verraten.
 frage: "Woher weiß Bitcoin, dass das Geld dir gehört?"
 kurz: "Du hast eine geheime Zahl, den privaten Schlüssel. Mit ihr unterschreibst du Zahlungen. Alle können die Unterschrift prüfen, aber niemand kann daraus deine geheime Zahl berechnen."
+werkstatt: { ziel: "krypto/#elliptische-kurven", text: "Kurven und Signaturen in der Werkstatt" }
 ---
 
 import KurvenDemo from '../../components/KurvenDemo.svelte';
 import SignaturDemo from '../../components/SignaturDemo.svelte';
 import Werkbank from '../../components/Werkbank.astro';
 
-Wer darf Bitcoins ausgeben? Bei einer Überweisung prüft die Bank, ob du das Geld ausgeben darfst. Bei Bitcoin gibt es keine Bank. Stattdessen beweist man mit Mathematik, dass man einen geheimen Schlüssel besitzt. Grundlage dafür ist eine elliptische Kurve, eine besondere Kurve, auf der man mit Punkten rechnen kann.
+Wer darf Bitcoin ausgeben? Bei einer Überweisung prüft die Bank, ob du das Geld ausgeben darfst. Bei Bitcoin gibt es keine Bank. Stattdessen beweist man mit Mathematik, dass man einen geheimen Schlüssel besitzt. Grundlage dafür ist eine elliptische Kurve, eine besondere Kurve, auf der man mit Punkten rechnen kann.
 
 ## Privater und öffentlicher Schlüssel
 
 Jeder Nutzer hat ein Schlüsselpaar. Es besteht aus einem privaten und einem öffentlichen Schlüssel.
 
-Der private Schlüssel (private key) $k_{\text{pr}}$ ist vergleichbar mit einem Passwort für das Bankkonto. Er gibt Zugriff auf das Guthaben und muss geheim bleiben. Geht er verloren, sind die Bitcoins für immer weg. Wird er gestohlen, kann der Dieb das Guthaben ausgeben.
+Der private Schlüssel (private key) $k_{\text{pr}}$ ist vergleichbar mit einem Passwort für das Bankkonto. Er gibt Zugriff auf das Guthaben und muss geheim bleiben. Geht er verloren, sind die Bitcoin für immer weg. Wird er gestohlen, kann der Dieb das Guthaben ausgeben.
 
 Der öffentliche Schlüssel (public key) $K_{\text{pub}}$ ist vergleichbar mit einer Kontonummer. Man darf ihn anderen zeigen. Genauer gesagt übernimmt die Adresse, die aus dem öffentlichen Schlüssel entsteht, die Rolle der Kontonummer (siehe unten).
 
@@ -118,7 +119,7 @@ Zum Signieren braucht man den privaten Schlüssel, den Hash der Nachricht und ei
 
 Die Hilfszahl $k$ muss geheim bleiben und für jede Nachricht eine andere sein. Im ursprünglichen Verfahren wählt man $k$ zufällig. Moderne Wallets berechnen $k$ dagegen aus dem privaten Schlüssel und der Nachricht, nach einem Verfahren namens RFC 6979. Dann ergibt dieselbe Nachricht mit demselben Schlüssel immer dieselbe Signatur. Eine andere Nachricht ergibt eine ganz andere Signatur. Die Demo arbeitet genau so.
 
-Wer $k$ kennt oder zwei Signaturen desselben Schlüssels für verschiedene Nachrichten mit demselben $k$ sieht, kann den privaten Schlüssel ausrechnen. 2013 verloren so Nutzer von Android-Wallets Bitcoins, weil der Zufallsgenerator Zahlen wiederholte.
+Wer $k$ kennt oder zwei Signaturen desselben Schlüssels für verschiedene Nachrichten mit demselben $k$ sieht, kann den privaten Schlüssel ausrechnen. 2013 verloren so Nutzer von Android-Wallets Bitcoin, weil der Zufallsgenerator Zahlen wiederholte.
 
 {/* ERGÄNZT gegenüber der Arbeit (dort Z. 795 nur die Rechenregel, johnson2001): Android-Vorfall August 2013, SecureRandom schlecht initialisiert, wiederholte k. Belege: Bos, Halderman, Heninger, Moore, Naehrig, Wustrow, „Elliptic Curve Cryptography in Practice“, FC 2014, LNCS 8437, Abschnitt zu Bitcoin; bitcoin.org-Alert „Android Security Vulnerability“ vom 11.08.2013. Fremdreview Opus 25.09.2026. */}
 
@@ -153,7 +154,7 @@ Stimmt die x-Koordinate von $R'$ modulo $n$ mit $r$ überein, ist die Signatur g
 
 ## Vom Schlüssel zur Adresse
 
-Einen öffentlichen Schlüssel gibt man meist nicht direkt weiter. Man kürzt ihn zuerst mit HASH160 auf 160 Bit. Daraus wird dann eine Adresse, eine gut lesbare Zeichenkette zum Empfangen von Bitcoins. Wie das genau funktioniert, zeigt Kapitel 5.
+Einen öffentlichen Schlüssel gibt man meist nicht direkt weiter. Man kürzt ihn zuerst mit HASH160 auf 160 Bit. Daraus wird dann eine Adresse, eine gut lesbare Zeichenkette zum Empfangen von Bitcoin. Wie das genau funktioniert, zeigt Kapitel 5.
 
 ## Zum Weiterlesen
 

@@ -7,6 +7,9 @@ import LawinenDemo from '../../components/LawinenDemo.svelte';
 import MerkleDemo from '../../components/MerkleDemo.svelte';
 import KurvenDemo from '../../components/KurvenDemo.svelte';
 import SignaturDemo from '../../components/SignaturDemo.svelte';
+import { chapters } from '../../lib/nav';
+import { withBase } from '../../lib/url';
+const kapitel = (await chapters()).filter((k) => k.data.werkstatt?.ziel.startsWith('krypto/'));
 const abschnitte = [
   { id: 'hashfunktion-sha-256', titel: 'Hashfunktion SHA-256' },
   { id: 'lawineneffekt', titel: 'Lawineneffekt' },
@@ -78,6 +81,7 @@ const abschnitte = [
       <SignaturDemo client:visible />
     </Werkbank>
   </section>
+  <p>Zurück zu den Kapiteln: {kapitel.map((k, i) => <>{i > 0 && ', '}<a href={withBase(`/kapitel/${k.id}/`)}>{k.data.order} {k.data.navTitle ?? k.data.title}</a></>)}</p>
 </Base>
 
 <style>

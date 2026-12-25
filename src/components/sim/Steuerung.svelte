@@ -78,7 +78,8 @@
 </div>
 
 <style>
-  .steuerung {
+  .steuerung,
+  .regler {
     display: flex;
     flex-wrap: wrap;
     align-items: center;

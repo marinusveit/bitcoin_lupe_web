@@ -9,7 +9,7 @@
     simulateRace,
     type RaceResult,
   } from '../lib/nakamoto';
-  import { fmtNumber } from '../lib/format';
+  import { fmtPercent } from '../lib/format';
   import { motionAllowed } from '../lib/ui';
 
   const START_Q = 0.3;
@@ -33,7 +33,6 @@
 
   const motion = motionAllowed();
 
-  const pct = (v: number, d = 1) => `${fmtNumber(v * 100, d)} %`;
   const formula = $derived(attackerSuccessProbability(q, z));
   const exact = $derived(exactAttackerSuccessProbability(q, z));
 
@@ -48,7 +47,7 @@
   const lead = $derived(view.attacker - view.honest);
   const chance = $derived(catchUpChance(q, -lead));
   /** Kleine Chancen mit zwei Stellen, winzige als Obergrenze statt „0 %“. */
-  const chanceText = $derived(chance < 0.0001 ? 'unter 0,01 %' : pct(chance, chance < 0.01 ? 2 : 1));
+  const chanceText = $derived(chance < 0.0001 ? 'unter 0,01 %' : fmtPercent(chance, chance < 0.01 ? 2 : 1));
   /** Zahlzeile für schmale Bildschirme, auf denen nicht beide Ketten ganz ins Bild passen. */
   const countText = $derived(
     `Ehrlich ${view.honest} · Angreifer ${view.attacker} · ` +
@@ -206,7 +205,7 @@
       <strong class="bad">Angriff gelungen:</strong> Der Händler hat schon nach einer Bestätigung geliefert (z = 0). Im
       Modell des Whitepapers hat der Angreifer seinen Block mit der Gegenzahlung da schon fertig, die Ketten sind sofort
       gleich lang, und das zählt als Erfolg. Im echten Netz braucht er noch einen Block Vorsprung; die Chance dafür ist
-      q/p, hier {pct(Math.min(1, q / (1 - q)))}.
+      q/p, hier {fmtPercent(Math.min(1, q / (1 - q)))}.
     {:else if race.outcome === 'success'}
       <strong class="bad">Angriff gelungen:</strong> Nach {race.steps.length} neuen Blöcken ({race.honest} ehrliche, {race.attacker} vom Angreifer) ist die Kette des
       Angreifers mindestens so lang wie die ehrliche.
@@ -220,9 +219,9 @@
   <dl class="tally">
     <div><dt>Rennen</dt><dd>{runs}</dd></div>
     <div><dt>davon gelungen</dt><dd>{wins}</dd></div>
-    <div><dt>Quote im Experiment</dt><dd>{runs > 0 ? pct(wins / runs) : '–'}</dd></div>
-    <div><dt>Formel aus dem Whitepaper</dt><dd>{pct(formula, formula < 0.01 ? 2 : 1)}</dd></div>
-    <div><dt>genaue Rechnung</dt><dd>{pct(exact, exact < 0.01 ? 2 : 1)}</dd></div>
+    <div><dt>Quote im Experiment</dt><dd>{runs > 0 ? fmtPercent(wins / runs) : '–'}</dd></div>
+    <div><dt>Formel aus dem Whitepaper</dt><dd>{fmtPercent(formula, formula < 0.01 ? 2 : 1)}</dd></div>
+    <div><dt>genaue Rechnung</dt><dd>{fmtPercent(exact, exact < 0.01 ? 2 : 1)}</dd></div>
   </dl>
   <p class="hint">Je mehr Rennen, desto näher liegt die Quote an der genauen Rechnung.</p>
   <details class="klein">

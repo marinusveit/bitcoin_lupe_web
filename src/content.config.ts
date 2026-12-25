@@ -14,6 +14,8 @@ const kapitel = defineCollection({
     frage: z.string(),
     /** Antwort in zwei bis drei einfachen Sätzen, steht im Kapitelkopf unter „Kurz gesagt“. */
     kurz: z.string(),
+    /** Passende Stelle in der Werkstatt, am Kapitelende verlinkt: Pfad unter /werkstatt/ und Linktext. */
+    werkstatt: z.object({ ziel: z.string(), text: z.string() }).optional(),
     draft: z.boolean().default(false),
   }),
 });
