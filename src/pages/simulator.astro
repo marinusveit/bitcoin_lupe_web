@@ -9,6 +9,10 @@ import Simulator from '../components/sim/Simulator.svelte';
     Hier arbeitet ein kleines Bitcoin-Netz direkt in deinem Browser. Fünf kurze Aufgaben zeigen dir, was du damit machen
     kannst. Danach hast du alle Regler für dich.
   </p>
+  <noscript>
+    <p>Der Simulator braucht JavaScript.</p>
+    <style>.sim-laedt { display: none; }</style>
+  </noscript>
   <!-- Platzhalter in etwa der Höhe des Simulators, damit die Fußzeile beim Laden nicht springt (ux-14). -->
   <Simulator guided client:only="svelte"><p slot="fallback" class="sim-laedt">Simulator wird geladen …</p></Simulator>
 </Base>

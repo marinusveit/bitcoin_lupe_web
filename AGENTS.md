@@ -35,6 +35,7 @@ Bachelorarbeit in `../BitcoinUnterDerLupe_Latex/663b622a01b522f82ce23253/txt/`.
   darunter aufklappbar. In `Werkbank` gehören mehrere Handlungen in `schritte`, die Auflösung bleibt zugeklappt.
 - Interne Links in `.astro` und `.svelte` über `withBase` (`src/lib/url.ts`), in MDX normal mit `/` beginnen (das Rehype-Plugin
   in `astro.config.mjs` setzt den Basis-Pfad). Gegenprobe: `npx astro build --base /bitcoin/`.
+  `PUBLIC_HOME_URL` beim Bau blendet den Rückweg zur einbindenden Website ein (Marinus' Website setzt `/#bitcoin`).
 - Lange Berechnungen (Mining) laufen im Web Worker, nie im Hauptthread.
 - Vor Fertigmeldung einer UI-Änderung: im Browser ansehen (Screenshot), nicht nur bauen.
 - Commits auf Englisch nach Conventional Commits, keine KI-Attribution.

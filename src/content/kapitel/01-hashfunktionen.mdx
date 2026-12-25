@@ -143,7 +143,10 @@ $$
 **HASH256** wendet SHA-256 zweimal hintereinander an. Erst wird die Nachricht gehasht, dann das Ergebnis noch einmal:
 
 $$
-\text{HASH256}(\text{Nachricht}) = \text{SHA256}(\text{SHA256}(\text{Nachricht}))
+\begin{aligned}
+&\text{HASH256}(\text{Nachricht}) \\
+&\qquad = \text{SHA256}(\text{SHA256}(\text{Nachricht}))
+\end{aligned}
 $$
 
 <div class="callout merke">

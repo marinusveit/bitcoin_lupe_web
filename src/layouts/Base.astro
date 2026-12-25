@@ -14,6 +14,8 @@ interface Props {
 }
 const { title, description = 'Die technischen Grundlagen von Bitcoin, anschaulich erklärt.' } = Astro.props;
 
+// Nur wenn die Seite in eine andere Website eingebunden ist: PUBLIC_HOME_URL=/#bitcoin npx astro build --base /bitcoin/
+const zuhause = import.meta.env.PUBLIC_HOME_URL;
 const kapitel = await chapters();
 const path = Astro.url.pathname;
 const isActive = (href: string) => path.startsWith(withBase(href));
@@ -30,6 +32,7 @@ const isActive = (href: string) => path.startsWith(withBase(href));
   </head>
   <body>
     <a class="skip" href="#inhalt">Zum Inhalt springen</a>
+    {zuhause && <nav class="zuhause" aria-label="Website"><div class="container"><a href={zuhause}>Zurück zu Marinus Veit</a></div></nav>}
     <header class="site-header">
       <div class="container bar">
         <a href={withBase('/')} class="brand" aria-label="Bitcoin unter der Lupe, Startseite">
@@ -66,6 +69,7 @@ const isActive = (href: string) => path.startsWith(withBase(href));
       <div class="container">
         Lehrmaterial auf Grundlage der Bachelorarbeit „Bitcoin unter der Lupe“ (Hochschule München, 2024).
         Läuft vollständig im Browser, es werden keine Daten übertragen.
+        {zuhause && <p>Eine Arbeit von Marinus Veit. <a href={zuhause}>Zurück zur Website</a></p>}
       </div>
     </footer>
 
@@ -76,6 +80,14 @@ const isActive = (href: string) => path.startsWith(withBase(href));
         const open = nav?.classList.toggle('open');
         toggle.setAttribute('aria-expanded', String(!!open));
       });
+      // Ragt eine Formel über den Rand, ist sie auch per Tastatur scrollbar; der Beobachter meldet auch das Aufklappen einer Vertiefung.
+      const breite = new ResizeObserver((liste) => {
+        for (const { target } of liste) {
+          if (target.scrollWidth > target.clientWidth) target.setAttribute('tabindex', '0');
+          else target.removeAttribute('tabindex');
+        }
+      });
+      document.querySelectorAll('.katex-display').forEach((formel) => breite.observe(formel));
       // Escape schließt das offene Menü und gibt den Fokus an den Menüknopf zurück.
       document.addEventListener('keydown', (e) => {
         if (e.key !== 'Escape' || !nav?.classList.contains('open')) return;
@@ -96,6 +108,8 @@ const isActive = (href: string) => path.startsWith(withBase(href));
     padding: 0.45rem 0.9rem;
   }
   .skip:focus { transform: none; }
+  .zuhause { border-bottom: 1px solid var(--border); font-size: 0.95rem; }
+  .zuhause a { display: inline-flex; align-items: center; min-height: 2.75rem; }
   .site-header {
     position: sticky; top: 0; z-index: 20;
     background: var(--bg);

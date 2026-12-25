@@ -142,7 +142,7 @@
   {#if !erledigt}
     <p>
       {#if id === 'start'}
-        Alice, Bob und Carol haben Bitcoin. Die grauen Sechsecke sind Rechner, die das Kassenbuch führen. Die bunten
+        Alice, Bob und Carol haben Bitcoin. Die Sechsecke mit K sind Rechner, die das Kassenbuch führen. Die mit M
         heißen Miner: Sie suchen neue Blöcke, also neue Seiten für das Buch.
       {:else if id === 'senden'}
         Du spielst Alice. Wähle, wer das Geld bekommt und wie viel.

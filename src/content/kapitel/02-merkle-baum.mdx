@@ -27,7 +27,10 @@ Die Blätter (leaves) ganz unten sind die Hashwerte der Daten. In Bitcoin sind d
 Für jeden Elternknoten hängt man die Hashwerte seiner beiden Kinder aneinander. Das nennt man Konkatenation (concatenation). Vom Ergebnis berechnet man wieder den Hashwert:
 
 $$
-\text{Elternknoten} = \text{HASH256}(\text{linkes Kind} + \text{rechtes Kind})
+\begin{aligned}
+&\text{Elternknoten} \\
+&\qquad = \text{HASH256}(\text{linkes Kind} + \text{rechtes Kind})
+\end{aligned}
 $$
 
 Das Pluszeichen bedeutet hier Aneinanderhängen und nicht Addieren. Den obersten Knoten nennt man Merkle-Wurzel (Merkle root).
