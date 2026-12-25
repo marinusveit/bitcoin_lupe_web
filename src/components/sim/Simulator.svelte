@@ -90,8 +90,20 @@
     running = true;
   }
 
+  let karte = $state<HTMLElement>();
+
+  /** Am Handy liegt das Formular weit unter der Karte: Nach dem Senden kommt sie ins Bild, damit man die Zahlung laufen sieht. */
+  function zeigeKarte() {
+    const lage = karte?.getBoundingClientRect();
+    if (!lage?.height || lage.bottom > 120) return; // schon im Bild oder gar nicht gezeichnet
+    karte!.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+  }
+
   function gesendet(txid: string, to: string) {
-    if (!gefuehrt) return;
+    if (!gefuehrt) {
+      zeigeKarte();
+      return;
+    }
     stand = { ...stand, sent: { txid, to } };
     aufgabeStarten();
   }
@@ -170,6 +182,12 @@
     reset();
   }
 
+  /** Wer mit einem Szenario kommt, bekommt genau eine Aufgabe dazu statt der allgemeinen Liste. */
+  const AUFTRAG: Partial<Record<PresetName, string>> = {
+    fork: 'Drück auf Start und beobachte, wann sich die Kette gabelt und welcher Zweig gewinnt.',
+    attack: 'Drück auf Start und zähl mit: Wie viele Bestätigungen sieht Bob, bevor seine Zahlung verschwindet? Seine Anzeige steht rechts, am Handy unter der Karte.',
+  };
+
   // Szenariotext im Erklärkasten, Zahlen aus presets.ts.
   const szenario = $derived.by(() => {
     void version;
@@ -181,7 +199,7 @@
       const slow = Math.max(...spec.links.map((l) => l.latencyTicks));
       return {
         titel: 'Gleichzeitiger Fund',
-        text: `Das Netz besteht aus zwei Hälften mit je einem Miner (${miners.map((m) => m.name).join(' und ')}, Hashrate je ${rates[0]}). Die Hälften sind nur über zwei langsame Verbindungen verbunden, eine Nachricht braucht dort ${slow} Ticks. Finden beide Miner kurz nacheinander einen Block, gabelt sich die Kette, bis ein weiterer Block einen Zweig vorn liegen lässt.`,
+        text: `Das Netz besteht aus zwei Hälften mit je einem Miner (${miners.map((m) => m.name).join(' und ')}, Hashrate je ${rates[0]}). Die Hälften sind nur über zwei langsame Verbindungen verbunden, eine Nachricht braucht dort ${slow} Schritte. Finden beide Miner kurz nacheinander einen Block, gabelt sich die Kette, bis ein weiterer Block einen Zweig vorn liegen lässt.`,
       };
     }
     if (preset === 'attack' && spec.attack) {
@@ -192,7 +210,7 @@
       const conf = world.params.attackConfirmations;
       return {
         titel: 'Double Spend',
-        text: `${name(spec.attack.attackerId)} hat ${share} % der Rechenleistung. Er zahlt ${victim} öffentlich ${fmtNumber(spec.attack.amount, 3)} BTC und baut heimlich eine Kette, in der dieselben Coins an ihn selbst gehen; veröffentlichen will er sie erst, wenn die Zahlung an ${victim} ${conf} ${conf === 1 ? 'Bestätigung' : 'Bestätigungen'} hat, denn erst dann liefert ${victim} die Ware. Beobachte ${victim}s Bestätigungen rechts, auf dem Handy unter der Karte.`,
+        text: `${name(spec.attack.attackerId)} hat ${share} % der Rechenleistung. Er zahlt ${victim} öffentlich ${fmtNumber(spec.attack.amount, 3)} BTC und baut heimlich eine Kette, in der dieselben Coins an ihn selbst gehen; veröffentlichen will er sie erst, wenn die Zahlung an ${victim} ${conf} ${conf === 1 ? 'Bestätigung' : 'Bestätigungen'} hat, denn erst dann liefert ${victim} die Ware.`,
       };
     }
     // Hier die aktuellen Miner, denn Aufgaben und Regler ändern sie.
@@ -281,11 +299,15 @@
       <p class="szenario"><strong>Szenario {szenario.titel}:</strong> {szenario.text}</p>
       <div class="aufgaben-block">
         <p class="aufgaben-titel">Probier es aus:</p>
+        {#if AUFTRAG[preset]}
+        <p>{AUFTRAG[preset]}</p>
+        {:else}
         <ul class="aufgaben">
           <li>Sende Alice → Bob und verfolge den Punkt.</li>
           <li>Gib einem Miner die doppelte Hashrate.</li>
           <li>Starte das Szenario „Double Spend“ und beobachte Bobs Bestätigungen.</li>
         </ul>
+        {/if}
       </div>
       <!-- Zugeklappt, damit Start-Knopf und Karte beim Laden im Bild sind (sim-09). -->
       <details class="klein siehst">
@@ -294,14 +316,14 @@
           Die Karte zeigt ein kleines Bitcoin-Netz: Wallets (Kreise) schicken Zahlungen an Knoten (Sechsecke), und die
           Knoten reichen jede Nachricht an ihre Nachbarn weiter. Orange Punkte sind Transaktionen, blaue Punkte sind
           Blöcke. Miner (Sechsecke mit Balken für ihre Rechenleistung) finden zufällig neue Blöcke, und unten siehst du,
-          wie daraus eine Kette wird, die sich manchmal kurz gabelt. Das Netz passt die Difficulty alle
-          {world.params.retargetInterval} Blöcke so an, dass im Mittel alle {world.params.targetBlockTicks} Ticks ein Block
-          entsteht (bei Bitcoin: alle 2016 Blöcke auf 10 Minuten). Die Difficulty zählt hier relativ zum Start; anders als
+          wie daraus eine Kette wird, die sich manchmal kurz gabelt. Das Netz passt die Schwierigkeit (Difficulty) alle
+          {world.params.retargetInterval} Blöcke so an, dass im Mittel alle {world.params.targetBlockTicks} Schritte ein Block
+          entsteht (bei Bitcoin: alle 2016 Blöcke auf 10 Minuten). Die Schwierigkeit zählt hier relativ zum Start; anders als
           bei Bitcoin kann sie auch unter 1 fallen, wenn Rechenleistung wegfällt.
         </p>
         <dl class="woerter">
           <div><dt>Hashrate</dt><dd>So schnell rechnet ein Miner. Doppelte Hashrate heißt: Er findet im Mittel doppelt so viele Blöcke.</dd></div>
-          <div><dt>Difficulty (Schwierigkeit)</dt><dd>So schwer ist es gerade, einen Block zu finden.</dd></div>
+          <div><dt>Schwierigkeit (Difficulty)</dt><dd>So schwer ist es gerade, einen Block zu finden.</dd></div>
           <div><dt>Höhe</dt><dd>Nummer des neuesten Blocks. Der allererste heißt Genesis und hat die Nummer 0.</dd></div>
           <div><dt>Mempool</dt><dd>Warteraum für Zahlungen, die noch in keinem Block stehen. Tx ist die Abkürzung für Transaktion, also Zahlung.</dd></div>
           <div><dt>UTXO</dt><dd>Ein Betrag, den sein Besitzer noch nicht ausgegeben hat. Alle zusammen ergeben sein Guthaben.</dd></div>
@@ -325,13 +347,13 @@
     onpreset={loadPreset}
   />
 
-  <Kennzahlen {world} {version} {compact} />
+  {#if compact}<Kennzahlen {world} {version} {compact} />{/if}
   {/if}
 
   <!-- Nur für das Kapitel-Raster ab 820 px ein eigener Kasten, sonst display: contents. -->
   <div class="seite">
     <div class="main">
-      <div class="karte-spalte">
+      <div class="karte-spalte" bind:this={karte}>
         <Netzkarte
           {world}
           {version}
@@ -351,9 +373,11 @@
     </div>
 
     {#if !gefuehrt}
+    <!-- Erst das Netz, dann die Zahlen: So steht die Karte direkt unter dem Startknopf. -->
+    {#if !compact}<Kennzahlen {world} {version} {compact} />{/if}
     <div class="unten">
       <div class="formulare">
-        <TxFormular {world} {version} onmutate={touch} />
+        <TxFormular {world} {version} onmutate={touch} onsent={gesendet} />
         {#if !compact}
           <MinerListe {world} {version} onmutate={touch} onselect={(id) => (selectedId = id)} />
         {/if}
@@ -461,14 +485,23 @@
       align-items: start;
     }
   }
-  /* Mobil (Karte einspaltig): Karte vor die Steuerung ziehen, Erklärkasten bleibt oben (Pflichtenheft Layout/Mobil).
-     Nur visuell per order, die DOM- und Tab-Reihenfolge bleibt Steuerung vor Karte. compact bleibt unverändert. */
+  /* Mobil (Karte einspaltig): Start und Pause direkt über der Karte, die übrigen Regler darunter, Erklärkasten oben
+     (Pflichtenheft Layout/Mobil). Nur visuell per order, compact bleibt unverändert. */
   @container (max-width: 859.98px) {
     .sim:not(.compact, .gefuehrt) .modus {
-      order: -3;
+      order: -4;
     }
     .sim:not(.compact, .gefuehrt) .erklaerung {
+      order: -3;
+    }
+    .sim:not(.compact, .gefuehrt) > :global(.steuerung) {
+      display: contents;
+    }
+    .sim:not(.compact, .gefuehrt) > :global(.steuerung > .lauf) {
       order: -2;
+    }
+    .sim:not(.compact, .gefuehrt) > :global(.steuerung > .regler) {
+      display: flex;
     }
     .sim:not(.compact, .gefuehrt) .main {
       order: -1;

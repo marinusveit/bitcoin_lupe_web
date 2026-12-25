@@ -169,10 +169,10 @@
     </p>
     {#if view.miner}
       <p class="status">
-        Hashrate {view.miner.hashrate}, Difficulty {formatDifficulty(view.miner.difficulty, world.params.difficulty)}, Chance je Tick {fmtNumber(
+        Hashrate {view.miner.hashrate}, Schwierigkeit {formatDifficulty(view.miner.difficulty, world.params.difficulty)}, Chance je Schritt {fmtNumber(
           (view.miner.hashrate / view.miner.difficulty) * 100,
           2,
-        )} %{#if view.miner.balance}, Guthaben {formatBtc(view.miner.balance.confirmed)}{/if}.
+        )} %{#if view.miner.balance}, Guthaben {formatBtc(view.miner.balance.confirmed)}{/if}.
         {#if view.miner.dishonest}
           Geheime Kette: {view.miner.privateLen} {view.miner.privateLen === 1 ? 'Block' : 'Blöcke'},
           {leadText(view.miner.lead)}.

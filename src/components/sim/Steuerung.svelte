@@ -31,23 +31,24 @@
   const PRESET_LABELS: Record<PresetName, string> = {
     normal: 'Normalbetrieb',
     fork: 'Gleichzeitiger Fund',
-    attack: 'Double Spend (51 %)',
+    attack: 'Double Spend (51 %)',
   };
   const PRESET_ORDER: PresetName[] = ['normal', 'fork', 'attack'];
 </script>
 
 <!-- Aktionsleiste nach globalem Muster .aktionen: Start zuerst, „Zurücksetzen“ (.reset) als letztes Element rechtsbündig. -->
 <div class="steuerung aktionen" role="group" aria-label="Simulation steuern">
-  <div class="gruppe">
+  <div class="gruppe lauf">
     <button type="button" class="primary start" onclick={ontoggle}>
       {running ? 'Pause' : 'Start'}
     </button>
     {#if !compact}
-      <button type="button" onclick={onstep} disabled={running}>Ein Tick</button>
+      <button type="button" onclick={onstep} disabled={running}>Ein Schritt</button>
     {/if}
-    <span class="tick mono" aria-label="Aktueller Tick">Tick {tick}</span>
+    <span class="tick mono" aria-label="Aktueller Zeitschritt">Schritt {tick}</span>
   </div>
 
+  <div class="regler">
   <div class="gruppe tempo">
     <!-- „Tick“ ist der Zeitschritt der Simulation; die Beschriftung sagt es in Worten (k7-07). -->
     <label for="speed-{uid}">Tempo (Zeitschritte pro Sekunde)</label>
@@ -73,10 +74,12 @@
   {/if}
 
   <button type="button" class="reset" onclick={onreset}>Zurücksetzen</button>
+  </div>
 </div>
 
 <style>
-  .steuerung {
+  .steuerung,
+  .regler {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -85,6 +88,13 @@
     background: var(--bg-elevated);
     border: 1px solid var(--border);
     border-radius: var(--radius);
+  }
+  /* Am Handy macht Simulator.svelte daraus einen eigenen Kasten unter der Karte. */
+  .regler {
+    display: contents;
+  }
+  .regler > .reset {
+    margin-left: auto;
   }
   .gruppe {
     display: flex;

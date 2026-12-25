@@ -9,7 +9,7 @@
     simulateRace,
     type RaceResult,
   } from '../lib/nakamoto';
-  import { fmtNumber } from '../lib/format';
+  import { fmtPercent } from '../lib/format';
   import { motionAllowed } from '../lib/ui';
 
   const START_Q = 0.3;
@@ -33,7 +33,6 @@
 
   const motion = motionAllowed();
 
-  const pct = (v: number, d = 1) => `${fmtNumber(v * 100, d)} %`;
   const formula = $derived(attackerSuccessProbability(q, z));
   const exact = $derived(exactAttackerSuccessProbability(q, z));
 
@@ -48,7 +47,7 @@
   const lead = $derived(view.attacker - view.honest);
   const chance = $derived(catchUpChance(q, -lead));
   /** Kleine Chancen mit zwei Stellen, winzige als Obergrenze statt „0 %“. */
-  const chanceText = $derived(chance < 0.0001 ? 'unter 0,01 %' : pct(chance, chance < 0.01 ? 2 : 1));
+  const chanceText = $derived(chance < 0.0001 ? 'unter 0,01 %' : fmtPercent(chance, chance < 0.01 ? 2 : 1));
   /** Zahlzeile für schmale Bildschirme, auf denen nicht beide Ketten ganz ins Bild passen. */
   const countText = $derived(
     `Ehrlich ${view.honest} · Angreifer ${view.attacker} · ` +
@@ -138,7 +137,7 @@
 <div class="demo">
   <div class="controls">
     <label class="slider">
-      <span>Angreifer besitzt <strong>{Math.round(q * 100)} %</strong> der Rechenleistung</span>
+      <span>Angreifer besitzt <strong>{Math.round(q * 100)} %</strong> der Rechenleistung</span>
       <input type="range" min="0.05" max="0.6" step="0.05" bind:value={q} oninput={onParamChange} />
     </label>
     <label class="slider">
@@ -191,7 +190,7 @@
 
   <p class="status">
     {#if !race}
-      Drücke „Ein Rennen starten“. Jeder neue Block geht mit {Math.round(q * 100)} % Wahrscheinlichkeit an den
+      Drücke „Ein Rennen starten“. Jeder neue Block geht mit {Math.round(q * 100)} % Wahrscheinlichkeit an den
       Angreifer, sonst an die ehrlichen Miner.
     {:else if !view.done}
       {#if !view.delivered}
@@ -206,7 +205,7 @@
       <strong class="bad">Angriff gelungen:</strong> Der Händler hat schon nach einer Bestätigung geliefert (z = 0). Im
       Modell des Whitepapers hat der Angreifer seinen Block mit der Gegenzahlung da schon fertig, die Ketten sind sofort
       gleich lang, und das zählt als Erfolg. Im echten Netz braucht er noch einen Block Vorsprung; die Chance dafür ist
-      q/p, hier {pct(Math.min(1, q / (1 - q)))}.
+      q/p, hier {fmtPercent(Math.min(1, q / (1 - q)))}.
     {:else if race.outcome === 'success'}
       <strong class="bad">Angriff gelungen:</strong> Nach {race.steps.length} neuen Blöcken ({race.honest} ehrliche, {race.attacker} vom Angreifer) ist die Kette des
       Angreifers mindestens so lang wie die ehrliche.
@@ -220,24 +219,20 @@
   <dl class="tally">
     <div><dt>Rennen</dt><dd>{runs}</dd></div>
     <div><dt>davon gelungen</dt><dd>{wins}</dd></div>
-    <div><dt>Quote im Experiment</dt><dd>{runs > 0 ? pct(wins / runs) : '–'}</dd></div>
-    <div><dt>Formel aus dem Whitepaper</dt><dd>{pct(formula, formula < 0.01 ? 2 : 1)}</dd></div>
-    <div><dt>genaue Rechnung</dt><dd>{pct(exact, exact < 0.01 ? 2 : 1)}</dd></div>
+    <div><dt>Quote im Experiment</dt><dd>{runs > 0 ? fmtPercent(wins / runs) : '–'}</dd></div>
+    <div><dt>Formel aus dem Whitepaper</dt><dd>{fmtPercent(formula, formula < 0.01 ? 2 : 1)}</dd></div>
+    <div><dt>genaue Rechnung</dt><dd>{fmtPercent(exact, exact < 0.01 ? 2 : 1)}</dd></div>
   </dl>
-  <p class="hint">
-    {#if atLeastHalf(q)}
-      Mit mindestens der Hälfte der Rechenleistung holt der Angreifer früher oder später jeden Rückstand auf,
-      wenn er nur lange genug durchhält. In der Simulation gibt er bei {DEFAULT_GIVE_UP_DEFICIT} Blöcken Rückstand auf, deshalb
-      scheitern hier trotzdem einige Rennen.
-    {:else}
-      Je mehr Rennen du laufen lässt, desto stabiler wird die Quote. Ein einzelnes Rennen kann immer anders
-      ausgehen, das ist Zufall. Die Formel aus dem Whitepaper ist eine Näherung. Die Simulation rechnet genauer,
-      deshalb weichen die Werte etwas ab, je nach Einstellung nach oben oder unten. Außerdem gibt der Angreifer in
-      der Simulation bei {DEFAULT_GIVE_UP_DEFICIT} Blöcken Rückstand auf.
-    {/if}
-    Wie im Whitepaper zählt es als Erfolg, sobald die heimliche Kette gleich lang ist. Im echten Netz muss
-    sie länger sein, damit die Knoten zu ihr wechseln.
-  </p>
+  <p class="hint">Je mehr Rennen, desto näher liegt die Quote an der genauen Rechnung.</p>
+  <details class="klein">
+    <summary>Warum die Werte trotzdem etwas abweichen</summary>
+    <p class="hint">
+      Der Angreifer gibt in der Demo bei {DEFAULT_GIVE_UP_DEFICIT} Blöcken Rückstand auf{#if atLeastHalf(q)}, deshalb scheitern auch mit
+      mindestens der Hälfte der Rechenleistung einige Rennen{/if}. Die Formel aus dem Whitepaper ist eine Näherung, die
+      genaue Rechnung liegt je nach Einstellung darüber oder darunter. Wie im Whitepaper zählt es schon als Erfolg, wenn die
+      heimliche Kette gleich lang ist. Im echten Netz muss sie länger sein, damit die Knoten zu ihr wechseln.
+    </p>
+  </details>
 </div>
 
 <style>
@@ -268,7 +263,7 @@
   .status { margin: 0; min-height: 2.6em; }
   .bad { color: var(--danger); }
   .good { color: var(--ok); }
-  .tally { display: grid; grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr)); gap: 0.6rem 1rem; margin: 0; padding: 0.8rem 1rem; background: var(--bg-muted); border-radius: var(--radius); }
+  .tally { display: grid; grid-template-columns: repeat(auto-fit, minmax(6.8rem, 1fr)); gap: 0.6rem 1rem; margin: 0; padding: 0.8rem 1rem; background: var(--bg-muted); border-radius: var(--radius); }
   .tally div { display: grid; }
   .tally dt { font-size: 0.82rem; color: var(--fg-muted); }
   .tally dd { margin: 0; font-size: 1.2rem; font-weight: 600; font-variant-numeric: tabular-nums; }

@@ -35,6 +35,7 @@ Bachelorarbeit in `../BitcoinUnterDerLupe_Latex/663b622a01b522f82ce23253/txt/`.
   darunter aufklappbar. In `Werkbank` gehören mehrere Handlungen in `schritte`, die Auflösung bleibt zugeklappt.
 - Interne Links in `.astro` und `.svelte` über `withBase` (`src/lib/url.ts`), in MDX normal mit `/` beginnen (das Rehype-Plugin
   in `astro.config.mjs` setzt den Basis-Pfad). Gegenprobe: `npx astro build --base /bitcoin/`.
+  `PUBLIC_HOME_URL` beim Bau blendet den Rückweg zur einbindenden Website ein (Marinus' Website setzt `/#bitcoin`).
 - Lange Berechnungen (Mining) laufen im Web Worker, nie im Hauptthread.
 - Vor Fertigmeldung einer UI-Änderung: im Browser ansehen (Screenshot), nicht nur bauen.
 - Commits auf Englisch nach Conventional Commits, keine KI-Attribution.
@@ -46,7 +47,7 @@ src/
   content.config.ts          Collection-Schema
   layouts/Base.astro         Seitengerüst mit Navigation
   pages/                     index.astro, kapitel/[slug].astro, simulator.astro,
-                             werkstatt/{krypto,kette}.astro (nur per URL erreichbar)
+                             werkstatt/{krypto,kette}.astro (verlinkt am Ende der Kapitel)
   components/                Spielfaden (Startseite), Svelte-Visualisierungen mit *.test.ts, sim/ = Simulator-Oberfläche
   lib/                       Fachlogik mit *.test.ts: hash, merkle, keys, transaction, script,
                              block, nakamoto, toycurve, faden, mining-client, format, nav, ui, url

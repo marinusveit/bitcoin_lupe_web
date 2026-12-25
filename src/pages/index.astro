@@ -8,10 +8,10 @@ const kapitel = await chapters();
 const zu = (id: string) => withBase(`/kapitel/${id}/`);
 ---
 
-<Base title="Start" description="Bitcoin in vier Schritten selbst ausprobieren: Geld verschicken, einen Block finden und beim Betrügen scheitern.">
+<Base title="Start" description="Bitcoin in vier Schritten selbst ausprobieren: Geld verschicken, einen Block finden und beim Betrügen scheitern." schmal>
   <section class="hero" aria-labelledby="start-titel">
     <h1 id="start-titel">Bitcoin unter der Lupe</h1>
-    <p class="lead">Geld verschicken ohne Bank. Probier es aus!</p>
+    <p class="lead">Geld verschicken ohne Bank. Hier kannst du es ausprobieren.</p>
     <Spielfaden client:load>
       <Fragment slot="genauer1">
         <p>
@@ -111,7 +111,7 @@ const zu = (id: string) => withBase(`/kapitel/${id}/`);
   .hero { padding: 0 0 1rem; }
   .hero h1 { margin-top: 0.2em; margin-bottom: 0.3em; }
   .lead { max-width: var(--measure); font-size: 1.15rem; color: var(--fg-muted); margin-bottom: 1rem; }
-  .geht { max-width: var(--bench); }
+  .geht { max-width: var(--measure); }
   .geht h3 { margin-top: 0.4rem; }
   .geht ul { padding-left: 1.2rem; }
   .geht li { margin-bottom: 0.35rem; }
@@ -122,7 +122,7 @@ const zu = (id: string) => withBase(`/kapitel/${id}/`);
   .fragen li:last-child { border-bottom: 1px solid var(--border); }
   .fragen a { font-weight: 600; }
   .fragen p { margin: 0.1rem 0 0; color: var(--fg-muted); font-size: 0.9rem; }
-  .bausteine-abschnitt { max-width: var(--bench); }
+  .bausteine-abschnitt { max-width: var(--measure); }
   .aktionen { gap: 0.6rem 1.4rem; }
   /* Unter 560 px ist die Grafik zu klein. */
   @media (max-width: 559.98px) { .bausteine-abschnitt { display: none; } }

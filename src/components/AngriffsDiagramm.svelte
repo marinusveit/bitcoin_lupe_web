@@ -5,12 +5,12 @@
     confirmationsFor,
     exactAttackerSuccessProbability,
   } from '../lib/nakamoto';
-  import { fmtNumber } from '../lib/format';
+  import { fmtNumber, fmtPercent } from '../lib/format';
   import { svgPoint } from '../lib/ui';
 
   const FIXED = [0.1, 0.2, 0.3, 0.4, 0.45];
   // Geordnete Anteile: ein Farbton, von blass (kleines q) nach kräftig (großes q).
-  const SHADE = [60, 70, 80, 90, 100];
+  const SHADE = [38, 52, 66, 82, 100];
   const Z_MAX = 12;
   const START_Q = 0.1;
   const START_Z = 3;
@@ -58,15 +58,17 @@
 
   const activeZ = $derived(hoverZ ?? pinnedZ);
 
-  const pct = (v: number, d = 1) => `${fmtNumber(v * 100, v < 0.001 && v > 0 ? 4 : d)} %`;
-  const qLabel = (q: number) => `${Math.round(q * 100)} %`;
+  const pct = (v: number, d = 1) => fmtPercent(v, v < 0.001 && v > 0 ? 4 : d);
+  const qLabel = (q: number) => fmtPercent(q, 0);
   /** Wartezeit ab der Zahlung: der Block mit der Zahlung plus z Blöcke danach, im Mittel zehn Minuten je Block. */
   const waitLabel = (z: number) => {
     const min = (z + 1) * 10;
     return min < 120 ? `${min} min` : `${fmtNumber(min / 60)} h`;
   };
 
-  const table = $derived([...FIXED_ROWS, ownRow(ownQ)].sort((a, b) => a.q - b.q || Number(a.own) - Number(b.own)));
+  /** Steht der Regler auf einem festen Anteil, gibt es ihn nur einmal, als eigenen Wert. */
+  const isOwn = (q: number) => Math.round(q * 100) === Math.round(ownQ * 100);
+  const table = $derived([...FIXED_ROWS.filter((r) => !isOwn(r.q)), ownRow(ownQ)].sort((a, b) => a.q - b.q));
 
   function toZ(event: PointerEvent): number {
     const px = svgPoint(event, event.currentTarget as SVGSVGElement)?.x ?? M.left;
@@ -88,16 +90,16 @@
     </label>
     <button class="reset" onclick={reset}>Zurücksetzen</button>
   </div>
-  <!-- Die Zeile bleibt immer im Fluss, damit das Diagramm beim Überschreiten von 50 % nicht springt. -->
+  <!-- Die Zeile bleibt immer im Fluss, damit das Diagramm beim Überschreiten von 50 % nicht springt. -->
   <p class="warn" role="status">
-    {#if atLeastHalf(ownQ)}Ab 50 % holt der Angreifer immer auf, egal wie lange der Händler wartet.{/if}
+    {#if atLeastHalf(ownQ)}Ab 50 % holt der Angreifer immer auf, egal wie lange der Händler wartet.{/if}
   </p>
 
   <div class="legend" aria-live="polite">
     <span class="lbl">Erfolgschance bei z = {activeZ} {activeZ === 1 ? 'Block' : 'Blöcken'} nach der Zahlung</span>
     <ul>
       {#each FIXED as q, i (q)}
-        <li><span class="key" style="--mix: {SHADE[i]}%"></span>q = {qLabel(q)}: <strong>{pct(catchUp(q, activeZ))}</strong></li>
+        {#if !isOwn(q)}<li><span class="key" style="--mix: {SHADE[i]}%"></span>q = {qLabel(q)}: <strong>{pct(catchUp(q, activeZ))}</strong></li>{/if}
       {/each}
       <li class="own"><span class="key own"></span>dein q = {qLabel(ownQ)}: <strong>{pct(catchUp(ownQ, activeZ))}</strong></li>
     </ul>
@@ -116,7 +118,7 @@
     >
       {#each [0, 0.25, 0.5, 0.75, 1] as t (t)}
         <line class="grid" x1={M.left} x2={W - M.right} y1={y(t)} y2={y(t)} />
-        <text class="tick" x={M.left - 8} y={y(t) + 4} text-anchor="end">{t * 100} %</text>
+        <text class="tick" x={M.left - 8} y={y(t) + 4} text-anchor="end">{t * 100} %</text>
       {/each}
       {#each zs as z (z)}
         {#if W >= 480 || z % 2 === 0}
@@ -129,6 +131,9 @@
 
       {#each fixedPaths as d, i (i)}
         <path class="line" d={d} style="--mix: {SHADE[i]}%" />
+      {/each}
+      {#each FIXED as q (q)}
+        {#if !isOwn(q)}<text class="kurve" x={x(2) + 6} y={y(catchUp(q, 2)) - 7}>{qLabel(q)}</text>{/if}
       {/each}
       <path class="line own" d={ownPath} />
       {#each ownPoints as pt (pt.z)}
@@ -144,13 +149,13 @@
 
   <div class="tabelle">
     <table>
-      <caption>Wie viele Blöcke abwarten für unter 0,1 % Risiko?</caption>
+      <caption>Wie viele Bestätigungen braucht man für unter 0,1 % Risiko?</caption>
       <thead>
         <tr>
-          <th><span class="lang">Anteil des Angreifers q</span><span class="kurz">q</span></th>
-          <th class="num"><span class="lang">nötiges z (Whitepaper)</span><span class="kurz">z Whitepaper</span></th>
-          <th class="num"><span class="lang">nötiges z (genaue Rechnung)</span><span class="kurz">z genau</span></th>
-          <th class="num"><span class="lang">Wartezeit ab der Zahlung (genau)</span><span class="kurz">Wartezeit</span></th>
+          <th><span class="lang">Anteil des Angreifers</span><span class="kurz">Anteil</span></th>
+          <th class="num">Näherung</th>
+          <th class="num"><span class="lang">genaue Rechnung</span><span class="kurz">genau</span></th>
+          <th class="num"><span class="lang">Wartezeit</span><span class="kurz">Wartezeit</span></th>
         </tr>
       </thead>
       <tbody>
@@ -162,8 +167,8 @@
               <td class="num">nie sicher</td>
               <td class="num">–</td>
             {:else}
-              <td class="num">{r.z}</td>
-              <td class="num">{r.zExact}</td>
+              <td class="num">{r.z + 1}</td>
+              <td class="num">{r.zExact + 1}</td>
               <td class="num">{waitLabel(r.zExact)}</td>
             {/if}
           </tr>
@@ -171,11 +176,14 @@
       </tbody>
     </table>
   </div>
-  <p class="hint">
-    Die Formel aus dem Whitepaper ist eine Näherung, nach der genauen Rechnung sind oft mehr Blöcke nötig. Ein Block
-    kommt im Mittel alle zehn Minuten. Viele Händler warten sechs Bestätigungen, also z = 5 und etwa eine Stunde ab der
-    Zahlung. Nach der genauen Rechnung braucht ein Händler bei 10 % für unter 0,1 % Risiko aber sechs Blöcke nach dem Block mit der Zahlung (z = 6), also sieben Bestätigungen.
-  </p>
+  <p class="hint">Die erste Bestätigung ist der Block mit der Zahlung selbst, ein Block kommt im Mittel alle zehn Minuten.</p>
+  <details class="klein">
+    <summary>Was Händler in der Praxis tun</summary>
+    <p class="hint">
+      Viele warten sechs Bestätigungen, etwa eine Stunde. Gegen einen Angreifer mit 10 % reicht das für unter 0,1 % Risiko nur nach
+      der Näherung aus dem Whitepaper. Nach der genauen Rechnung sind es sieben.
+    </p>
+  </details>
 </div>
 
 <style>
@@ -183,7 +191,7 @@
   /* Der Regler steht links in der Aktionsleiste; der Knopf sitzt auf Höhe des Reglers, nicht der Beschriftung. */
   .aktionen { align-items: end; column-gap: 2rem; }
   .slider { display: grid; gap: 0.3rem; flex: 1 1 18rem; color: var(--fg); }
-  .slider input { width: 100%; accent-color: var(--info); }
+  .slider input { width: 100%; }
   .lbl { font-size: 0.85rem; color: var(--fg-muted); }
   .legend ul { list-style: none; padding: 0; margin: 0.3rem 0 0; display: flex; flex-wrap: wrap; gap: 0.3rem 1.2rem; font-size: 0.92rem; }
   .legend li { display: flex; align-items: center; gap: 0.4rem; font-variant-numeric: tabular-nums; }
@@ -193,6 +201,7 @@
   svg { display: block; width: 100%; height: auto; user-select: none; }
   .grid { stroke: var(--border); stroke-width: 1; }
   .tick { fill: var(--fg-muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+  .kurve { fill: var(--fg); font-size: 13px; font-weight: 600; paint-order: stroke; stroke: var(--bg-elevated); stroke-width: 4px; }
   .cross { stroke: var(--fg); stroke-width: 1; opacity: 0.45; }
   .line { fill: none; stroke: color-mix(in srgb, var(--accent) var(--mix), var(--bg)); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
   .line.own { stroke: var(--info); stroke-width: 3; }

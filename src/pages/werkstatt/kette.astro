@@ -1,5 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro';
+import Werkbank from '../../components/Werkbank.astro';
+import Abschnitte from '../../components/Abschnitte.astro';
 import TransaktionsDemo from '../../components/TransaktionsDemo.svelte';
 import SkriptDemo from '../../components/SkriptDemo.svelte';
 import BlockDemo from '../../components/BlockDemo.svelte';
@@ -7,81 +9,109 @@ import MiningDemo from '../../components/MiningDemo.svelte';
 import KettenDemo from '../../components/KettenDemo.svelte';
 import HalvingDiagramm from '../../components/HalvingDiagramm.svelte';
 import AngriffsDiagramm from '../../components/AngriffsDiagramm.svelte';
+import { chapters } from '../../lib/nav';
+import { withBase } from '../../lib/url';
+const kapitel = (await chapters()).filter((k) => k.data.werkstatt?.ziel.startsWith('kette/'));
+const abschnitte = [
+  { id: 'transaktionen', titel: 'Transaktionen' },
+  { id: 'bitcoin-script', titel: 'Bitcoin Script' },
+  { id: 'blockheader', titel: 'Blockheader' },
+  { id: 'mining', titel: 'Mining' },
+  { id: 'die-kette', titel: 'Die Kette' },
+  { id: 'halbierung-der-belohnung', titel: 'Halbierung der Belohnung' },
+  { id: 'der-51-angriff', titel: 'Der 51-%-Angriff' },
+];
 ---
 
-<Base title="Werkstatt Blockchain" description="Transaktionen, Skripte, Blöcke, Mining und Angriffe zum Ausprobieren.">
+<Base title="Werkstatt Blockchain" description="Transaktionen, Skripte, Blöcke, Mining und Angriffe zum Ausprobieren." schmal>
   <h1>Werkstatt: Transaktionen und Blockchain</h1>
   <p class="prose">
     Hier baust du Transaktionen, prüfst Skripte, minst Blöcke und siehst, warum eine Blockchain schwer zu
-    fälschen ist. Alles wird direkt in deinem Browser berechnet, es werden keine Daten übertragen.
+    fälschen ist. Am leichtesten geht es, wenn du die Kapitel 4 bis 6 schon kennst. Alles wird direkt in deinem Browser berechnet, es werden keine Daten übertragen.
   </p>
+  <Abschnitte abschnitte={abschnitte} />
 
   <section>
-    <h2>Transaktionen</h2>
+    <h2 id="transaktionen">Transaktionen</h2>
     <p class="prose">
-      Eine Transaktion gibt alte Outputs aus und erzeugt neue. Ein Output ist ein Betrag, der mit einem
-      Schloss versehen ist: Nur wer den passenden Private Key besitzt, kann ihn später ausgeben. Was übrig
-      bleibt, geht als Wechselgeld an den Absender zurück.
+      Alice hat 50 Bitcoin in einer verschlossenen Kiste. Schick Bob 10 davon und schau nach, wie viel
+      Wechselgeld Alice bekommt. Eine Transaktion öffnet alte Kisten und füllt neue. So eine Kiste heißt in
+      Bitcoin Output, und nur wer den passenden privaten Schlüssel (Private Key) hat, kann sie öffnen.
     </p>
-    <TransaktionsDemo client:visible />
+    <Werkbank schritte={["Schick Bob 10 Bitcoin. Rate vorher: Wie viele neue Kisten entstehen?", "Drücke „Denselben Output noch einmal ausgeben“."]}>
+      <TransaktionsDemo client:visible />
+    </Werkbank>
   </section>
 
   <section>
-    <h2>Bitcoin Script</h2>
+    <h2 id="bitcoin-script">Bitcoin Script</h2>
     <p class="prose">
-      Das Schloss eines Outputs ist ein kleines Programm, das Sperr-Skript. Wer den Output ausgeben will,
-      liefert ein Entsperr-Skript dazu. Beide laufen nacheinander auf einem Stapel, einem Speicher, bei dem
+      Das Schloss an einer Kiste ist ein kleines Programm, das Sperr-Skript. Wer sie öffnen will,
+      liefert ein Entsperr-Skript dazu. Beide laufen nacheinander auf einem Stapel (Stack), einem Speicher, bei dem
       man immer nur an das oberste Element kommt. Liegt am Ende „wahr“ oben, ist die Ausgabe erlaubt.
     </p>
-    <SkriptDemo client:visible />
+    <Werkbank schritte={["Drücke mehrmals „Schritt“ und beobachte den Stapel.", "Wähle „Mallory mit eigenem Schlüssel“ und drücke „Alle“. Woran scheitert Mallory?"]}>
+      <SkriptDemo client:visible />
+    </Werkbank>
   </section>
 
   <section>
-    <h2>Blockheader</h2>
+    <h2 id="blockheader">Blockheader</h2>
     <p class="prose">
       Jeder Block beginnt mit einem Kopf aus sechs Feldern, dem Blockheader. Sein Hash muss kleiner sein als
       eine Zielzahl, das Target. Die Werte unten stammen vom allerersten Bitcoin-Block, dem Genesis-Block.
       Ändere ein Feld und beobachte den Hash.
     </p>
-    <BlockDemo client:visible />
+    <Werkbank schritte={["Drücke „Nonce +1“ und sieh nach, ob der Hash noch klein genug ist.", "Ändere ein Zeichen in einer TxID. Welche Felder ändern sich mit?"]}>
+      <BlockDemo client:visible />
+    </Werkbank>
   </section>
 
   <section>
-    <h2>Mining</h2>
+    <h2 id="mining">Mining</h2>
     <p class="prose">
       Mining heißt: so lange eine Zahl im Header ändern, die Nonce, bis der Hash klein genug ist. Es gibt
       keinen Trick, man muss raten. Stelle die Schwierigkeit ein und starte die Suche.
     </p>
-    <MiningDemo client:only="svelte" />
+    <Werkbank schritte={["Starte dreimal mit derselben Stufe und vergleiche die Zahl der Versuche.", "Stelle eine Null mehr ein. Rate vorher: Wie viel länger dauert es?"]}>
+      <MiningDemo client:only="svelte" />
+    </Werkbank>
   </section>
 
   <section>
-    <h2>Die Kette</h2>
+    <h2 id="die-kette">Die Kette</h2>
     <p class="prose">
       Jeder Block enthält den Hash seines Vorgängers. Wer einen alten Block verändert, macht damit auch alle
       folgenden Blöcke ungültig und muss sie alle neu minen.
     </p>
-    <KettenDemo client:visible />
+    <Werkbank schritte={["Ändere den Text in Block 2. Welche Blöcke werden ungültig?", "Mine Block 2 neu. Rate vorher: Ist Block 3 danach gültig?"]}>
+      <KettenDemo client:visible />
+    </Werkbank>
   </section>
 
   <section>
-    <h2>Halbierung der Belohnung</h2>
+    <h2 id="halbierung-der-belohnung">Halbierung der Belohnung</h2>
     <p class="prose">
       Wer einen Block findet, bekommt neue Bitcoin als Belohnung. Alle 210 000 Blöcke halbiert sich diese
       Belohnung. Deshalb wird es nie mehr als 21 Millionen Bitcoin geben.
     </p>
-    <HalvingDiagramm client:visible />
+    <Werkbank schritte={["Schalte auf „bis 2140“ und fahre ganz nach rechts. Wie viele Bitcoin gibt es dann?"]}>
+      <HalvingDiagramm client:visible />
+    </Werkbank>
   </section>
 
   <section>
-    <h2>Der 51-%-Angriff</h2>
+    <h2 id="der-51-angriff">Der 51-%-Angriff</h2>
     <p class="prose">
       Ein Angreifer könnte heimlich eine eigene Kette bauen, in der seine Zahlung fehlt. Das gelingt nur, wenn
       er die ehrliche Kette einholt. Jede Bestätigung, also jeder weitere Block nach der Zahlung, macht das
       unwahrscheinlicher, solange der Angreifer weniger als die Hälfte der Rechenleistung besitzt.
     </p>
-    <AngriffsDiagramm client:visible />
+    <Werkbank schritte={["Schiebe den Regler auf 45 %. Wie viele Bestätigungen braucht der Händler jetzt?", "Schiebe ihn über 50 %."]}>
+      <AngriffsDiagramm client:visible />
+    </Werkbank>
   </section>
+  <p>Zurück zu den Kapiteln: {kapitel.map((k, i) => <>{i > 0 && ', '}<a href={withBase(`/kapitel/${k.id}/`)}>{k.data.order} {k.data.navTitle ?? k.data.title}</a></>)}</p>
 </Base>
 
 <style>

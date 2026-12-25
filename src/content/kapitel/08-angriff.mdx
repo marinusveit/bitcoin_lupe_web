@@ -5,6 +5,7 @@ navTitle: Angriff
 summary: Ein Angreifer mit viel Rechenleistung kann eigene Zahlungen rückgängig machen. Hat er weniger als die Hälfte der Rechenleistung, sinkt seine Chance mit jedem Block stark. Ab der Hälfte hilft kein Warten.
 frage: "Kann man Bitcoin trotzdem betrügen?"
 kurz: "Wer mehr als die Hälfte der gesamten Rechenleistung hat, kann seine eigenen Zahlungen rückgängig machen. Fremde Bitcoin stehlen kann er nicht. Mit weniger Rechenleistung sinkt seine Chance mit jedem Block, den der Empfänger abwartet."
+werkstatt: { ziel: "kette/#der-51-angriff", text: "Der 51-Prozent-Angriff in der Werkstatt" }
 ---
 
 import AngriffsDiagramm from '../../components/AngriffsDiagramm.svelte';
@@ -15,33 +16,39 @@ Die Blockchain ist durch Rechenarbeit geschützt. Was passiert, wenn ein Angreif
 
 ## Das Szenario
 
-Der Angreifer baut heimlich eine eigene, alternative Kette. Steckt in ihr mehr Arbeit als in der ehrlichen Kette, übernehmen die anderen Knoten sie (Kapitel 6). Weil man dafür meist mehr als die Hälfte der Rechenleistung braucht, heißt das 51-Prozent-Angriff (51 % attack).
+Der Angreifer baut heimlich eine eigene, alternative Kette. Steckt in ihr mehr Arbeit als in der ehrlichen Kette, übernehmen die anderen Knoten sie (Kapitel 6). Weil man dafür meist mehr als die Hälfte der Rechenleistung braucht, heißt das 51-Prozent-Angriff (51 % attack).
 
 Ein Beispiel zeigt, was der Angreifer davon hat:
 
 1. Der Angreifer schickt Person A eine Transaktion über 1 BTC. Sobald sie in einem Block steht, zahlt A ihm dafür einen Betrag in Euro.
-2. Gleichzeitig baut der Angreifer heimlich an seiner eigenen Kette. Darin ersetzt er die Zahlung an A durch eine Zahlung desselben Bitcoins an sich selbst.
+2. Gleichzeitig baut der Angreifer heimlich an seiner eigenen Kette. Darin ersetzt er die Zahlung an A durch eine Zahlung desselben Bitcoin an sich selbst.
 3. Sobald in seiner Kette mehr Arbeit steckt, veröffentlicht er sie.
 4. Die Knoten prüfen die Kette. Sie hält alle Regeln ein, also wechseln sie per Ketten-Reorganisation zu ihr. Die Zahlung an A ist verschwunden. Sie lässt sich auch nicht nachtragen, denn der Output ist schon ausgegeben. A hat sein Geld verloren.
 
 Diesen Trick nennt man doppelte Ausgabe (double spending).
 
-<figure>
-  <a href="/img/51_Attacke.svg" target="_blank" rel="noopener"><img src="/img/51_Attacke.svg" alt="Oben eine ehrliche Kette mit drei grünen Blöcken nach dem grauen Block mit der Zahlung, unten ein alternativer Block des Angreifers mit Fragezeichen dahinter" width="1200" height="471" loading="lazy" decoding="async" /></a>
-  <figcaption>Die Zahlung steht im grauen Block. Danach haben ehrliche Miner schon drei Blöcke angehängt (z = 3). Wie weit der Angreifer unten ist, weiß niemand. Zum Vergrößern antippen.</figcaption>
+<figure class="aufholjagd">
+  <svg viewBox="0 0 470 210" role="img" aria-label="Oben die ehrliche Kette: ein Block, dann der graue Block mit der Zahlung, danach drei grüne Blöcke. Unten zweigt vor der Zahlung der heimliche Block des Angreifers ab, dahinter ein Fragezeichen.">
+    <path d="M70 60h24M154 60h24M238 60h24M322 60h24M82 60v90h12M154 150h24" />
+    <rect x="10" y="30" width="60" height="60" rx="6" />
+    <rect class="zahlung" x="94" y="30" width="60" height="60" rx="6" />
+    <rect class="ehrlich" x="178" y="30" width="60" height="60" rx="6" />
+    <rect class="ehrlich" x="262" y="30" width="60" height="60" rx="6" />
+    <rect class="ehrlich" x="346" y="30" width="60" height="60" rx="6" />
+    <rect class="angriff" x="94" y="120" width="60" height="60" rx="6" />
+    <text x="124" y="67">€</text><text x="124" y="157">✕</text><text x="196" y="157">?</text>
+    <text x="292" y="20">z = 3</text>
+  </svg>
+  <figcaption>Die Zahlung steht im grauen Block mit dem €. Danach haben ehrliche Miner schon drei Blöcke angehängt (z = 3). Wie weit der Angreifer unten ist, weiß niemand.</figcaption>
 </figure>
 
-Diesen Angriff kannst du im [Simulator mit dem Szenario „Double Spend (51 %)“](/simulator/?szenario=attack) ablaufen lassen. Dort ist Bob der Händler. Starte und beobachte, wann die Kette sich gabelt und welcher Zweig gewinnt. Wie viele Bestätigungen hatte Bob, bevor seine Zahlung verschwand?
+Diesen Angriff kannst du im [Simulator mit dem Szenario „Double Spend (51 %)“](/simulator/?szenario=attack) ablaufen lassen. Dort ist Bob der Händler. Starte und beobachte, wann die Kette sich gabelt und welcher Zweig gewinnt. Wie viele Bestätigungen hatte Bob, bevor seine Zahlung verschwand?
 
 ## Was ein Angreifer kann und was nicht
 
-<div class="callout achtung">
+Fremde Bitcoin stehlen oder beliebig neue erschaffen kann auch er nicht. Dafür bräuchte er fremde private Schlüssel oder müsste die Regeln brechen, und dann lehnt jeder Knoten seine Kette ab.
 
-**Häufiges Missverständnis:** Auch mit 51 Prozent kann niemand fremde Bitcoins stehlen oder beliebig neue erschaffen. Dafür bräuchte er fremde private Schlüssel oder müsste die Regeln brechen. Jeder Knoten würde seine Kette dann ablehnen.
-
-</div>
-
-Der Angreifer ist an dieselben Konsensregeln gebunden wie alle anderen. Er kann nur eigene Transaktionen rückgängig machen und so bereits ausgegebene Bitcoins zurückholen. Außerdem kann er fremde Transaktionen blockieren: Er nimmt sie nicht in seine Blöcke auf und hängt nichts an Blöcke anderer an, die sie enthalten. Weil seine Kette schneller wächst, bleiben sie draußen. Verhindern kann er nur, dass sie bestätigt werden, nicht, dass sie im Netz verschickt werden.
+Der Angreifer ist an dieselben Konsensregeln gebunden wie alle anderen. Er kann nur eigene Transaktionen rückgängig machen und so bereits ausgegebene Bitcoin zurückholen. Außerdem kann er fremde Transaktionen blockieren: Er nimmt sie nicht in seine Blöcke auf und hängt nichts an Blöcke anderer an, die sie enthalten. Weil seine Kette schneller wächst, bleiben sie draußen. Verhindern kann er nur, dass sie bestätigt werden, nicht, dass sie im Netz verschickt werden.
 
 ## Die Aufholjagd
 
@@ -49,7 +56,7 @@ Stell dir ein Wettrennen vor. Die ehrlichen Miner laufen vorne, der Angreifer li
 
 Bevor wir rechnen, kannst du das Rennen laufen lassen. Jeder neue Block ist ein Würfelwurf: Mit der Wahrscheinlichkeit $q$ findet ihn der Angreifer, sonst ein ehrlicher Miner. Der Händler liefert, sobald die ehrliche Kette $z$ Blöcke nach der Zahlung hat.
 
-<Werkbank id="ausprobieren" schritte={["Starte ein Rennen mit 30 % und z = 3. Rate vorher: Holt der Angreifer auf?", "Lass „100 Rennen“ und „1000 Rennen“ laufen: Wie oft gelingt es ihm?", "Stelle 60 % ein und versuche es noch einmal."]} deutung="Ein einzelnes Rennen ist Zufall, aber über viele Rennen zeigt sich eine feste Quote. Die Demo zeigt sie als „Formel aus dem Whitepaper“; wie sie zustande kommt, zeigen die beiden Vertiefungen weiter unten. Mit mehr als der Hälfte der Rechenleistung holt der Angreifer früher oder später jeden Rückstand auf, solange er nicht aufgibt.">
+<Werkbank id="ausprobieren" schritte={["Starte ein Rennen mit 30 % und z = 3. Rate vorher: Holt der Angreifer auf?", "Lass „100 Rennen“ und „1000 Rennen“ laufen: Wie oft gelingt es ihm?", "Stelle 60 % ein und versuche es noch einmal."]} deutung="Ein einzelnes Rennen ist Zufall, aber über viele Rennen zeigt sich eine feste Quote. Die Demo zeigt sie als „Formel aus dem Whitepaper“; wie sie zustande kommt, zeigen die beiden Vertiefungen weiter unten. Mit mehr als der Hälfte der Rechenleistung holt der Angreifer früher oder später jeden Rückstand auf, solange er nicht aufgibt.">
   <AngriffsRennen client:visible />
 </Werkbank>
 
@@ -76,11 +83,7 @@ $$
 
 </details>
 
-<div class="callout merke">
-
-**Merke:** Die Erfolgschance des Angreifers sinkt exponentiell mit der Zahl der Blöcke, die er aufholen muss. Alte Blöcke sind deshalb praktisch unveränderbar.
-
-</div>
+Die Erfolgschance des Angreifers sinkt exponentiell mit der Zahl der Blöcke, die er aufholen muss. Alte Blöcke sind deshalb praktisch unveränderbar.
 
 ## Wie lange soll man warten?
 
@@ -130,9 +133,9 @@ Ein Beispiel wie in der Abbildung oben: Drei Blöcke sind angehängt ($z = 3$), 
 
 {/* Werte wie Arbeit 06_Attacke.tex Z. 131 (1,32 % bei z = 3, 0,35 % bei z = 4). ERGÄNZT: z = 5 (0,09 %) nachgerechnet, in der Arbeit nicht genannt. Einschränkung der Unterschätzung auf q = 0,1 siehe plan/AUFGABEN.md A3 k8-02. Fremdreview Opus 21.10.2026. */}
 
-Ein Händler legt fest, welches Risiko er hinnimmt, zum Beispiel 0,1 Prozent, also eins zu tausend. Die Tabelle unter dem Diagramm zeigt, wie viele Blöcke nach dem Block mit der Zahlung ($z$) er dafür abwarten muss. Ab 50 Prozent der Rechenleistung hilft kein Warten mehr, denn dann holt der Angreifer jeden Rückstand auf.
+Ein Händler legt fest, welches Risiko er hinnimmt, zum Beispiel 0,1 Prozent, also eins zu tausend. Die Tabelle unter dem Diagramm zeigt, wie viele Bestätigungen er dafür abwarten muss. Ab 50 Prozent der Rechenleistung hilft kein Warten mehr, denn dann holt der Angreifer jeden Rückstand auf.
 
-<Werkbank schritte={["Die Demo startet mit q = 10 % und z = 3, also etwa 1,3 %. Schiebe den Regler auf 45 %. Rate: Wie viele Blöcke muss der Händler jetzt abwarten? Die Tabelle verrät es.", "Schiebe den Regler über 50 %."]} deutung="Mit jeder Bestätigung sinkt die Chance des Angreifers. Je mehr Rechenleistung er hat, desto langsamer sinkt sie. Ab 50 % bleibt die Kurve oben: Der Angriff gelingt immer.">
+<Werkbank schritte={["Die Demo startet mit q = 10 % und z = 3, also etwa 1,3 %. Schiebe den Regler auf 45 %. Rate: Wie viele Bestätigungen muss der Händler jetzt abwarten? Die Tabelle verrät es.", "Schiebe den Regler über 50 %."]} deutung="Mit jeder Bestätigung sinkt die Chance des Angreifers. Je mehr Rechenleistung er hat, desto langsamer sinkt sie. Ab 50 % bleibt die Kurve oben: Der Angriff gelingt immer.">
   <AngriffsDiagramm client:visible />
 </Werkbank>
 
@@ -140,17 +143,7 @@ Ein Händler legt fest, welches Risiko er hinnimmt, zum Beispiel 0,1 Prozent, al
 
 Mit deutlich weniger als der Hälfte der Rechenleistung und einigen Bestätigungen gelingt ein Angriff nur mit viel Glück. Knapp unter der Hälfte muss der Händler dagegen sehr lange warten. Mit mehr als der Hälfte gelingt er auf lange Sicht sicher. Alte Blöcke umzuschreiben dauert aber sehr lange. Man müsste die Arbeit vieler Jahre noch einmal leisten.
 
-Beobachtet wurde ein solcher Angriff auf Bitcoin bisher nicht. Ein Grund: Ehrlich zu minen lohnt sich mehr. Ein erfolgreicher Angriff würde das Vertrauen in Bitcoin beschädigen. Der Kurs würde fallen, und die erbeuteten Bitcoins wären weniger wert.
-
-<div class="mitnehmen">
-
-**Das nimmst du mit:**
-
-- Ein Angreifer mit viel Rechenleistung kann nur eigene Zahlungen rückgängig machen, keine fremden Bitcoins stehlen.
-- Mit jeder Bestätigung sinkt seine Chance stark, solange er weniger als die Hälfte der Rechenleistung hat.
-- Ab 50 Prozent holt er jeden Rückstand auf, dann hilft auch langes Warten nicht.
-
-</div>
+Beobachtet wurde ein solcher Angriff auf Bitcoin bisher nicht. Ein Grund: Ehrlich zu minen lohnt sich mehr. Ein erfolgreicher Angriff würde das Vertrauen in Bitcoin beschädigen. Der Kurs würde fallen, und die erbeuteten Bitcoin wären weniger wert.
 
 ## Zum Weiterlesen
 

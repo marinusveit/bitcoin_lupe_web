@@ -41,15 +41,15 @@
 <dl class="kennzahlen" class:compact aria-label="Kennzahlen des Netzes">
   <div><dt>Höhe</dt><dd>{s.height}</dd></div>
   {#if !compact}
-    <div><dt>Difficulty (Start = 1)</dt><dd>{formatDifficulty(s.difficulty, world.params.difficulty)}</dd></div>
+    <div><dt>Schwierigkeit (Start = 1)</dt><dd>{formatDifficulty(s.difficulty, world.params.difficulty)}</dd></div>
     <div><dt>Gesamt-Hashrate</dt><dd>{fmtNumber(s.totalHashrate)}</dd></div>
     <div>
       <dt>Mittlerer Blockabstand (Ziel {world.params.targetBlockTicks})</dt>
-      <dd>{s.meanBlockInterval === null || s.height < 3 ? 'zu wenige Blöcke' : `${fmtNumber(s.meanBlockInterval, 0)} ${Math.round(s.meanBlockInterval) === 1 ? 'Tick' : 'Ticks'}`}</dd>
+      <dd>{s.meanBlockInterval === null || s.height < 3 ? 'zu wenige Blöcke' : `${fmtNumber(s.meanBlockInterval, 0)} ${Math.round(s.meanBlockInterval) === 1 ? 'Schritt' : 'Schritte'}`}</dd>
     </div>
     <div><dt>Coins im Umlauf</dt><dd>{formatBtc(s.coinsInCirculation)}</dd></div>
   {/if}
-  <div><dt>{compact ? 'Wartend' : 'Tx im Mempool'}</dt><dd>{s.mempoolSize}</dd></div>
+  <div><dt>{compact ? 'Wartend' : 'Wartende Zahlungen'}</dt><dd>{s.mempoolSize}</dd></div>
   <div>
     <dt>Einigkeit</dt>
     <dd class:split={einigkeit.fork}>{einigkeit.text}</dd>
@@ -92,6 +92,10 @@
   }
   dd.split {
     color: var(--warn);
+  }
+  /* Achter Wert: eine eigene Zeile statt einer Lücke daneben. */
+  .angriff {
+    grid-column: 1 / -1;
   }
   .angriff dd {
     color: var(--danger);
