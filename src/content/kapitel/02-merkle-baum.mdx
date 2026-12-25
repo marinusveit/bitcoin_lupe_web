@@ -75,11 +75,7 @@ Was passiert, wenn auf einer Ebene eine ungerade Zahl von Knoten steht? Dann wir
 
 Jeder Elternknoten ist ein Hash-Zeiger auf seine beiden Kinder. Er sichert, dass sie unverändert sind. Die Kinder sichern wieder ihre eigenen Kinder. Diese Absicherung reicht also Stufe für Stufe bis nach unten durch.
 
-<div class="callout merke">
-
-**Merke:** Die Merkle-Wurzel sichert alle Transaktionen im Baum. Ändert sich auch nur ein Zeichen in einer Transaktion, ändert sich wegen des Lawineneffekts die Merkle-Wurzel.
-
-</div>
+Die Merkle-Wurzel sichert alle Transaktionen im Baum. Ändert sich auch nur ein Zeichen in einer Transaktion, ändert sich wegen des Lawineneffekts die Merkle-Wurzel.
 
 ## Der Merkle-Proof
 

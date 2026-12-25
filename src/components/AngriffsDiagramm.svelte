@@ -66,7 +66,9 @@
     return min < 120 ? `${min} min` : `${fmtNumber(min / 60)} h`;
   };
 
-  const table = $derived([...FIXED_ROWS, ownRow(ownQ)].sort((a, b) => a.q - b.q || Number(a.own) - Number(b.own)));
+  /** Steht der Regler auf einem festen Anteil, gibt es ihn nur einmal, als eigenen Wert. */
+  const isOwn = (q: number) => Math.round(q * 100) === Math.round(ownQ * 100);
+  const table = $derived([...FIXED_ROWS.filter((r) => !isOwn(r.q)), ownRow(ownQ)].sort((a, b) => a.q - b.q));
 
   function toZ(event: PointerEvent): number {
     const px = svgPoint(event, event.currentTarget as SVGSVGElement)?.x ?? M.left;
@@ -97,7 +99,7 @@
     <span class="lbl">Erfolgschance bei z = {activeZ} {activeZ === 1 ? 'Block' : 'Blöcken'} nach der Zahlung</span>
     <ul>
       {#each FIXED as q, i (q)}
-        <li><span class="key" style="--mix: {SHADE[i]}%"></span>q = {qLabel(q)}: <strong>{pct(catchUp(q, activeZ))}</strong></li>
+        {#if !isOwn(q)}<li><span class="key" style="--mix: {SHADE[i]}%"></span>q = {qLabel(q)}: <strong>{pct(catchUp(q, activeZ))}</strong></li>{/if}
       {/each}
       <li class="own"><span class="key own"></span>dein q = {qLabel(ownQ)}: <strong>{pct(catchUp(ownQ, activeZ))}</strong></li>
     </ul>
@@ -129,6 +131,9 @@
 
       {#each fixedPaths as d, i (i)}
         <path class="line" d={d} style="--mix: {SHADE[i]}%" />
+      {/each}
+      {#each FIXED as q (q)}
+        {#if !isOwn(q)}<text class="kurve" x={x(2) + 6} y={y(catchUp(q, 2)) - 7}>{qLabel(q)}</text>{/if}
       {/each}
       <path class="line own" d={ownPath} />
       {#each ownPoints as pt (pt.z)}
@@ -193,6 +198,7 @@
   svg { display: block; width: 100%; height: auto; user-select: none; }
   .grid { stroke: var(--border); stroke-width: 1; }
   .tick { fill: var(--fg-muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+  .kurve { fill: var(--fg); font-size: 13px; font-weight: 600; paint-order: stroke; stroke: var(--bg-elevated); stroke-width: 4px; }
   .cross { stroke: var(--fg); stroke-width: 1; opacity: 0.45; }
   .line { fill: none; stroke: color-mix(in srgb, var(--accent) var(--mix), var(--bg)); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
   .line.own { stroke: var(--info); stroke-width: 3; }

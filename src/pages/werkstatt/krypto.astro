@@ -1,10 +1,18 @@
 ---
 import Base from '../../layouts/Base.astro';
+import Abschnitte from '../../components/Abschnitte.astro';
 import HashDemo from '../../components/HashDemo.svelte';
 import LawinenDemo from '../../components/LawinenDemo.svelte';
 import MerkleDemo from '../../components/MerkleDemo.svelte';
 import KurvenDemo from '../../components/KurvenDemo.svelte';
 import SignaturDemo from '../../components/SignaturDemo.svelte';
+const abschnitte = [
+  { id: 'hashfunktion-sha-256', titel: 'Hashfunktion SHA-256' },
+  { id: 'lawineneffekt', titel: 'Lawineneffekt' },
+  { id: 'merkle-baum', titel: 'Merkle-Baum' },
+  { id: 'elliptische-kurven', titel: 'Elliptische Kurven' },
+  { id: 'digitale-signatur', titel: 'Digitale Signatur' },
+];
 ---
 
 <Base title="Werkstatt Kryptografie" description="Hashfunktionen, Merkle-Baum, elliptische Kurven und Signaturen zum Ausprobieren.">
@@ -13,9 +21,10 @@ import SignaturDemo from '../../components/SignaturDemo.svelte';
     Hier kannst du die Bausteine ausprobieren, auf denen Bitcoin aufbaut. Alles wird direkt in deinem
     Browser berechnet, es werden keine Daten übertragen.
   </p>
+  <Abschnitte abschnitte={abschnitte} />
 
   <section>
-    <h2>Hashfunktion SHA-256</h2>
+    <h2 id="hashfunktion-sha-256">Hashfunktion SHA-256</h2>
     <p class="prose">
       Eine Hashfunktion macht aus einem beliebigen Text eine Zahl fester Länge, den Hash. Tippe etwas ein
       und beobachte, wie sich der Hash verändert.
@@ -24,7 +33,7 @@ import SignaturDemo from '../../components/SignaturDemo.svelte';
   </section>
 
   <section>
-    <h2>Lawineneffekt</h2>
+    <h2 id="lawineneffekt">Lawineneffekt</h2>
     <p class="prose">
       Zwei fast gleiche Texte ergeben völlig verschiedene Hashes. Deshalb kann man aus dem Hash nicht
       erraten, wie der Text aussah.
@@ -33,7 +42,7 @@ import SignaturDemo from '../../components/SignaturDemo.svelte';
   </section>
 
   <section>
-    <h2>Merkle-Baum</h2>
+    <h2 id="merkle-baum">Merkle-Baum</h2>
     <p class="prose">
       Ein Merkle-Baum fasst viele Transaktionen zu einem einzigen Hash zusammen, der Merkle-Wurzel. Je zwei
       Hashes werden immer wieder zusammen gehasht, bis nur noch einer übrig ist.
@@ -42,7 +51,7 @@ import SignaturDemo from '../../components/SignaturDemo.svelte';
   </section>
 
   <section>
-    <h2>Elliptische Kurven</h2>
+    <h2 id="elliptische-kurven">Elliptische Kurven</h2>
     <p class="prose">
       Bitcoin rechnet mit Punkten auf der Kurve y² = x³ + 7. Hier siehst du dieselbe Gleichung mit sehr
       kleinen Zahlen, damit alle Punkte auf den Bildschirm passen.
@@ -51,7 +60,7 @@ import SignaturDemo from '../../components/SignaturDemo.svelte';
   </section>
 
   <section>
-    <h2>Digitale Signatur</h2>
+    <h2 id="digitale-signatur">Digitale Signatur</h2>
     <p class="prose">
       Mit einer Signatur beweist man, dass eine Nachricht vom Besitzer eines Schlüssels stammt und
       unterwegs nicht verändert wurde.

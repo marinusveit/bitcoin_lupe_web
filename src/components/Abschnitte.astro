@@ -1,0 +1,19 @@
+---
+/** Aufklappbares Sprungverzeichnis für lange Seiten. */
+interface Props {
+  abschnitte: { id: string; titel: string }[];
+}
+const { abschnitte } = Astro.props;
+---
+
+<details class="abschnitte">
+  <summary>Zu den Abschnitten</summary>
+  <ul>{abschnitte.map((a) => <li><a href={`#${a.id}`}>{a.titel}</a></li>)}</ul>
+</details>
+
+<style>
+  .abschnitte { margin: 0 0 1.6rem; }
+  ul { list-style: none; padding: 0.2rem 0 0; margin: 0; }
+  li { margin: 0; }
+  a { display: inline-block; padding-block: 0.35rem; }
+</style>

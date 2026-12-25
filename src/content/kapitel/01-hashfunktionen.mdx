@@ -26,10 +26,10 @@ Der Hashwert funktioniert wie ein Fingerabdruck. Ein Fingerabdruck ist klein und
 
 Ganz passt der Vergleich nicht: In der Theorie können zwei verschiedene Daten denselben Hashwert haben. Das nennt man Kollision. In der Praxis kommt das bei einer guten Hashfunktion nie vor. Warum, erklärt die Vertiefung über Kollisionen weiter unten.
 
-In Worten: Die Hashfunktion bekommt ein Datum und gibt seinen Fingerabdruck zurück.
+In Worten: Aus deinem Text berechnet die Hashfunktion einen Fingerabdruck.
 
 $$
-\text{Hashfunktion}(\text{Datum}) = \text{Fingerabdruck}
+\text{Hashfunktion}(\text{Text}) = \text{Fingerabdruck}
 $$
 
 Das Urbild darf beliebig lang sein. Der Hashwert hat dagegen immer dieselbe Länge. In Bitcoin sind das 160, 256 oder 512 Bit. Ein Bit ist die kleinste Informationseinheit, also eine 0 oder eine 1. Acht Bit bilden ein Byte. Ein Hashwert mit 256 Bit ist also 32 Byte lang.
@@ -149,11 +149,7 @@ $$
 \end{aligned}
 $$
 
-<div class="callout merke">
-
-**Merke:** In Bitcoin wird fast immer HASH256 verwendet. Damit entstehen die Transaktions-ID, die Block-ID, der Merkle-Baum, Prüfsummen und die Hashwerte für Signaturen.
-
-</div>
+In Bitcoin wird fast immer HASH256 verwendet. Damit entstehen die Transaktions-ID, die Block-ID, der Merkle-Baum, Prüfsummen und die Hashwerte für Signaturen.
 
 **HASH160** kombiniert SHA-256 mit der Hashfunktion RIPEMD-160. Das Ergebnis ist 160 Bit lang:
 

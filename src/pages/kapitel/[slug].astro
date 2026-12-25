@@ -1,5 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
+import Abschnitte from '../../components/Abschnitte.astro';
 import { render } from 'astro:content';
 import { chapters } from '../../lib/nav';
 import { withBase } from '../../lib/url';
@@ -10,7 +11,8 @@ export async function getStaticPaths() {
 }
 
 const { entry } = Astro.props;
-const { Content } = await render(entry);
+const { Content, headings } = await render(entry);
+const abschnitte = headings.filter((h) => h.depth === 2).map((h) => ({ id: h.slug, titel: h.text }));
 const alle = await chapters();
 const idx = alle.findIndex((k) => k.id === entry.id);
 const prev = idx > 0 ? alle[idx - 1] : undefined;
@@ -26,6 +28,7 @@ const next = idx < alle.length - 1 ? alle[idx + 1] : undefined;
       <p><strong>Kurz gesagt:</strong> {entry.data.kurz}</p>
       <p><a href="#ausprobieren">Gleich ausprobieren</a></p>
     </div>
+    <Abschnitte abschnitte={abschnitte} />
     <Content />
   </article>
   <nav class="pager" aria-label="Kapitelnavigation">

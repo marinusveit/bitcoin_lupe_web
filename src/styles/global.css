@@ -212,7 +212,6 @@ hr { border: 0; border-top: 1px solid var(--border); margin: 2rem 0; }
   padding: 0.8rem 1rem;
   margin: 1.2rem 0;
 }
-.callout.merke { border-color: var(--accent); }
 .callout.achtung { border-color: var(--danger); }
 .callout > :last-child { margin-bottom: 0; }
 .card, .callout, details.vertiefung { --scroll-bg: var(--bg-elevated); }
@@ -370,3 +369,12 @@ label { font-size: 0.92rem; color: var(--fg-muted); }
 @media (max-width: 480px) {
   .katex-display > .katex { font-size: 1em; }
 }
+
+/* Zeichnung in Kapitel 8: ehrliche Kette oben, Zweig des Angreifers unten. */
+.aufholjagd svg { display: block; width: 100%; max-width: 34rem; height: auto; }
+.aufholjagd path { fill: none; stroke: var(--fg-muted); stroke-width: 2.5; }
+.aufholjagd rect { fill: var(--bg-elevated); stroke: var(--fg-muted); stroke-width: 2.5; }
+.aufholjagd .zahlung { fill: var(--border); }
+.aufholjagd .ehrlich { fill: color-mix(in srgb, var(--ok) 22%, var(--bg-elevated)); stroke: var(--ok); }
+.aufholjagd .angriff { stroke: var(--danger); stroke-dasharray: 7 5; }
+.aufholjagd text { fill: var(--fg); font-size: 22px; font-weight: 600; text-anchor: middle; }
