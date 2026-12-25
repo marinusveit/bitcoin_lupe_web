@@ -125,7 +125,7 @@
     <g class="links">
       {#each view.links as { l, a, b } (`${l.a}-${l.b}`)}
         <line x1={a.pos.x} y1={a.pos.y} x2={b.pos.x} y2={b.pos.y} class:slow={l.latencyTicks >= SLOW}>
-          <title>Verbindung {a.name} und {b.name}: {l.latencyTicks} {l.latencyTicks === 1 ? 'Tick' : 'Ticks'} Laufzeit</title>
+          <title>Verbindung {a.name} und {b.name}: {l.latencyTicks} {l.latencyTicks === 1 ? 'Schritt' : 'Schritte'} Laufzeit</title>
         </line>
       {/each}
     </g>

@@ -180,8 +180,8 @@
   <details class="klein">
     <summary>Was Händler in der Praxis tun</summary>
     <p class="hint">
-      Viele warten sechs Bestätigungen, etwa eine Stunde. Gegen einen Angreifer mit 10 % braucht man für unter 0,1 % Risiko
-      nach der Formel sieben. Sie ist eine Näherung, nach der genauen Rechnung sind oft mehr Blöcke nötig.
+      Viele warten sechs Bestätigungen, etwa eine Stunde. Gegen einen Angreifer mit 10 % reicht das für unter 0,1 % Risiko nur nach
+      der Näherung aus dem Whitepaper. Nach der genauen Rechnung sind es sieben.
     </p>
   </details>
 </div>
