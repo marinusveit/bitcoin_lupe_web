@@ -54,7 +54,7 @@ Das Letzte heißt Lawineneffekt (avalanche effect). Ändert man „Hochschule M�
 
 Für Sicherheit reichen diese Eigenschaften nicht. Eine kryptografische Hashfunktion muss zusätzlich schwer umkehrbar sein.
 
-**Urbildresistenz (preimage resistance):** Aus einem Hashwert lässt sich die Nachricht praktisch nicht zurückrechnen. Die Hashfunktion ist damit eine Einwegfunktion (one-way function). In eine Richtung ist sie leicht zu berechnen, in die andere praktisch gar nicht.
+Rückwärts geht es nicht: Aus einem Hashwert lässt sich die Nachricht praktisch nicht zurückrechnen. Das heißt Urbildresistenz (preimage resistance). Die Hashfunktion ist damit eine Einwegfunktion (one-way function). In eine Richtung ist sie leicht zu berechnen, in die andere praktisch gar nicht.
 
 <details class="vertiefung">
 <summary>Vertiefung: Wie groß ist 2 hoch 256?</summary>
@@ -120,9 +120,9 @@ $$
 
 ## Wofür Hashwerte nützlich sind
 
-- **Datenintegrität:** Man speichert den Hashwert von Daten. Später berechnet man ihn erneut. Weicht er ab, wurden die Daten verändert.
-- **Hash-Zeiger (hash pointer):** Ein gespeicherter Hashwert verweist eindeutig auf bestimmte Daten und sichert zugleich, dass sie unverändert sind.
-- **Commitment:** Man veröffentlicht zuerst nur den Hashwert. Später zeigt man das Urbild. So beweist man, dass man es schon vorher kannte, ohne es früher verraten zu haben.
+Wer den Hashwert einer Datei aufhebt, merkt später jede Änderung: Man berechnet ihn neu und vergleicht. Ein Hashwert kann auch als Zeiger dienen (hash pointer). Er sagt, welche Daten gemeint sind, und sichert zugleich, dass sie unverändert sind.
+
+Man kann sich mit ihm auch auf etwas festlegen, ohne es schon zu zeigen. Das heißt Commitment. Du veröffentlichst zum Beispiel vor dem Spiel den Hashwert deines Tipps und danach den Tipp selbst. Dann kann jeder nachrechnen, dass du ihn nicht mehr geändert hast. Damit niemand einfach alle Ergebnisse durchprobiert, hängt man an den Tipp noch eine geheime Zufallszahl.
 
 ## Hashfunktionen in Bitcoin
 

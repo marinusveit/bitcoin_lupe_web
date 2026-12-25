@@ -90,8 +90,20 @@
     running = true;
   }
 
+  let karte = $state<HTMLElement>();
+
+  /** Am Handy liegt das Formular weit unter der Karte: Nach dem Senden kommt sie ins Bild, damit man die Zahlung laufen sieht. */
+  function zeigeKarte() {
+    const lage = karte?.getBoundingClientRect();
+    if (!lage?.height || lage.bottom > 120) return; // schon im Bild oder gar nicht gezeichnet
+    karte!.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+  }
+
   function gesendet(txid: string, to: string) {
-    if (!gefuehrt) return;
+    if (!gefuehrt) {
+      zeigeKarte();
+      return;
+    }
     stand = { ...stand, sent: { txid, to } };
     aufgabeStarten();
   }
@@ -294,14 +306,14 @@
           Die Karte zeigt ein kleines Bitcoin-Netz: Wallets (Kreise) schicken Zahlungen an Knoten (Sechsecke), und die
           Knoten reichen jede Nachricht an ihre Nachbarn weiter. Orange Punkte sind Transaktionen, blaue Punkte sind
           Blöcke. Miner (Sechsecke mit Balken für ihre Rechenleistung) finden zufällig neue Blöcke, und unten siehst du,
-          wie daraus eine Kette wird, die sich manchmal kurz gabelt. Das Netz passt die Difficulty alle
-          {world.params.retargetInterval} Blöcke so an, dass im Mittel alle {world.params.targetBlockTicks} Ticks ein Block
-          entsteht (bei Bitcoin: alle 2016 Blöcke auf 10 Minuten). Die Difficulty zählt hier relativ zum Start; anders als
+          wie daraus eine Kette wird, die sich manchmal kurz gabelt. Das Netz passt die Schwierigkeit (Difficulty) alle
+          {world.params.retargetInterval} Blöcke so an, dass im Mittel alle {world.params.targetBlockTicks} Schritte ein Block
+          entsteht (bei Bitcoin: alle 2016 Blöcke auf 10 Minuten). Die Schwierigkeit zählt hier relativ zum Start; anders als
           bei Bitcoin kann sie auch unter 1 fallen, wenn Rechenleistung wegfällt.
         </p>
         <dl class="woerter">
           <div><dt>Hashrate</dt><dd>So schnell rechnet ein Miner. Doppelte Hashrate heißt: Er findet im Mittel doppelt so viele Blöcke.</dd></div>
-          <div><dt>Difficulty (Schwierigkeit)</dt><dd>So schwer ist es gerade, einen Block zu finden.</dd></div>
+          <div><dt>Schwierigkeit (Difficulty)</dt><dd>So schwer ist es gerade, einen Block zu finden.</dd></div>
           <div><dt>Höhe</dt><dd>Nummer des neuesten Blocks. Der allererste heißt Genesis und hat die Nummer 0.</dd></div>
           <div><dt>Mempool</dt><dd>Warteraum für Zahlungen, die noch in keinem Block stehen. Tx ist die Abkürzung für Transaktion, also Zahlung.</dd></div>
           <div><dt>UTXO</dt><dd>Ein Betrag, den sein Besitzer noch nicht ausgegeben hat. Alle zusammen ergeben sein Guthaben.</dd></div>
@@ -331,7 +343,7 @@
   <!-- Nur für das Kapitel-Raster ab 820 px ein eigener Kasten, sonst display: contents. -->
   <div class="seite">
     <div class="main">
-      <div class="karte-spalte">
+      <div class="karte-spalte" bind:this={karte}>
         <Netzkarte
           {world}
           {version}
@@ -353,7 +365,7 @@
     {#if !gefuehrt}
     <div class="unten">
       <div class="formulare">
-        <TxFormular {world} {version} onmutate={touch} />
+        <TxFormular {world} {version} onmutate={touch} onsent={gesendet} />
         {#if !compact}
           <MinerListe {world} {version} onmutate={touch} onselect={(id) => (selectedId = id)} />
         {/if}

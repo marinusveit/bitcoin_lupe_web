@@ -368,4 +368,4 @@ label { font-size: 0.92rem; color: var(--fg-muted); }
 .aufholjagd text { fill: var(--fg); font-size: 22px; font-weight: 600; text-anchor: middle; }
 
 /* Abgesetzte Formeln beginnen an der Textkante. */
-.katex-display > .katex { text-align: left; }
+.katex-display.katex-display > .katex { text-align: left; }

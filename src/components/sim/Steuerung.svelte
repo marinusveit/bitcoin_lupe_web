@@ -43,9 +43,9 @@
       {running ? 'Pause' : 'Start'}
     </button>
     {#if !compact}
-      <button type="button" onclick={onstep} disabled={running}>Ein Tick</button>
+      <button type="button" onclick={onstep} disabled={running}>Ein Schritt</button>
     {/if}
-    <span class="tick mono" aria-label="Aktueller Tick">Tick {tick}</span>
+    <span class="tick mono" aria-label="Aktueller Zeitschritt">Schritt {tick}</span>
   </div>
 
   <div class="gruppe tempo">
