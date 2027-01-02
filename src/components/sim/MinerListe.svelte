@@ -2,7 +2,6 @@
   import {
     addMiner,
     attackBlocker,
-    attackInProgress,
     DISHONEST_VICTIM,
     PRESETS,
     removeNode,
@@ -29,13 +28,14 @@
     void version;
     return Object.values(world.nodes)
       .filter((n): n is MinerNode => n.kind === 'miner')
-      .map((m) => ({ id: m.id, name: m.name, hashrate: m.hashrate, dishonest: m.dishonest, blocker: attackBlocker(world, m.id) }));
-  });
-  /** Laufender oder veröffentlichter Angriff: kein zweiter, der Haken des Angreifers zeigt ihn an. */
-  const busyBy = $derived.by(() => {
-    void version;
-    const a = world.attack;
-    return attackInProgress(a) ? { id: a.attackerId, name: world.nodes[a.attackerId]?.name ?? a.attackerId } : null;
+      .map((m) => ({
+        id: m.id,
+        name: m.name,
+        hashrate: m.hashrate,
+        dishonest: m.dishonest,
+        /** Warum der Haken gerade nichts bewirkt, sonst leer. */
+        blocked: m.dishonest ? '' : attackBlocker(world, m.id),
+      }));
   });
   const opfer = $derived(world.nodes[DISHONEST_VICTIM]?.name ?? 'Bob');
   const total = $derived(miners.reduce((s, m) => s + m.hashrate, 0));
@@ -57,14 +57,6 @@
       error = '';
     }
     onmutate();
-  }
-  /** Warum der Haken gerade nichts bewirkt, sonst leer. */
-  function blocked(m: { id: string; dishonest: boolean; blocker: string }): string {
-    if (m.dishonest) return '';
-    // Nach dem Veröffentlichen ist der Angreifer nicht mehr unehrlich, sein Angriff aber noch nicht entschieden.
-    if (busyBy?.id === m.id) return 'sein Angriff ist noch offen';
-    if (busyBy) return `es läuft schon ein Angriff von ${busyBy.name}`;
-    return m.blocker;
   }
   function remove(id: string) {
     const res = removeNode(world, id);
@@ -112,12 +104,12 @@
               <input
                 type="checkbox"
                 checked={m.dishonest}
-                disabled={blocked(m) !== ''}
+                disabled={m.blocked !== ''}
                 aria-label="{m.name} arbeitet unehrlich"
-                aria-describedby={blocked(m) ? `grund-${uid}-${m.id}` : undefined}
+                aria-describedby={m.blocked ? `grund-${uid}-${m.id}` : undefined}
                 onchange={(e) => dishonest(m.id, e.currentTarget.checked)}
               />
-              {#if blocked(m)}<span class="grund" id="grund-{uid}-{m.id}">{blocked(m)}</span>{/if}
+              {#if m.blocked}<span class="grund" id="grund-{uid}-{m.id}">{m.blocked}</span>{/if}
             </td>
             <td><button type="button" class="entfernen" onclick={() => remove(m.id)} aria-label="{m.name} entfernen"><span class="lang">Entfernen</span><span class="kurz" aria-hidden="true">×</span></button></td>
           </tr>

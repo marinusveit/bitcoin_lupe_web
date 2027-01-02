@@ -13,12 +13,12 @@ function lookup(miner: MinerNode): (hash: string) => Block | undefined {
 }
 
 /** Ist dieser Miner gerade im privaten Modus (Blöcke zurückhalten)? */
-export function minesPrivately(miner: MinerNode): boolean {
+function minesPrivately(miner: MinerNode): boolean {
   return miner.dishonest && miner.privateBase !== null;
 }
 
 /** Block, auf den der Miner als Nächstes aufbaut. */
-export function miningParent(miner: MinerNode): Block {
+function miningParent(miner: MinerNode): Block {
   if (minesPrivately(miner)) {
     return miner.privateChain.at(-1) ?? miner.blocks[miner.privateBase!]!;
   }
@@ -37,7 +37,7 @@ function privateUtxo(miner: MinerNode): UtxoSet {
 }
 
 /** Baut, löst und verbreitet (oder hält zurück) einen neuen Block des Miners. */
-export function produceBlock(world: World, miner: MinerNode, emit: Emit): Block {
+function produceBlock(world: World, miner: MinerNode, emit: Emit): Block {
   const isPrivate = minesPrivately(miner);
   const parent = miningParent(miner);
   const utxo = isPrivate ? privateUtxo(miner) : { ...miner.utxo };

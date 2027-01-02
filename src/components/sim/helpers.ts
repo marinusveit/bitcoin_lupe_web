@@ -1,4 +1,4 @@
-import type { SimNode, Tx } from '../../lib/sim';
+import type { SimNode, Tx, World } from '../../lib/sim';
 
 /** Hervorgehobenes Element (per Klick im Protokoll oder in der Kettenansicht). */
 export type Highlight = { kind: 'tx' | 'block'; id: string } | null;
@@ -14,6 +14,11 @@ export function minerSlot(minerId: string): number {
 
 export function minerColor(minerId: string): string {
   return `var(--miner-${minerSlot(minerId)})`;
+}
+
+/** Name eines Miners; entfernte Miner behalten einen lesbaren Namen aus ihrer ID. */
+export function minerName(world: World, minerId: string): string {
+  return world.nodes[minerId]?.name ?? minerId.toUpperCase();
 }
 
 /** Kurzname für enge Beschriftungen: „Knoten 3“ → „K3“, Miner und Wallets behalten ihren Namen. */

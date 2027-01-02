@@ -36,9 +36,14 @@
   let preset: PresetName = $state('normal');
   let seed = $state(startSeed());
   // Die Welt ist ein großes, von der Engine mutiertes Objekt. Sie bleibt ohne Proxy
-  // ($state.raw); nach jeder Änderung zählt `version` hoch und alle Ansichten rechnen neu.
+  // ($state.raw); `version` und `tick` sagen den Ansichten, wann sie neu rechnen müssen.
   let world: World = $state.raw(makeWorld('normal', startSeed()));
+  /**
+   * Steigt nach jeder Änderung und jedem Tick mit Ereignis. In Ticks ohne Ereignis ändern sich nur Uhr und
+   * Nachrichten (Test „stille Ticks“ in world.test.ts), dann rechnen nur Karte und Tick-Anzeige über `tick` neu.
+   */
   let version = $state(0);
+  let tick = $state(0);
   let running = $state(false);
   let speed = $state(5);
   /**
@@ -54,10 +59,6 @@
   let selectedId: string | null = $state(startSelection());
   let highlight: Highlight = $state(null);
   let stepMs = $state(0);
-  const tick = $derived.by(() => {
-    void version;
-    return world.tick;
-  });
 
   // --- Geführter Einstieg ---
   let modus = $state<'aufgaben' | 'frei'>(startModus());
@@ -148,19 +149,21 @@
 
   function touch() {
     version += 1;
+    tick = world.tick;
   }
 
   function doStep() {
     const t = performance.now();
-    step(world);
+    const events = step(world);
     const d = performance.now() - t;
     stepMs = stepMs === 0 ? d : stepMs * 0.9 + d * 0.1;
+    tick = world.tick;
+    if (events.length > 0) version += 1;
   }
 
   function stepOnce() {
     doStep();
     frac = restFrac;
-    touch();
   }
 
   /** Neue Welt im Zustand „Start“: angehalten, ohne Hervorhebung. */
@@ -235,7 +238,6 @@
     const id = setInterval(() => {
       doStep();
       lastStepAt = performance.now();
-      touch();
       pruefeAufgabe();
     }, interval);
     return () => clearInterval(id);
@@ -357,6 +359,7 @@
         <Netzkarte
           {world}
           {version}
+          {tick}
           {frac}
           compact={compact || gefuehrt}
           einfach={gefuehrt}

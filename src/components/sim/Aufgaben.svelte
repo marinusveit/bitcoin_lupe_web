@@ -1,6 +1,7 @@
 <script lang="ts">
   import { tick as rendered, type Snippet } from 'svelte';
   import { confirmations, chainNodeOf, leadText, PRESETS, stats, type World } from '../../lib/sim';
+  import { minerName } from './helpers';
   import { AUFGABEN, findersSince, sentConfirmations, STARK, type AufgabenStand } from './aufgaben';
 
   interface Props {
@@ -28,7 +29,6 @@
   let begonnen = $state(false);
   let kopf = $state<HTMLElement>();
 
-  const minerName = (minerId: string) => world.nodes[minerId]?.name ?? minerId.toUpperCase();
   const angreiferAnteil = (() => {
     const miners = PRESETS.attack.nodes.filter((n) => n.kind === 'miner');
     const total = miners.reduce((s, m) => s + m.hashrate, 0);
@@ -67,7 +67,7 @@
     void version;
     if (id === 'staerke' && stand.strongFrom !== null) {
       const f = findersSince(world, stand.strongFrom);
-      return `Neue Blöcke: ${f.length} von ${STARK.blocks}, davon ${f.filter((m) => m === STARK.minerId).length} von ${minerName(STARK.minerId)}.`;
+      return `Neue Blöcke: ${f.length} von ${STARK.blocks}, davon ${f.filter((m) => m === STARK.minerId).length} von ${minerName(world, STARK.minerId)}.`;
     }
     if (id === 'angriff' && angriff) {
       if (angriff.status === 'released') return 'M3 zeigt seine geheime Kette. Die anderen Rechner vergleichen …';
@@ -84,7 +84,7 @@
     if (id === 'start') {
       const h = stats(world).height;
       const wer = findersSince(world, h - 1)[0]!;
-      return { kurz: `${minerName(wer)} hat Block ${h} gefunden.`, text: 'Der blaue Punkt hat ihn zu allen anderen getragen. Jetzt steht er bei jedem Rechner im Kassenbuch.' };
+      return { kurz: `${minerName(world, wer)} hat Block ${h} gefunden.`, text: 'Der blaue Punkt hat ihn zu allen anderen getragen. Jetzt steht er bei jedem Rechner im Kassenbuch.' };
     }
     if (id === 'senden') return { kurz: 'Alle Rechner kennen deine Zahlung.', text: 'Die Zahl 1 im orangen Kreis heißt: Hier wartet eine Zahlung. Im Kassenbuch steht sie noch nicht.' };
     if (id === 'warten') {
@@ -94,7 +94,7 @@
     if (id === 'staerke') {
       const f = findersSince(world, stand.strongFrom ?? 0);
       const n = f.filter((m) => m === STARK.minerId).length;
-      return { kurz: `${minerName(STARK.minerId)} fand ${n} von ${f.length} Blöcken.`, text: 'Wer mehr rechnet, trifft öfter. Sicher ist der nächste Treffer trotzdem nie, es bleibt ein Glücksspiel.' };
+      return { kurz: `${minerName(world, STARK.minerId)} fand ${n} von ${f.length} Blöcken.`, text: 'Wer mehr rechnet, trifft öfter. Sicher ist der nächste Treffer trotzdem nie, es bleibt ein Glücksspiel.' };
     }
     if (angriff?.status === 'succeeded')
       return { kurz: 'Der Betrug ist gelungen.', text: `Bob hatte schon ${bestaetigungen(angriff.seen)} gesehen, jetzt ist seine Zahlung weg. Deshalb ist es wichtig, dass niemand mehr als die Hälfte der Rechenleistung hat.` };

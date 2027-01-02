@@ -1,6 +1,6 @@
 import type { ChainNode, MinerNode, Point, Result, SimEvent, SimParams, TxOutput, WalletNode, World } from './types';
 import { createGenesis, nextDifficulty } from './block';
-import { balances as nodeBalances, copyChainState, immatureOutpoints, initChainState, spendableOf, type Balance } from './node';
+import { balances as nodeBalances, copyChainState, initChainState, outpointLocks, spendableOf, type Balance } from './node';
 import { btcToSats, buildPayment, mempoolSpent, outpointKey, parseOutpoint } from './tx';
 import { collectEvents, describePayment, isChainNode, label, deliverMessages, sendMessage, withEvents } from './network';
 import { mineTick } from './mining';
@@ -134,8 +134,7 @@ export function sendTransaction(
     if (to.id === from.id) return { ok: false, error: 'Absender und Empfänger sind gleich' };
     const via = chainNodeOf(world, from.id);
     if (!via) return { ok: false, error: `${from.name} ist mit keinem Knoten verbunden` };
-    const locked = pendingSpent(world, from.id, via);
-    for (const key of immatureOutpoints(via, world.params)) locked.add(key);
+    const locked = outpointLocks(via, world.params, pendingSpent(world, from.id, via));
     const pay = buildPayment(via.utxo, locked, from.address, to.address, amount, fee);
     if (!pay.ok) return { ok: false, error: pay.error };
     emit({ kind: 'tx-created', text: `${from.name} sendet ${describePayment(world, pay.tx, from.address)}`, nodeId: from.id, txid: pay.tx.txid });

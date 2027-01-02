@@ -2,7 +2,7 @@ import type { AttackState, MinerNode, Result, SimEvent, World } from './types';
 import { btcToSats, buildPayment, formatBtc, makeTx, mempoolSpent, sumOutputs } from './tx';
 import { PRESETS } from './presets';
 import { givesUp } from '../nakamoto';
-import { confirmations, immatureOutpoints, spendableOf } from './node';
+import { confirmations, outpointLocks, spendableOf } from './node';
 import { collectEvents, isChainNode, label, receiveBlock, receiveTx, withEvents, type Emit } from './network';
 
 function getMiner(world: World, id: string): MinerNode | null {
@@ -21,14 +21,14 @@ export function attackInProgress(attack: AttackState | null | undefined): attack
 }
 
 /** Miner geht in den privaten Modus: hält ab seinem Tip Blöcke zurück. */
-export function goPrivate(miner: MinerNode): void {
+function goPrivate(miner: MinerNode): void {
   miner.dishonest = true;
   miner.privateBase = miner.tip;
   miner.privateChain = [];
 }
 
 /** Miner arbeitet wieder ehrlich; die private Kette muss vorher veröffentlicht oder verworfen sein. */
-export function goHonest(miner: MinerNode): void {
+function goHonest(miner: MinerNode): void {
   miner.dishonest = false;
   miner.privateBase = null;
 }
@@ -51,7 +51,7 @@ export function startDoubleSpend(
     if (!attacker) return { ok: false, error: 'Angreifer muss ein Miner sein' };
     if (!victim || victim.kind !== 'wallet') return { ok: false, error: 'Opfer muss eine Wallet sein' };
     if (attackInProgress(world.attack)) return { ok: false, error: 'Es läuft schon ein Angriff' };
-    const pay = buildPayment(attacker.utxo, lockedForMiner(world, attacker), attacker.address, victim.address, amount, fee);
+    const pay = buildPayment(attacker.utxo, outpointLocks(attacker, world.params, mempoolSpent(attacker.mempool)), attacker.address, victim.address, amount, fee);
     if (!pay.ok) return { ok: false, error: pay.error };
     const publicTx = pay.tx;
     // Gleiche Inputs, alles (abzüglich Gebühr) zurück an den Angreifer.
@@ -84,13 +84,6 @@ export function startDoubleSpend(
 /** Opfer des Double Spends, den der Haken „Unehrlich“ startet. */
 export const DISHONEST_VICTIM = 'bob';
 
-/** Outpoints, die der Miner jetzt nicht ausgeben kann: schon im Mempool ausgegeben oder unreife Coinbase. */
-function lockedForMiner(world: World, miner: MinerNode): Set<string> {
-  const locked = mempoolSpent(miner.mempool);
-  for (const key of immatureOutpoints(miner, world.params)) locked.add(key);
-  return locked;
-}
-
 /**
  * Betrag in Satoshi, den ein Miner für einen Double Spend einsetzen kann: sein bestätigtes,
  * ausgebbares (Coinbase-Reife) und nicht schon im Mempool ausgegebenes Guthaben abzüglich
@@ -101,21 +94,28 @@ export function attackBudget(world: World, minerId: string): number {
   return miner ? budgetOf(world, miner).budget : 0;
 }
 
-function budgetOf(world: World, miner: MinerNode): { budget: number; nextMature: number } {
-  const { sum, nextMature } = spendableOf(miner, miner.address, world.params, mempoolSpent(miner.mempool));
+function budgetOf(world: World, miner: MinerNode): { budget: number; pending: number; nextMature: number } {
+  const { sum, pending, nextMature } = spendableOf(miner, miner.address, world.params, mempoolSpent(miner.mempool));
   const cap = btcToSats(PRESETS.attack.attack!.amount);
-  return { budget: Math.max(0, Math.min(cap, sum - world.params.defaultFee)), nextMature };
+  return { budget: Math.max(0, Math.min(cap, sum - world.params.defaultFee)), pending, nextMature };
 }
 
 /**
- * Warum der Miner mangels Guthaben keinen Double Spend starten kann, leer, wenn `attackBudget` reicht.
- * Hat er nur unreife Blockbelohnungen, nennt der Text den Block, ab dem die erste ausgebbar ist.
+ * Warum der Miner gerade keinen Double Spend starten kann: Ein Angriff läuft noch oder das Guthaben fehlt.
+ * Leer, wenn nichts dagegen spricht. Hat er nur unreife Blockbelohnungen, nennt der Text den Block, ab dem die erste ausgebbar ist.
  */
 export function attackBlocker(world: World, minerId: string): string {
   const miner = getMiner(world, minerId);
   if (!miner) return 'Angreifer muss ein Miner sein';
-  const { budget, nextMature } = budgetOf(world, miner);
+  const a = world.attack;
+  if (attackInProgress(a)) {
+    // Nach dem Veröffentlichen ist der Angreifer nicht mehr unehrlich, sein Angriff aber noch nicht entschieden.
+    if (a.attackerId === minerId) return 'sein Angriff ist noch offen';
+    return `es läuft schon ein Angriff von ${world.nodes[a.attackerId]?.name ?? a.attackerId}`;
+  }
+  const { budget, pending, nextMature } = budgetOf(world, miner);
   if (budget > 0) return '';
+  if (pending > 0) return 'Guthaben steckt in einer Zahlung, die noch in keinem Block steht';
   return nextMature < Infinity ? `braucht Guthaben: Blockbelohnung ab Block ${nextMature} ausgebbar` : 'braucht Guthaben: erst einen Block finden';
 }
 

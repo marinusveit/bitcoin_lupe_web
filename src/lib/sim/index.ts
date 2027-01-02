@@ -14,7 +14,6 @@ export {
   attackWaitText,
   leadText,
   isActiveAttacker,
-  attackInProgress,
   DISHONEST_VICTIM,
 } from './attack';
 export { PRESETS, type PresetName } from './presets';

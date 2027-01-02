@@ -16,6 +16,7 @@ import {
   leadText,
   removeNode,
   sendTransaction,
+  setDishonest,
   setHashrate,
   spendableBalance,
   startDishonestAttack,
@@ -99,6 +100,22 @@ describe('Transaktionen', () => {
     const second = sendTransaction(world, 'carol', 'bob', btcToSats(1));
     expect(second.ok).toBe(false);
     if (!second.ok) expect(second.error).toMatch(/Guthaben reicht nicht/);
+  });
+
+  it('nennt je gesperrtem Betrag den Grund: unbestätigte Zahlung oder unreife Blockbelohnung', () => {
+    const world = createWorld('normal', 1, NO_MINING);
+    expect(sendTransaction(world, 'carol', 'bob', btcToSats(8)).ok).toBe(true);
+    expect(sendTransaction(world, 'carol', 'bob', btcToSats(1))).toMatchObject({
+      error: 'Guthaben reicht nicht: verfügbar 0 BTC, nötig 1,1 BTC, gesperrt 10 BTC (steckt in einer Zahlung, die noch in keinem Block steht)',
+    });
+    forceBlock(world, 'm1');
+    expect(startDoubleSpend(world, 'm1', 'bob', btcToSats(1))).toMatchObject({
+      error: 'Guthaben reicht nicht: verfügbar 0 BTC, nötig 1,1 BTC, gesperrt 50 BTC (Blockbelohnung, erst ab Block 101 ausgebbar)',
+    });
+    // Ohne gesperrte Beträge steht kein Grund dabei.
+    expect(sendTransaction(world, 'bob', 'alice', btcToSats(21))).toMatchObject({
+      error: 'Guthaben reicht nicht: verfügbar 20 BTC, nötig 21,1 BTC',
+    });
   });
 
   it('verfügbarer Betrag zählt gesperrte UTXOs nicht mit, bis das Rückgeld bestätigt ist', () => {
@@ -451,6 +468,18 @@ describe('Haken „Unehrlich“', () => {
     expect(world.attack!.attackerId).toBe('m1');
   });
 
+  it('sperrt bei laufendem Angriff alle Miner und nennt den Angreifer', () => {
+    const world = createWorld('attack', 1);
+    expect(attackBlocker(world, 'm1')).toBe('es läuft schon ein Angriff von M3');
+    expect(attackBlocker(world, 'm3')).toBe('sein Angriff ist noch offen');
+  });
+
+  it('nennt nach einem abgebrochenen Angriff die offene Zahlung als Sperrgrund', () => {
+    const world = createWorld('attack', 1, NO_MINING);
+    setDishonest(world, 'm3', false);
+    expect(attackBlocker(world, 'm3')).toBe('Guthaben steckt in einer Zahlung, die noch in keinem Block steht');
+  });
+
   it('startet im Szenario „Double Spend“ keinen zweiten Angriff', () => {
     const world = createWorld('attack', 1);
     expect(startDishonestAttack(world, 'm3')).toMatchObject({ ok: false, error: 'Es läuft schon ein Angriff von M3' });
@@ -543,5 +572,31 @@ describe('Aufgabe des Angreifers', () => {
     }
     expect(world.attack!.status).toBe('abandoned');
     expect(world.log.some((e) => e.text === `Angriff aufgegeben: Miner M3 liegt ${deficit} Blöcke zurück`)).toBe(true);
+  });
+});
+
+describe('stille Ticks', () => {
+  // Außer Karte und Uhr rechnet der Simulator seine Ansichten nur nach Ticks mit Ereignis neu. Ändert ein Tick ohne Ereignis
+  // mehr als Uhr, Zufall und Nachrichten, zeigt die Oberfläche einen veralteten Stand.
+  it.each(['normal', 'fork', 'attack'] as const)('ändern im Szenario „%s“ weder Knoten noch Angriff', (preset) => {
+    const world = createWorld(preset, 1, { displayZeroBits: 1 });
+    const zustand = () =>
+      JSON.stringify([world.nodes, world.links, world.params, world.attack, world.log.length, spendableBalance(world, 'alice')]);
+    let still = 0;
+    let vorher = zustand();
+    for (let t = 1; t <= 600; t++) {
+      if (t % 40 === 0) {
+        sendTransaction(world, 'alice', 'bob', btcToSats(1));
+        vorher = zustand();
+      }
+      const events = step(world);
+      const nachher = zustand();
+      if (events.length === 0) {
+        still++;
+        if (nachher !== vorher) expect.fail(`Tick ${world.tick} ändert den Zustand ohne Ereignis`);
+      }
+      vorher = nachher;
+    }
+    expect(still).toBeGreaterThan(300);
   });
 });

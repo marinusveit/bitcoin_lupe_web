@@ -1,5 +1,6 @@
 import { SATOSHI_PER_BTC } from '../block';
 import { reverseHex, sha256dHex } from '../hash';
+import { selectCoins } from '../payment';
 import { outpointKey, parseOutpoint } from '../transaction';
 import type { Tx, TxInput, TxOutput, UtxoEntry, UtxoSet } from './types';
 
@@ -100,13 +101,25 @@ export function applyTx(utxo: UtxoSet, tx: Tx, height = 0): void {
   });
 }
 
+/** Grund einer Sperre: Output steckt in einer unbestätigten Zahlung oder ist eine unreife Blockbelohnung. */
+export type Lock = { kind: 'pending' } | { kind: 'immature'; from: number };
+/** Gesperrte Outpoints mit Grund. */
+export type Locks = Map<string, Lock>;
+
+function lockText(lock: Lock): string {
+  return lock.kind === 'pending'
+    ? 'steckt in einer Zahlung, die noch in keinem Block steht'
+    : `Blockbelohnung, erst ab Block ${lock.from} ausgebbar`;
+}
+
 /**
  * Baut eine Zahlung: wählt unverbrauchte Outputs von `fromAddress` (größte zuerst),
- * zahlt `amount` an `toAddress` und das Wechselgeld zurück.
+ * zahlt `amount` an `toAddress` und das Wechselgeld zurück. Reicht das Guthaben nicht,
+ * nennt die Meldung die gesperrten Beträge des Absenders, je Grund zusammengezählt.
  */
 export function buildPayment(
   utxo: UtxoSet,
-  locked: Set<string>,
+  locked: Locks,
   fromAddress: string,
   toAddress: string,
   amount: number,
@@ -114,25 +127,26 @@ export function buildPayment(
 ): { ok: true; tx: Tx } | { ok: false; error: string } {
   if (!Number.isSafeInteger(amount) || amount <= 0) return { ok: false, error: 'Betrag muss größer als 0 sein' };
   if (!Number.isSafeInteger(fee) || fee < 0) return { ok: false, error: 'Gebühr darf nicht negativ sein' };
-  const candidates = Object.entries(utxo)
-    .filter(([key, o]) => o.address === fromAddress && !locked.has(key))
-    .sort(([ka, a], [kb, b]) => b.value - a.value || (ka < kb ? -1 : 1));
-  const inputs: TxInput[] = [];
-  let sum = 0;
-  for (const [key, o] of candidates) {
-    if (sum >= amount + fee) break;
-    inputs.push(parseOutpoint(key));
-    sum += o.value;
-  }
-  if (sum < amount + fee) {
+  const own = Object.entries(utxo).filter(([, o]) => o.address === fromAddress);
+  const need = amount + fee;
+  const { chosen, change } = selectCoins(own.filter(([key]) => !locked.has(key)), need);
+  if (change < 0) {
+    const byReason = new Map<string, number>();
+    for (const [key, o] of own) {
+      const lock = locked.get(key);
+      if (!lock) continue;
+      const reason = lockText(lock);
+      byReason.set(reason, (byReason.get(reason) ?? 0) + o.value);
+    }
+    const blocked = [...byReason].map(([reason, sum]) => `${formatBtc(sum)} (${reason})`).join(', ');
     return {
       ok: false,
-      error: `Guthaben reicht nicht: verfügbar ${formatBtc(sum)}, nötig ${formatBtc(amount + fee)} (unbestätigte Beträge sind in diesem Simulator erst ausgebbar, wenn die Zahlung in einem Block steht)`,
+      error: `Guthaben reicht nicht: verfügbar ${formatBtc(need + change)}, nötig ${formatBtc(need)}${blocked && `, gesperrt ${blocked}`}`,
     };
   }
   const outputs: TxOutput[] = [{ value: amount, address: toAddress }];
-  if (sum - amount - fee > 0) outputs.push({ value: sum - amount - fee, address: fromAddress });
-  return { ok: true, tx: makeTx(inputs, outputs) };
+  if (change > 0) outputs.push({ value: change, address: fromAddress });
+  return { ok: true, tx: makeTx(chosen.map(([key]) => parseOutpoint(key)), outputs) };
 }
 
 export function btcToSats(btc: number): number {

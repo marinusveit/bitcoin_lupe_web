@@ -1,6 +1,6 @@
-import type { Block, ChainNode, FullNode, SimParams, Tx, UtxoSet } from './types';
+import type { Block, ChainNode, FullNode, SimParams, Tx, UtxoEntry, UtxoSet } from './types';
 import { hashHeader, hexLeadingZeroBits, merkleRoot, nextDifficulty, subsidy } from './block';
-import { applyTx, computeTxid, isCoinbase, mempoolSpent, outpointKey, shortHash, spendableFrom, sumOutputs, txFee, validateTx, type Maturity } from './tx';
+import { applyTx, computeTxid, isCoinbase, mempoolSpent, outpointKey, shortHash, spendableFrom, sumOutputs, txFee, validateTx, type Lock, type Locks, type Maturity } from './tx';
 
 export type ChainState = Pick<FullNode, 'mempool' | 'blocks' | 'work' | 'tip' | 'utxo' | 'txIndex' | 'orphans'>;
 
@@ -49,7 +49,7 @@ export function bestChain(node: ChainNode): Block[] {
 }
 
 /** Baut UTXO-Menge und Tx-Index ab Genesis bis `tip` neu auf. */
-export function replayChain(
+function replayChain(
   blocks: Record<string, Block>,
   tip: string,
 ): { utxo: UtxoSet; txIndex: Record<string, string> } {
@@ -197,39 +197,50 @@ function pruneMempool(node: ChainState): DroppedTx[] {
 }
 
 /** Reifeprüfung für Transaktionen im nächsten Block nach dem Tip (so prüft auch der Mempool). */
-export function nextBlockMaturity(node: ChainState, params: SimParams): Maturity {
+function nextBlockMaturity(node: ChainState, params: SimParams): Maturity {
   return { height: node.blocks[node.tip]!.height + 1, blocks: params.coinbaseMaturity };
 }
 
-/** Coinbase-Outpoints, die im nächsten Block noch nicht ausgegeben werden dürfen. */
-export function immatureOutpoints(node: ChainState, params: SimParams): Set<string> {
-  const { height, blocks } = nextBlockMaturity(node, params);
-  const out = new Set<string>();
-  for (const [key, o] of Object.entries(node.utxo)) if (height < spendableFrom(o, blocks)) out.add(key);
-  return out;
+/** Warum ein Output im nächsten Block nicht ausgebbar ist (`spent` = Outpoints in unbestätigten Zahlungen), sonst `null`. */
+function lockOf(key: string, out: UtxoEntry, spent: Set<string>, { height, blocks }: Maturity): Lock | null {
+  if (spent.has(key)) return { kind: 'pending' };
+  const from = spendableFrom(out, blocks);
+  return height < from ? { kind: 'immature', from } : null;
+}
+
+/** Alle Outpoints, die im nächsten Block nicht ausgebbar sind, mit Grund. */
+export function outpointLocks(node: ChainState, params: SimParams, spent: Set<string>): Locks {
+  const maturity = nextBlockMaturity(node, params);
+  const locks: Locks = new Map();
+  for (const [key, o] of Object.entries(node.utxo)) {
+    const lock = lockOf(key, o, spent, maturity);
+    if (lock) locks.set(key, lock);
+  }
+  return locks;
 }
 
 /**
- * Ausgebbares Guthaben einer Adresse für den nächsten Block in einem Durchlauf: ohne `locked` und ohne
- * unreife Coinbase-Outputs. `nextMature` ist der früheste Block, ab dem ein unreifer Output ausgebbar
- * wird (Infinity, wenn es keinen gibt).
+ * Ausgebbares Guthaben einer Adresse für den nächsten Block nach derselben Regel wie `outpointLocks`.
+ * `pending` steckt in unbestätigten Zahlungen, `nextMature` ist der früheste Block, ab dem ein unreifer Output ausgebbar wird (Infinity, wenn es keinen gibt).
  */
 export function spendableOf(
   node: ChainState,
   address: string,
   params: SimParams,
-  locked: Set<string>,
-): { sum: number; nextMature: number } {
-  const { height, blocks } = nextBlockMaturity(node, params);
+  spent: Set<string>,
+): { sum: number; pending: number; nextMature: number } {
+  const maturity = nextBlockMaturity(node, params);
   let sum = 0;
+  let pending = 0;
   let nextMature = Infinity;
   for (const [key, o] of Object.entries(node.utxo)) {
-    if (o.address !== address || locked.has(key)) continue;
-    const from = spendableFrom(o, blocks);
-    if (height < from) nextMature = Math.min(nextMature, from);
-    else sum += o.value;
+    if (o.address !== address) continue;
+    const lock = lockOf(key, o, spent, maturity);
+    if (!lock) sum += o.value;
+    else if (lock.kind === 'pending') pending += o.value;
+    else nextMature = Math.min(nextMature, lock.from);
   }
-  return { sum, nextMature };
+  return { sum, pending, nextMature };
 }
 
 /** Prüft eine Transaktion für den Mempool. `null` = gültig. */

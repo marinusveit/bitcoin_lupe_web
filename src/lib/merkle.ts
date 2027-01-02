@@ -64,7 +64,11 @@ export function merkleProof(txids: string[], index: number): MerkleProofStep[] {
   if (!Number.isInteger(index) || index < 0 || index >= txids.length) {
     throw new Error(`Index ${index} liegt außerhalb der Liste.`);
   }
-  const { levels } = buildMerkleTree(txids);
+  return proofFromLevels(buildMerkleTree(txids).levels, index);
+}
+
+/** Merkle-Beweis für Blatt `index` aus schon berechneten Ebenen (`MerkleTree.levels`). */
+export function proofFromLevels(levels: string[][], index: number): MerkleProofStep[] {
   const proof: MerkleProofStep[] = [];
   let i = index;
   for (const level of levels.slice(0, -1)) {

@@ -11,3 +11,4 @@ export * from './nakamoto';
 export * from './wallet';
 export * from './fork';
 export * from './format';
+export * from './payment';

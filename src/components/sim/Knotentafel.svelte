@@ -22,7 +22,7 @@
   } from '../../lib/sim';
   import { fmtNumber } from '../../lib/format';
   import Kettenansicht from './Kettenansicht.svelte';
-  import { isHighlightedTx, minerColor, type Highlight } from './helpers';
+  import { isHighlightedTx, minerColor, minerName, type Highlight } from './helpers';
 
   interface Props {
     world: World;
@@ -80,7 +80,7 @@
       privateSet.add(b.hash);
     }
     const minerNames: Record<string, string> = {};
-    for (const b of blocks) minerNames[b.minerId] = world.nodes[b.minerId]?.name ?? b.minerId.toUpperCase();
+    for (const b of blocks) minerNames[b.minerId] = minerName(world, b.minerId);
     const outputs = withPendingOutputs(n.utxo, Object.values(n.mempool));
     const mempool = Object.values(n.mempool).map((tx) => ({ txid: tx.txid, text: describe(tx, outputs), fee: txFee(tx, outputs) }));
     mempool.sort((a, b) => b.fee - a.fee);
