@@ -7,20 +7,22 @@
   const ADDRESS_COUNT = 3;
 
   let words = $state.raw(ORIGINAL);
-  /** Stelle des falsch abgeschriebenen Worts; `null`, wenn der Satz stimmt. */
-  let wrongIndex = $state<number | null>(null);
   let mistakes = $state(0);
   let noticed = $state(0);
   let passphrase = $state('');
   let view = $state<'owner' | 'shop'>('owner');
 
+  /** Stelle des falsch abgeschriebenen Worts; -1, wenn der Satz stimmt. */
+  const wrongIndex = $derived(words.findIndex((w, i) => w !== ORIGINAL[i]));
   const valid = $derived(isValidMnemonic(words));
   const account = $derived(valid ? deriveKey(seedFromMnemonic(words, passphrase), DEMO_ACCOUNT_PATH) : null);
+  /** Zweig der Empfangsadressen mit den privaten Schlüsseln; die Adressen selbst entstehen nur aus dem öffentlichen. */
+  const receive = $derived(account?.deriveChild(0));
   const addresses = $derived(
-    account
+    account && receive
       ? receivingAddresses(account.publicExtendedKey, ADDRESS_COUNT).map((a, i) => ({
           ...a,
-          privateKey: bytesToHex(account.derive(`m/0/${i}`).privateKey!),
+          privateKey: bytesToHex(receive.deriveChild(i).privateKey!),
         }))
       : [],
   );
@@ -29,16 +31,13 @@
 
   function miscopy() {
     // Immer vom richtigen Satz aus, damit genau ein Wort falsch ist.
-    const next = miscopyWord(ORIGINAL);
-    words = next.words;
-    wrongIndex = next.index;
+    words = miscopyWord(ORIGINAL);
     mistakes++;
-    if (!isValidMnemonic(next.words)) noticed++;
+    if (!valid) noticed++;
   }
 
   function copyCorrectly() {
     words = ORIGINAL;
-    wrongIndex = null;
   }
 
   function reset() {
@@ -51,7 +50,7 @@
 </script>
 
 <div class="demo demo-card">
-  <p class="warnung"><strong>Nur zum Üben.</strong> Dieser Merksatz steht in einem Lehrbuch, jeder kennt ihn. Benutze ihn nie für echtes Geld und tippe einen echten Merksatz nie in eine Webseite ein.</p>
+  <div class="callout achtung"><p><strong>Nur zum Üben.</strong> Dieser Merksatz steht in einem Lehrbuch, jeder kennt ihn. Benutze ihn nie für echtes Geld und tippe einen echten Merksatz nie in eine Webseite ein.</p></div>
 
   <ol class="words" aria-label="Merksatz">
     {#each words as word, i (i)}
@@ -61,14 +60,14 @@
 
   <div class="aktionen">
     <button type="button" class="primary" onclick={miscopy}>Ein Wort falsch abschreiben</button>
-    <button type="button" onclick={copyCorrectly} disabled={wrongIndex === null}>Richtig abschreiben</button>
+    <button type="button" onclick={copyCorrectly}>Richtig abschreiben</button>
     <button type="button" class="reset" onclick={reset}>Zurücksetzen</button>
   </div>
 
   <div class="status" aria-live="polite">
     {#if !valid}
       <p><strong class="bad">Prüfsumme falsch.</strong> Die Wallet merkt, dass etwas nicht stimmt, und öffnet sich nicht.</p>
-    {:else if wrongIndex !== null}
+    {:else if wrongIndex >= 0}
       <p><strong class="bad">Zufällig passt die Prüfsumme trotzdem.</strong> Die Wallet merkt nichts und öffnet sich, aber mit ganz anderen Adressen.</p>
     {:else if passphrase !== ''}
       <p><strong>Keine Fehlermeldung.</strong> Diese Passphrase öffnet eine andere Wallet mit anderen Adressen.</p>
@@ -96,9 +95,9 @@
   {#if account}
     <p class="hint">
       {#if view === 'owner'}
-        Du hast den Merksatz und damit alle privaten Schlüssel. Du kannst das Geld ausgeben.
+        Du hast den Merksatz und damit alle privaten Schlüssel. Du kannst das Geld ausgeben. Die Zeile über jeder Adresse ist ihr Pfad: Er sagt, an welcher Stelle der Wallet der Schlüssel sitzt.
       {:else}
-        Der Webshop hat nur den erweiterten öffentlichen Schlüssel <span class="hash">{short(account.publicExtendedKey)}</span>. Er berechnet dieselben Adressen, kann aber nichts ausgeben.
+        Merksatz und Passphrase oben kennt der Webshop nicht. Er hat nur den erweiterten öffentlichen Schlüssel <span class="hash">{short(account.publicExtendedKey)}</span>. Daraus kann er deine Adressen berechnen, aber nichts ausgeben.
       {/if}
     </p>
     <ul class="keys">
@@ -126,7 +125,7 @@
 </div>
 
 <style>
-  .warnung { margin: 0; padding: 0.5rem 0.8rem; border-left: 3px solid var(--danger); background: var(--bg-muted); font-size: 0.92rem; }
+  .callout { margin: 0; background: var(--bg-muted); font-size: 0.92rem; }
   .words { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(7.4rem, 1fr)); gap: 0.4rem; }
   .words li { padding: 0.3rem 0.5rem; border: 1px solid var(--border); border-radius: var(--radius-sm); font-family: var(--font-mono); font-size: 0.9rem; white-space: nowrap; }
   .words .nr { color: var(--fg-muted); font-size: 0.8em; }

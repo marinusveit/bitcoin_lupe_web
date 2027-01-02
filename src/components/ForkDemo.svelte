@@ -88,7 +88,8 @@
     <span><span class="marke lost"></span> verwaist</span>
   </div>
 
-  <div class="track" bind:this={track}>
+  <!-- svelte-ignore a11y_no_noninteractive_tabindex: scrollbarer Bereich, muss per Tastatur erreichbar sein -->
+  <div class="track" bind:this={track} tabindex="0" role="group" aria-label="Verlauf der Ketten">
     <svg {width} height="92" viewBox={`0 0 ${width} 92`} role="img" aria-label={`Obere Reihe: ${fork.strict} Blöcke der ${strictName} Miner. Untere Reihe: ${total - fork.strict} Blöcke der ${looseName} Miner, davon ${orphans} verwaist.`}>
       {#each range(fork.strict) as h (h)}
         <path d={`M${x(h - 1) + SIZE} ${mid(TOP)}H${x(h)}`} />
@@ -116,8 +117,8 @@
       <p>Links steht der letzte gemeinsame Block. Drücke „Nächster Block“.</p>
     {:else if fork.split}
       <p>
-        <strong class="bad">Zwei Ketten.</strong> Die {strictName} Knoten folgen der oberen ({fork.strict} {fork.strict === 1 ? 'Block' : 'Blöcke'} seit der Änderung),
-        die {looseName} Knoten der unteren ({tip} {tip === 1 ? 'Block' : 'Blöcke'}).
+        <strong class="bad">Zwei Ketten.</strong> Die {strictName} Knoten folgen der oberen, die {looseName} der unteren. Seit der Änderung ist die obere
+        Kette {fork.strict} {fork.strict === 1 ? 'Block' : 'Blöcke'} lang, die untere {tip}, gemeinsame Blöcke mitgezählt.
         Die {looseName} Knoten wechseln erst nach oben, wenn dort mehr Arbeit steckt. Die {strictName} wechseln nie nach unten.
       </p>
     {:else}

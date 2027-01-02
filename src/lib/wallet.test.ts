@@ -41,8 +41,8 @@ describe('wallet: Merksatz nach BIP 39', () => {
   });
 
   it('miscopyWord tauscht genau ein Wort, auch an den Rändern der Zufallszahl', () => {
-    for (const r of [0, 0.5, 0.999999]) {
-      const { words, index } = miscopyWord(ARMY, () => r);
+    for (const [r, index] of [[0, 0], [0.5, 6], [0.999999, 11]] as const) {
+      const words = miscopyWord(ARMY, () => r);
       expect(words.flatMap((w, i) => (w === ARMY[i] ? [] : [i]))).toEqual([index]);
     }
   });

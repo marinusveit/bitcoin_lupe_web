@@ -32,12 +32,12 @@ export function isValidMnemonic(words: string[]): boolean {
 }
 
 /** Ersetzt ein zufälliges Wort durch ein anderes aus der Liste. */
-export function miscopyWord(words: string[], random: () => number = Math.random): { words: string[]; index: number } {
+export function miscopyWord(words: string[], random: () => number = Math.random): string[] {
   const index = Math.floor(random() * words.length);
   // Versatz 1 bis 2047, damit nie dasselbe Wort herauskommt.
   const offset = 1 + Math.floor(random() * (wordlist.length - 1));
   const replacement = wordlist[(wordlist.indexOf(words[index]!) + offset) % wordlist.length]!;
-  return { words: words.map((w, i) => (i === index ? replacement : w)), index };
+  return words.map((w, i) => (i === index ? replacement : w));
 }
 
 /** 512 Bit langer Seed (Hex) aus Merksatz und optionaler Passphrase; wirft bei falscher Prüfsumme. */
