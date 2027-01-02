@@ -125,7 +125,7 @@
 
 <style>
   .callout { margin: 0; background: var(--bg-muted); font-size: 0.92rem; }
-  .words { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(7.4rem, 1fr)); gap: 0.4rem; }
+  .words { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.4rem; }
   .words li { padding: 0.3rem 0.5rem; border: 1px solid var(--border); border-radius: var(--radius-sm); font-family: var(--font-mono); font-size: 0.9rem; white-space: nowrap; }
   .words .nr { color: var(--fg-muted); font-size: 0.8em; }
   .words .wrong { border-color: var(--danger); color: var(--danger); font-weight: 700; }
@@ -142,5 +142,5 @@
   .lbl { font-size: 0.88rem; color: var(--fg-muted); }
   .addr { font-weight: 700; }
   .unknown { font-size: 0.9rem; color: var(--fg-muted); }
-  @media (max-width: 560px) { .keys li { grid-template-columns: minmax(0, 1fr); } .lbl { margin-top: 0.2rem; } }
+  @media (max-width: 560px) { .words { grid-template-columns: 1fr 1fr; } .keys li { grid-template-columns: minmax(0, 1fr); } .lbl { margin-top: 0.2rem; } }
 </style>

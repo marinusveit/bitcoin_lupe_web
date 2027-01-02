@@ -130,7 +130,7 @@ const isActive = (href: string) => path.startsWith(withBase(href));
   .site-nav { flex: 1; display: flex; gap: 0.75rem; align-items: center; justify-content: space-between; min-width: 0; }
   .site-nav ol, .site-nav ul { list-style: none; display: flex; gap: 0.1rem; margin: 0; padding: 0; }
   .site-nav a {
-    display: inline-block; padding: 0.4rem 0.45rem 0.3rem; color: var(--fg-muted);
+    display: inline-block; padding: 0.4rem 0.35rem 0.3rem; color: var(--fg-muted);
     text-decoration: none; font-size: 0.9rem; white-space: nowrap;
     border-bottom: 2px solid transparent;
   }
@@ -143,11 +143,11 @@ const isActive = (href: string) => path.startsWith(withBase(href));
   .site-footer { border-top: 1px solid var(--border); color: var(--fg-muted); font-size: 0.88rem; padding: 1.5rem 0 2.5rem; }
 
   /* Zwischen Menügrenze und voller Breite nur die Münze als Marke, damit die Zeile nicht umbricht. */
-  @media (max-width: 1100px) and (min-width: 901px) {
+  @media (max-width: 1229px) and (min-width: 1024px) {
     .brand-text { display: none; }
   }
 
-  @media (max-width: 900px) {
+  @media (max-width: 1023px) {
     .bar { flex-wrap: wrap; }
     .menu-toggle { display: inline-block; }
     .site-nav { display: none; flex: none; width: 100%; flex-direction: column; align-items: stretch; padding-bottom: 0.8rem; }
@@ -159,7 +159,7 @@ const isActive = (href: string) => path.startsWith(withBase(href));
     .site-nav a[aria-current="page"] { border-left-color: var(--accent); }
   }
 
-  @media (max-width: 900px) and (min-width: 560px) {
+  @media (max-width: 1023px) and (min-width: 560px) {
     .site-nav ol { display: grid; grid-template-columns: 1fr 1fr; }
   }
 </style>
