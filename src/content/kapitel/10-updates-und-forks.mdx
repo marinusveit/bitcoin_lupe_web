@@ -1,0 +1,106 @@
+---
+title: Protokoll-Updates und Forks
+order: 10
+navTitle: Updates
+summary: Bitcoin hat keinen Chef, der neue Regeln einführt. Ob eine Änderung das Netz spaltet, hängt davon ab, ob sie Regeln lockert oder verschärft und wer mitmacht.
+frage: "Wer darf die Regeln von Bitcoin ändern?"
+kurz: "Niemand allein. Jeder Rechner prüft nach den Regeln seiner eigenen Software. Werden Regeln strenger, kann das Netz zusammenbleiben, wenn genug Miner mitmachen. Werden sie lockerer, müssen alle umsteigen, sonst entstehen zwei Währungen."
+---
+
+import ForkDemo from '../../components/ForkDemo.svelte';
+import Werkbank from '../../components/Werkbank.astro';
+
+{/* Grundlage: Arbeit txt/06b_Protokoll_Updates.tex (Stand 8d026c6). */}
+
+Eine App auf dem Handy bekommt ein Update, und danach haben alle dieselbe neue Version. Bei Bitcoin geht das nicht. Es gibt keine Stelle, die tausende Knoten gleichzeitig umstellen könnte. Ein Teil läuft immer noch mit alter Software.
+
+## Jeder Knoten prüft selbst
+
+Welche Transaktionen und Blöcke gültig sind, legen die Konsensregeln fest. Zu ihnen gehört zum Beispiel, wie groß ein Block sein darf. Jeder vollständige Knoten prüft sie selbst und lehnt ab, was dagegen verstößt. Auf eine gemeinsame Kette einigen sich die Knoten nur, wenn alle deren Blöcke für gültig halten.
+
+Was passiert also, wenn die einen schon neue Regeln haben und die anderen noch die alten? In Kapitel 6 haben sich Gabelungen mit dem nächsten Block meist von selbst aufgelöst. Bei einer Regeländerung kann das anders ausgehen.
+
+## Lockern oder verschärfen
+
+Es kommt darauf an, in welche Richtung sich die Regeln ändern:
+
+- **Hard Fork:** Die Regeln werden gelockert. Etwas Verbotenes ist jetzt erlaubt, etwa größere Blöcke. Alte Knoten lehnen die neuen Blöcke ab.
+- **Soft Fork:** Die Regeln werden verschärft. Etwas Erlaubtes ist jetzt verboten. Alte Knoten nehmen die neuen Blöcke weiter an, denn nach ihren Regeln ist daran nichts falsch.
+
+Fork ist englisch und heißt Gabelung. In der Demo entscheidet bei jedem Block der Zufall, wer ihn findet. Je mehr Rechenleistung eine Gruppe hat, desto öfter trifft es sie.
+
+<Werkbank id="ausprobieren" schritte={["Lass bei „Regeln lockern“ und 80 % erst einzelne Blöcke und dann 20 auf einmal entstehen. Finden die Ketten wieder zusammen?", "Schalte auf „Regeln verschärfen“ und wiederhole den Versuch. Was wird aus den Blöcken der alten Miner?", "Stelle den Regler auf 30 % und probiere beide Arten noch einmal. Rate vorher, was sich ändert."]} deutung="Beim Lockern mit 80 % bleiben zwei Ketten, denn die alten Knoten wechseln nie zu Blöcken, die sie für ungültig halten. Beim Verschärfen mit 80 % gibt es nur kurze Gabelungen: Die Kette der neuen Miner wächst schneller, und auch die alten Knoten folgen ihr. Mit 30 % kehrt es sich um. Das Lockern scheitert, weil die neuen Knoten immer wieder zur längeren alten Kette wechseln. Das Verschärfen spaltet das Netz, weil die neuen Knoten allein auf ihrer kurzen Kette bleiben.">
+  <ForkDemo client:visible />
+</Werkbank>
+
+## Hard Fork: zwei Ketten, zwei Währungen
+
+Alte Knoten halten die neue Kette für ungültig. Deshalb wechseln sie auch dann nicht, wenn in ihr mehr Rechenarbeit steckt. Bleiben beide Ketten in Betrieb, sind daraus zwei Währungen geworden. Wer vorher einen Bitcoin hatte, hat danach auf jeder Kette einen.
+
+{/* ERGÄNZT: Dass neue Knoten bei einer Minderheit der Rechenleistung zur alten Kette zurückwechseln (Demo und Auflösung), steht nicht in der Arbeit (06b_Protokoll_Updates.tex, Abschnitt Hard Fork, nennt die Voraussetzung nicht). Folgt aus der Regel der meisten Arbeit, weil alte Blöcke auch nach gelockerten Regeln gültig sind. Eingetragen in ../plan/AUFGABEN.md A3. */}
+
+Im August 2017 ist das passiert. Lange hatte man darüber gestritten, ob Blöcke größer werden sollen. Dann spaltete sich Bitcoin Cash mit größeren Blöcken ab. Es ist seitdem eine eigene Währung.
+
+Nach einer Spaltung teilt sich auch die Rechenleistung auf. Beide Ketten werden zunächst langsamer.
+
+<details class="vertiefung">
+<summary>Vertiefung: Wie langsam werden die Ketten?</summary>
+
+Angenommen, 80 Prozent der Rechenleistung wechseln sofort nach einer Anpassung des Targets zu den neuen Regeln. Mit 80 Prozent der Leistung dauert ein Block im Mittel $10 / 0{,}8 = 12{,}5$ Minuten. Auf der anderen Kette sind es $10 / 0{,}2 = 50$ Minuten.
+
+Das Target passt sich erst nach 2016 Blöcken an (Kapitel 6). Auf der kleineren Kette dauert das $2016 \cdot 50$ Minuten, also rund zehn Wochen.
+
+</details>
+
+## Soft Fork: neue Funktionen durch strengere Regeln
+
+Bei einem Soft Fork ist alles, was nach den neuen Regeln gültig ist, auch nach den alten gültig. Gefährlich ist nur der umgekehrte Fall: Ein alter Miner baut einen Block, der eine neue Regel verletzt. Die neuen Knoten lehnen ihn ab. Haben sie die Mehrheit der Rechenleistung hinter sich, verwaist dieser Block, und das Netz bleibt zusammen.
+
+Wie kann aber ein Verbot eine neue Funktion bringen? Der Trick: Man verschärft etwas, das bisher jedem alles erlaubte. In der Skriptsprache gab es zum Beispiel Befehle, die nichts taten. Einer davon, `OP_NOP2`, bekam eine Bedeutung. Er bricht das Skript jetzt ab, wenn jemand Bitcoin vor einem festgelegten Zeitpunkt ausgeben will. Alte Knoten überspringen den Befehl weiterhin und haben nichts zu beanstanden.
+
+Auch SegWit und Taproot kamen als Soft Forks. Ein SegWit-Output sieht für alte Knoten so aus, als dürfe ihn jeder ausgeben. Die neuen Knoten verlangen zusätzlich eine gültige Signatur.
+
+Das hat einen Preis. Alte Knoten prüfen nicht mehr alles, denn die neuen Regeln kennen sie nicht. Und ein Soft Fork lässt sich praktisch nicht zurücknehmen: Nach den alten Regeln könnte sich jeder die Bitcoin nehmen, die nur die neue Regel schützt.
+
+## Abstimmen per Block
+
+Ein Soft Fork ist erst sicher, wenn die Mehrheit der Rechenleistung ihn durchsetzt. Woher weiß das Netz, wie viele Miner bereit sind? Sie melden es in ihren Blöcken: Im Header gibt es das Versionsfeld, und darin steht ein einzelnes Bit für einen bestimmten Vorschlag. Dieses Verfahren heißt BIP 9. Es läuft so ab:
+
+1. Ab einer Startzeit zählen alle Knoten mit, in wie vielen Blöcken das Bit gesetzt ist. Gezählt wird in Abschnitten von 2016 Blöcken, das sind etwa zwei Wochen.
+2. Ist das Bit in mindestens 1916 davon gesetzt, also in 95 Prozent, ist der Vorschlag angenommen.
+3. Es folgen noch einmal 2016 Blöcke Wartezeit, damit auch die übrigen umsteigen können. Dann gelten die neuen Regeln.
+4. Wird die Schwelle bis zu einer Frist nicht erreicht, ist der Vorschlag gescheitert.
+
+<details class="vertiefung">
+<summary>Vertiefung: So kamen SegWit und Taproot</summary>
+
+| | SegWit | Taproot |
+| --- | --- | --- |
+| Start der Zählung | 15. November 2016 | 24. April 2021 |
+| Frist | 15. November 2017 | 11. August 2021 |
+| Nötige Blöcke von 2016 | 1916 (95 %) | 1815 (90 %) |
+| Aktiv ab Block | 481.824 (24. August 2017) | 709.632 |
+
+Bei SegWit kam die Zustimmung lange nicht zusammen. Im Sommer 2017 erhöhten zwei weitere Vorschläge den Druck. Nach BIP 148 sollten Knoten ab dem 1. August alle Blöcke ablehnen, die SegWit nicht unterstützen, egal wie viele Miner zustimmen. BIP 91 verlangte dasselbe, sobald 80 Prozent der Miner in einem kürzeren Abschnitt von 336 Blöcken dafür waren.
+
+BIP 91 kam zuerst zum Zug und galt ab dem 23. Juli 2017. Im nächsten vollen Abschnitt von BIP 9 meldeten alle 2016 Blöcke Zustimmung.
+
+Für Taproot senkte man die Schwelle auf 90 Prozent und verkürzte die Zeit für die Abstimmung auf dreieinhalb Monate. Dafür stand von vornherein fest, dass die Regeln frühestens ab Block 709.632 gelten.
+
+</details>
+
+## Wer entscheidet?
+
+Am Anfang steht meist ein BIP, ein nummeriertes Dokument mit einem Vorschlag und seiner Begründung. Schreiben darf es jeder. Ob daraus eine Regel wird, entscheidet keine Gruppe allein:
+
+- **Die Entwickler** schreiben die Software, die die meisten nutzen. Sie können aber niemanden zwingen, eine neue Version zu installieren.
+- **Die Miner** setzen einen Soft Fork mit ihrer Rechenleistung durch. Handeln sie gegen den Willen der anderen, schürfen sie Bitcoin, die niemand annimmt.
+- **Nutzer, Händler und Börsen** entscheiden, welche Kette sie als Bitcoin anerkennen. Davon hängt ab, welche Kette einen Wert hat.
+
+Ohne breite Zustimmung bleibt alles, wie es ist. Das macht Bitcoin schwerfällig. Es schützt aber auch Regeln wie die Obergrenze von 21 Millionen Bitcoin, denn kaum jemand hat ein Interesse daran, sie zu ändern.
+
+## Zum Weiterlesen
+
+- [Alle BIPs im Überblick](https://github.com/bitcoin/bips) (englisch)
+- [BIP 9: Abstimmen mit Versionsbits](https://github.com/bitcoin/bips/blob/master/bip-0009.mediawiki) (englisch)
+- [Mastering Bitcoin, Kapitel „Mining and Consensus“](https://github.com/bitcoinbook/bitcoinbook/blob/develop/ch12_mining.adoc) (englisch)
