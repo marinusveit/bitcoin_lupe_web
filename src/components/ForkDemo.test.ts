@@ -37,12 +37,15 @@ describe('ForkDemo', () => {
     expect(container.querySelectorAll('rect.lost')).toHaveLength(5);
   });
 
-  it('Regler und Zurücksetzen beginnen von vorn', async () => {
+  it('Regler ändert den Anteil der neuen Miner, Regler und Zurücksetzen beginnen von vorn', async () => {
+    fixRandom([0.5]); // neuer Miner bei 80 %, alter bei 30 %
     const { container } = render(ForkDemo);
-    await click('20 Blöcke');
+    await click('Nächster Block');
+    expect(container.querySelectorAll('rect.new')).toHaveLength(1);
     await fireEvent.input(screen.getByRole('slider'), { target: { value: '0.3' } });
     expect(container.querySelectorAll('rect')).toHaveLength(1);
     await click('Nächster Block');
+    expect(container.querySelectorAll('rect.old')).toHaveLength(1);
     await click('Zurücksetzen');
     expect(container.querySelectorAll('rect')).toHaveLength(1);
     expect(screen.getByText('80 %')).toBeTruthy();

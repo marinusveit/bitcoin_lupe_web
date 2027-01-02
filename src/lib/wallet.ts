@@ -51,7 +51,7 @@ export function deriveKey(seedHex: string, path: string, versions: Versions = TE
   return HDKey.fromMasterSeed(hexToBytes(seedHex), versions).derive(path);
 }
 
-/** Die ersten Empfangsadressen eines Kontos. Dafür genügt dessen erweiterter öffentlicher Schlüssel. */
+/** Die ersten Empfangsadressen des Demokontos (`DEMO_ACCOUNT_PATH`) aus dessen erweitertem öffentlichen Schlüssel. */
 export function receivingAddresses(accountPublicKey: string, count: number): ReceivingAddress[] {
   const receive = HDKey.fromExtendedKey(accountPublicKey, TESTNET).deriveChild(0);
   return Array.from({ length: count }, (_, i) => ({

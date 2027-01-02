@@ -42,6 +42,7 @@ describe('WalletDemo', () => {
     const before = addresses(container);
     await fireEvent.input(screen.getByRole('textbox'), { target: { value: 'Banane' } });
     expect(screen.getByText('Keine Fehlermeldung.')).toBeTruthy();
+    expect(addresses(container)).toHaveLength(3);
     expect(addresses(container).some((a) => before.includes(a))).toBe(false);
 
     await fireEvent.click(screen.getByRole('button', { name: 'Zurücksetzen' }));

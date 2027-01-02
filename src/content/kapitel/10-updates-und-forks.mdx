@@ -4,7 +4,7 @@ order: 10
 navTitle: Updates
 summary: Bitcoin hat keinen Chef, der neue Regeln einführt. Ob eine Änderung das Netz spaltet, hängt davon ab, ob sie Regeln lockert oder verschärft und wer mitmacht.
 frage: "Wer darf die Regeln von Bitcoin ändern?"
-kurz: "Niemand allein. Jeder Rechner prüft nach den Regeln seiner eigenen Software. Werden Regeln strenger, kann das Netz zusammenbleiben, wenn genug Miner mitmachen. Werden sie lockerer, müssen alle umsteigen, sonst entstehen zwei Währungen."
+kurz: "Niemand allein. Jeder Rechner prüft nach den Regeln seiner eigenen Software. Werden Regeln strenger, kann das Netz zusammenbleiben, wenn genug Miner mitmachen. Werden sie lockerer, kann sich das Netz dauerhaft in zwei Währungen spalten."
 ---
 
 import ForkDemo from '../../components/ForkDemo.svelte';
@@ -29,7 +29,7 @@ Es kommt darauf an, in welche Richtung sich die Regeln ändern:
 
 Fork ist englisch und heißt Gabelung. In der Demo entscheidet bei jedem Block der Zufall, wer ihn findet. Je mehr Rechenleistung eine Gruppe hat, desto öfter trifft es sie.
 
-<Werkbank id="ausprobieren" schritte={["Lass bei „Regeln lockern“ und 80 % erst einzelne Blöcke und dann 20 auf einmal entstehen. Finden die Ketten wieder zusammen?", "Schalte auf „Regeln verschärfen“ und wiederhole den Versuch. Was wird aus den Blöcken der alten Miner?", "Stelle den Regler auf 30 % und probiere beide Arten noch einmal. Rate vorher, was sich ändert."]} deutung="Beim Lockern mit 80 % bleiben zwei Ketten, denn die alten Knoten wechseln nie zu Blöcken, die sie für ungültig halten. Beim Verschärfen mit 80 % gibt es nur kurze Gabelungen: Die Kette der neuen Miner wächst schneller, und auch die alten Knoten folgen ihr. Mit 30 % kehrt es sich um. Das Lockern scheitert, weil die neuen Knoten immer wieder zur längeren alten Kette wechseln. Das Verschärfen spaltet das Netz, weil die neuen Knoten allein auf ihrer kurzen Kette bleiben.">
+<Werkbank id="ausprobieren" schritte={["Lass bei „Regeln lockern“ und 80 % erst einzelne Blöcke und dann 20 auf einmal entstehen. Finden die Ketten wieder zusammen?", "Schalte auf „Regeln verschärfen“ und wiederhole den Versuch. Was wird aus den Blöcken der alten Miner?", "Stelle den Regler auf 30 % und probiere beide Arten noch einmal. Rate vorher, was sich ändert."]} deutung="Ein einzelner Versuch ist Zufall, auf Dauer zeigt sich aber ein Muster. Beim Lockern mit 80 % bleiben fast immer zwei Ketten, denn die alten Knoten wechseln nie zu Blöcken, die sie für ungültig halten. Beim Verschärfen mit 80 % gibt es meist nur kurze Gabelungen: Die Kette der neuen Miner wächst schneller, und auch die alten Knoten folgen ihr. Mit 30 % kehrt es sich um. Das Lockern scheitert, weil die neuen Knoten immer wieder zur längeren alten Kette wechseln, die auch für sie gültig ist. Das Verschärfen spaltet das Netz, weil die neuen Knoten allein auf ihrer kurzen Kette bleiben.">
   <ForkDemo client:visible />
 </Werkbank>
 
@@ -37,9 +37,9 @@ Fork ist englisch und heißt Gabelung. In der Demo entscheidet bei jedem Block d
 
 Alte Knoten halten die neue Kette für ungültig. Deshalb wechseln sie auch dann nicht, wenn in ihr mehr Rechenarbeit steckt. Bleiben beide Ketten in Betrieb, sind daraus zwei Währungen geworden. Wer vorher einen Bitcoin hatte, hat danach auf jeder Kette einen.
 
-{/* ERGÄNZT: Dass neue Knoten bei einer Minderheit der Rechenleistung zur alten Kette zurückwechseln (Demo und Auflösung), steht nicht in der Arbeit (06b_Protokoll_Updates.tex, Abschnitt Hard Fork, nennt die Voraussetzung nicht). Folgt aus der Regel der meisten Arbeit, weil alte Blöcke auch nach gelockerten Regeln gültig sind. Eingetragen in ../plan/AUFGABEN.md A3. */}
+{/* ERGÄNZT: Dass neue Knoten bei einer Minderheit der Rechenleistung zur alten Kette zurückwechseln (Demo und Auflösung), steht nicht in der Arbeit (06b_Protokoll_Updates.tex, Abschnitt Hard Fork, nennt die Voraussetzung nicht). Folgt aus der Regel der meisten Arbeit, weil alte Blöcke auch nach gelockerten Regeln gültig sind (Bitcoin Developer Guide, Block Chain, „Consensus Rule Changes“). Ebenso ergänzt: Mindestgröße des ersten Bitcoin-Cash-Blocks, UAHF-Spezifikation REQ-3. Fremdreview Astra 02.01.2027, eingetragen in ../plan/AUFGABEN.md A3 k6b-01. */}
 
-Im August 2017 ist das passiert. Lange hatte man darüber gestritten, ob Blöcke größer werden sollen. Dann spaltete sich Bitcoin Cash mit größeren Blöcken ab. Es ist seitdem eine eigene Währung.
+Im August 2017 ist das passiert. Lange hatte man darüber gestritten, ob Blöcke größer werden sollen. Dann spaltete sich Bitcoin Cash mit größeren Blöcken ab. Sein erster eigener Block musste größer sein, als es die alten Regeln erlaubten. So konnten seine Knoten nicht zur alten Kette zurückwechseln, obwohl dort mehr Rechenarbeit steckte. Bitcoin Cash ist seitdem eine eigene Währung.
 
 Nach einer Spaltung teilt sich auch die Rechenleistung auf. Beide Ketten werden zunächst langsamer.
 
@@ -58,18 +58,18 @@ Bei einem Soft Fork ist alles, was nach den neuen Regeln gültig ist, auch nach 
 
 Wie kann aber ein Verbot eine neue Funktion bringen? Der Trick: Man verschärft etwas, das bisher jedem alles erlaubte. In der Skriptsprache gab es zum Beispiel Befehle, die nichts taten. Einer davon, `OP_NOP2`, bekam eine Bedeutung. Er bricht das Skript jetzt ab, wenn jemand Bitcoin vor einem festgelegten Zeitpunkt ausgeben will. Alte Knoten überspringen den Befehl weiterhin und haben nichts zu beanstanden.
 
-Auch SegWit und Taproot kamen als Soft Forks. Ein SegWit-Output sieht für alte Knoten so aus, als dürfe ihn jeder ausgeben. Die neuen Knoten verlangen zusätzlich eine gültige Signatur.
+Auch SegWit und Taproot kamen als Soft Forks. Ein SegWit-Output sieht für alte Knoten so aus, als dürfe ihn jeder ausgeben. Die neuen Knoten prüfen zusätzlich den Witness, also die Daten, die das Ausgeben erlauben, meist eine Signatur.
 
 Das hat einen Preis. Alte Knoten prüfen nicht mehr alles, denn die neuen Regeln kennen sie nicht. Und ein Soft Fork lässt sich praktisch nicht zurücknehmen: Nach den alten Regeln könnte sich jeder die Bitcoin nehmen, die nur die neue Regel schützt.
 
 ## Abstimmen per Block
 
-Ein Soft Fork ist erst sicher, wenn die Mehrheit der Rechenleistung ihn durchsetzt. Woher weiß das Netz, wie viele Miner bereit sind? Sie melden es in ihren Blöcken: Im Header gibt es das Versionsfeld, und darin steht ein einzelnes Bit für einen bestimmten Vorschlag. Dieses Verfahren heißt BIP 9. Es läuft so ab:
+Ein Soft Fork ist erst sicher, wenn die Mehrheit der Rechenleistung ihn durchsetzt. Woher weiß das Netz, ob es so weit ist? Miner melden ihre Bereitschaft in ihren Blöcken: Im Header gibt es das Versionsfeld, und darin steht ein einzelnes Bit für einen bestimmten Vorschlag. Dieses Verfahren heißt BIP 9. Es läuft so ab:
 
-1. Ab einer Startzeit zählen alle Knoten mit, in wie vielen Blöcken das Bit gesetzt ist. Gezählt wird in Abschnitten von 2016 Blöcken, das sind etwa zwei Wochen.
-2. Ist das Bit in mindestens 1916 davon gesetzt, also in 95 Prozent, ist der Vorschlag angenommen.
+1. Ab einer Startzeit zählen die Knoten mit der neuen Software mit, in wie vielen Blöcken das Bit gesetzt ist. Gezählt wird in Abschnitten von 2016 Blöcken, das sind etwa zwei Wochen.
+2. Ist das Bit in mindestens 1916 davon gesetzt, also in 95 Prozent, und die Frist noch nicht abgelaufen, ist der Vorschlag angenommen.
 3. Es folgen noch einmal 2016 Blöcke Wartezeit, damit auch die übrigen umsteigen können. Dann gelten die neuen Regeln.
-4. Wird die Schwelle bis zu einer Frist nicht erreicht, ist der Vorschlag gescheitert.
+4. Läuft die Frist vorher ab, ist der Vorschlag gescheitert.
 
 <details class="vertiefung">
 <summary>Vertiefung: So kamen SegWit und Taproot</summary>
@@ -81,7 +81,7 @@ Ein Soft Fork ist erst sicher, wenn die Mehrheit der Rechenleistung ihn durchset
 | Nötige Blöcke von 2016 | 1916 (95 %) | 1815 (90 %) |
 | Aktiv ab Block | 481.824 (24. August 2017) | 709.632 |
 
-Bei SegWit kam die Zustimmung lange nicht zusammen. Im Sommer 2017 erhöhten zwei weitere Vorschläge den Druck. Nach BIP 148 sollten Knoten ab dem 1. August alle Blöcke ablehnen, die SegWit nicht unterstützen, egal wie viele Miner zustimmen. BIP 91 verlangte dasselbe, sobald 80 Prozent der Miner in einem kürzeren Abschnitt von 336 Blöcken dafür waren.
+Bei SegWit kam die Zustimmung lange nicht zusammen. Im Sommer 2017 erhöhten zwei weitere Vorschläge den Druck. Nach BIP 148 sollten Knoten ab dem 1. August alle Blöcke ohne das Bit für SegWit ablehnen, egal wie viele Miner zustimmen. BIP 91 verlangte dasselbe, aber erst nach einer eigenen Abstimmung: In einem kürzeren Abschnitt von 336 Blöcken mussten 269 dafür sein, das sind 80 Prozent. Nach weiteren 336 Blöcken galt die Regel. Beide Regeln endeten, sobald SegWit angenommen war.
 
 BIP 91 kam zuerst zum Zug und galt ab dem 23. Juli 2017. Im nächsten vollen Abschnitt von BIP 9 meldeten alle 2016 Blöcke Zustimmung.
 

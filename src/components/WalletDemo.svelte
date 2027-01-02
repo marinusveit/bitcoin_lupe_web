@@ -16,16 +16,15 @@
   const wrongIndex = $derived(words.findIndex((w, i) => w !== ORIGINAL[i]));
   const valid = $derived(isValidMnemonic(words));
   const account = $derived(valid ? deriveKey(seedFromMnemonic(words, passphrase), DEMO_ACCOUNT_PATH) : null);
-  /** Zweig der Empfangsadressen mit den privaten Schlüsseln; die Adressen selbst entstehen nur aus dem öffentlichen. */
-  const receive = $derived(account?.deriveChild(0));
+  /** Adressen entstehen in beiden Ansichten nur aus dem erweiterten öffentlichen Schlüssel. */
   const addresses = $derived(
-    account && receive
-      ? receivingAddresses(account.publicExtendedKey, ADDRESS_COUNT).map((a, i) => ({
-          ...a,
-          privateKey: bytesToHex(receive.deriveChild(i).privateKey!),
-        }))
-      : [],
+    account ? receivingAddresses(account.publicExtendedKey, ADDRESS_COUNT) : [],
   );
+  const privateKeys = $derived.by(() => {
+    if (!account || view !== 'owner') return [];
+    const receive = account.deriveChild(0);
+    return addresses.map((_, i) => bytesToHex(receive.deriveChild(i).privateKey!));
+  });
 
   const short = (text: string) => `${text.slice(0, 8)}…${text.slice(-6)}`;
 
@@ -101,17 +100,17 @@
       {/if}
     </p>
     <ul class="keys">
-      {#each addresses as a (a.path)}
+      {#each addresses as a, i (a.path)}
         <li>
           <span class="path hash">{a.path}</span>
           <span class="lbl">Adresse</span><span class="hash addr">{a.address}</span>
           <span class="lbl">Privater Schlüssel</span>
-          {#if view === 'owner'}<span class="hash">{short(a.privateKey)}</span>{:else}<span class="unknown">kennt der Webshop nicht</span>{/if}
+          {#if privateKeys[i]}<span class="hash">{short(privateKeys[i])}</span>{:else}<span class="unknown">kennt der Webshop nicht</span>{/if}
         </li>
       {/each}
     </ul>
   {:else}
-    <p class="hint">Ohne gültigen Merksatz gibt es keine Schlüssel und keine Adressen.</p>
+    <p class="hint">Die Wallet lehnt den Merksatz ab und zeigt deshalb keine Adressen.</p>
   {/if}
 
   <details class="klein">

@@ -4,7 +4,7 @@ order: 9
 navTitle: Wallets
 summary: Eine Wallet verwaltet Schlüssel, keine Bitcoin. Aus einer einzigen Zufallszahl, notiert als zwölf Wörter, leitet sie beliebig viele davon ab.
 frage: "Was passiert, wenn dein Handy ins Wasser fällt?"
-kurz: "Deine Bitcoin liegen nicht auf dem Handy, sondern stehen in der Blockchain. Auf dem Handy sind nur die Schlüssel. Hast du die zwölf Wörter deiner Wallet aufgeschrieben, berechnet ein neues Gerät daraus alle Schlüssel neu."
+kurz: "Deine Bitcoin liegen nicht auf dem Handy, sondern stehen in der Blockchain. Auf dem Handy sind nur die Schlüssel. Hast du die Wörter deiner Wallet aufgeschrieben, und falls du eine benutzt auch die Passphrase, berechnet eine passende neue Wallet daraus alle Schlüssel neu."
 ---
 
 import WalletDemo from '../../components/WalletDemo.svelte';
@@ -24,7 +24,7 @@ Heute leiten Wallets alle Schlüssel aus einem gemeinsamen Startwert ab, dem See
 
 ## Zwölf Wörter statt einer langen Zahl
 
-Am Anfang steht eine Zufallszahl mit mindestens 128 Bit. Beim Abschreiben so einer Zahl macht man leicht Fehler. Deshalb zeigt die Wallet sie als Merksatz an, auch Seed-Phrase genannt: 12 bis 24 englische Wörter in fester Reihenfolge. Das geht in drei Schritten:
+Am Anfang steht eine Zufallszahl mit 128 bis 256 Bit. Beim Abschreiben so einer Zahl macht man leicht Fehler. Deshalb zeigt die Wallet sie als Merksatz an, auch Seed-Phrase genannt: 12, 15, 18, 21 oder 24 Wörter in fester Reihenfolge, meist auf Englisch. Das geht in drei Schritten:
 
 1. Die Wallet erzeugt eine Zufallszahl, zum Beispiel mit 128 Bit.
 2. Sie berechnet den SHA-256-Hash dieser Zahl und hängt dessen erste Bits als Prüfsumme an. Bei 128 Bit sind das 4 Bit, zusammen also 132.
@@ -40,18 +40,18 @@ Ein Beispiel: Die ersten elf Bit lauten `00001100000`. Das ist die Zahl 96, und 
 
 Die Demo zeigt einen Merksatz aus einem Lehrbuch und die ersten drei Adressen, die daraus entstehen.
 
-<Werkbank id="ausprobieren" schritte={["Merk dir das Ende der ersten Adresse. Drücke dann mehrmals „Ein Wort falsch abschreiben“. Merkt die Wallet den Fehler jedes Mal?", "Drücke „Richtig abschreiben“. Ist die Adresse wieder dieselbe?", "Gib eine Passphrase ein, zum Beispiel deine Lieblingsfarbe. Rate vorher: Kommt eine Fehlermeldung?", "Leere das Feld und schalte auf „Webshop“. Was sieht er, was fehlt ihm?"]} deutung="Derselbe Satz ergibt immer dieselben Adressen, deshalb genügt er als Sicherung. Die Prüfsumme hat hier 4 Bit, also 16 Möglichkeiten: Im Mittel rutscht einer von 16 Fehlern durch. Bei der Passphrase gibt es kein Richtig und Falsch, jede Eingabe führt zu einer eigenen Wallet. Der Webshop kann Adressen anzeigen, aber nichts ausgeben, weil ihm die privaten Schlüssel fehlen.">
+<Werkbank id="ausprobieren" schritte={["Merk dir das Ende der ersten Adresse. Drücke dann mehrmals „Ein Wort falsch abschreiben“. Merkt die Wallet den Fehler jedes Mal?", "Drücke „Richtig abschreiben“. Ist die Adresse wieder dieselbe?", "Gib eine Passphrase ein, zum Beispiel deine Lieblingsfarbe. Rate vorher: Kommt eine Fehlermeldung?", "Leere das Feld und schalte auf „Webshop“. Was sieht er, was fehlt ihm?"]} deutung="Derselbe Satz ergibt immer dieselben Adressen, deshalb genügt er ohne Passphrase als Sicherung. Die Prüfsumme hat hier 4 Bit, also 16 Möglichkeiten: Im Mittel rutscht einer von 16 Fehlern durch. Bei der Passphrase gibt es kein Richtig und Falsch, jede Eingabe führt zu einer eigenen Wallet. Der Webshop kann Adressen anzeigen, aber nichts ausgeben, weil ihm die privaten Schlüssel fehlen.">
   <WalletDemo client:visible />
 </Werkbank>
 
-Die Passphrase ist ein freiwilliger Zusatz. Sie schützt den Merksatz, falls ihn jemand findet. Sie ist aber auch ein Risiko: Weil jede Eingabe eine gültige Wallet öffnet, sagt dir niemand, dass du dich vertippt hast. Du siehst dann nur eine leere Wallet. Vergisst du die Passphrase, sind deine Bitcoin verloren.
+Die Passphrase ist ein freiwilliger Zusatz. Sie schützt den Merksatz, falls ihn jemand findet. Sie ist aber auch ein Risiko: Weil jede Eingabe eine gültige Wallet öffnet, sagt dir niemand, dass du dich vertippt hast. Du siehst dann nur eine leere Wallet. Hast du die Passphrase vergessen und geht das Gerät kaputt, kommst du mit den Wörtern allein nicht mehr an dein Geld.
 
 <details class="vertiefung">
 <summary>Vertiefung: Vom Merksatz zum ersten Schlüssel</summary>
 
 Aus dem Merksatz berechnet die Wallet den Seed mit 512 Bit. Dafür nutzt sie die Funktion PBKDF2. Sie wendet 2048-mal hintereinander HMAC-SHA512 an, eine Hashfunktion mit zwei Eingaben. Die Passphrase fließt als zusätzliche Eingabe ein. Die vielen Runden bremsen jeden, der Merksätze oder Passphrasen durchprobiert.
 
-Danach wird der Seed noch einmal mit HMAC-SHA512 gehasht. Das Ergebnis hat 512 Bit und wird in der Mitte geteilt:
+Danach wird der Seed noch einmal mit HMAC-SHA512 gehasht, zusammen mit dem festen Text `Bitcoin seed`. Das Ergebnis hat 512 Bit und wird in der Mitte geteilt:
 
 - Die linke Hälfte ist der private Master-Schlüssel $m$, der Ursprung aller weiteren Schlüssel.
 - Die rechte Hälfte heißt Chain Code $c$. Er geht in jede Ableitung ein. Ohne ihn kann niemand aus einem Schlüssel die verwandten Schlüssel berechnen.
@@ -73,7 +73,7 @@ Damit verschiedene Wallets denselben Baum bauen, gibt es dafür Standards. Sie h
 | `0` | 0 für Empfangsadressen, 1 für Wechselgeld |
 | `2` | Nummer der Adresse; gezählt wird ab 0, das ist also die dritte |
 
-Der Strich hinter einer Zahl steht für eine besonders abgesicherte Art der Ableitung. Was sie leistet, zeigt die zweite Vertiefung im nächsten Abschnitt. Für neuere Adressarten steht vorne eine andere Nummer: `49'` und `84'` für SegWit, `86'` für Taproot.
+Der Strich hinter einer Zahl steht für eine besonders abgesicherte Art der Ableitung. Was sie leistet, zeigt die zweite Vertiefung im nächsten Abschnitt. Für neuere Adressarten steht vorne eine andere Nummer: `49'` für SegWit, das in P2SH verpackt ist, `84'` für reines SegWit und `86'` für Taproot mit einem einzelnen Schlüssel.
 
 ## Adressen erzeugen, ohne ausgeben zu können
 
@@ -106,6 +106,8 @@ $$
 
 Ganz rechts kommt kein privater Schlüssel mehr vor. Diesen Weg geht der Webshop.
 
+Weggelassen ist hier ein Sonderfall: Ist $I_L$ zu groß oder $k_i$ null, nimmt die Wallet die nächste Nummer. Das kommt praktisch nie vor.
+
 </details>
 
 <details class="vertiefung">
@@ -127,7 +129,7 @@ Im Pfad erkennt man sie am Strich. BIP 44 härtet die ersten drei Ebenen bis zum
 
 ## Auf einem neuen Gerät wiederherstellen
 
-Fällt dein Handy ins Wasser, gibst du den Merksatz und, falls du eine benutzt, die Passphrase in eine neue Wallet ein. Sie berechnet denselben Baum. Dann geht sie die Adressen der Reihe nach durch und sucht in der Blockchain nach Zahlungen.
+Fällt dein Handy ins Wasser, gibst du den Merksatz und, falls du eine benutzt, die Passphrase in eine neue Wallet ein. Arbeitet sie nach demselben Standard, berechnet sie denselben Baum. Dann geht sie die Adressen der Reihe nach durch und sucht in der Blockchain nach Zahlungen.
 
 Irgendwo muss sie aufhören. Nach BIP 44 ist in einem Konto Schluss, sobald 20 Empfangsadressen hintereinander unbenutzt sind (Gap Limit). Hast du weit mehr Adressen auf Vorrat erzeugt, kann eine spätere Zahlung deshalb übersehen werden. Weg ist das Geld dann nicht, die Wallet zeigt es nur nicht an.
 
