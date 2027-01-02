@@ -236,7 +236,7 @@
 
   {#if mode !== 'frei'}
     <div class="checksig-info small">
-      <p>OP_CHECKSIG prüft echt mit ECDSA: Passt die Signatur zu diesem Public Key und zu dieser Transaktion?</p>
+      <p>OP_CHECKSIG prüft die Unterschrift wirklich nach, mit demselben Verfahren wie Bitcoin (ECDSA): Passt die Signatur zu diesem Public Key und zu dieser Transaktion?</p>
       <p class="muted">
         Signiert: „{TX}“. Geprüft: „{changeTx ? TX_CHANGED : TX}“{#if changeTx}<strong class="changed"> (nachträglich geändert)</strong>{/if}.
       </p>

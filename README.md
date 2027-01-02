@@ -2,7 +2,7 @@
 
 Statische Website, die Schülerinnen und Schülern ab etwa 15 Jahren die Technik hinter Bitcoin
 mit interaktiven Visualisierungen erklärt: Hashfunktionen, Schlüssel und Signaturen,
-Transaktionen, Bitcoin Script, Blöcke, Mining und die Blockchain als Ganzes. Inhaltliche
+Transaktionen, Bitcoin Script, Blöcke, Mining, die Blockchain als Ganzes, Wallets und Protokoll-Updates. Inhaltliche
 Grundlage ist die Bachelorarbeit „Bitcoin unter der Lupe“ von Marinus Veit.
 
 ## Stack

@@ -11,9 +11,13 @@ import { withBase } from '../lib/url';
 interface Props {
   title: string;
   description?: string;
+  /** Eine Spalte in Lesebreite, mittig: Kapitel und Werkstatt. */
+  schmal?: boolean;
 }
-const { title, description = 'Die technischen Grundlagen von Bitcoin, anschaulich erklärt.' } = Astro.props;
+const { title, description = 'Die technischen Grundlagen von Bitcoin, anschaulich erklärt.', schmal } = Astro.props;
 
+// Nur wenn die Seite in eine andere Website eingebunden ist: PUBLIC_HOME_URL=/#bitcoin npx astro build --base /bitcoin/
+const zuhause = import.meta.env.PUBLIC_HOME_URL;
 const kapitel = await chapters();
 const path = Astro.url.pathname;
 const isActive = (href: string) => path.startsWith(withBase(href));
@@ -30,6 +34,7 @@ const isActive = (href: string) => path.startsWith(withBase(href));
   </head>
   <body>
     <a class="skip" href="#inhalt">Zum Inhalt springen</a>
+    {zuhause && <nav class="zuhause" aria-label="Website"><div class="container"><a href={zuhause}>Zurück zu Marinus Veit</a></div></nav>}
     <header class="site-header">
       <div class="container bar">
         <a href={withBase('/')} class="brand" aria-label="Bitcoin unter der Lupe, Startseite">
@@ -58,7 +63,7 @@ const isActive = (href: string) => path.startsWith(withBase(href));
       </div>
     </header>
 
-    <main id="inhalt" class="container">
+    <main id="inhalt" class:list={['container', { schmal }]}>
       <slot />
     </main>
 
@@ -66,6 +71,7 @@ const isActive = (href: string) => path.startsWith(withBase(href));
       <div class="container">
         Lehrmaterial auf Grundlage der Bachelorarbeit „Bitcoin unter der Lupe“ (Hochschule München, 2024).
         Läuft vollständig im Browser, es werden keine Daten übertragen.
+        {zuhause && <p><a href={zuhause}>Zurück zu Marinus Veit</a></p>}
       </div>
     </footer>
 
@@ -76,6 +82,14 @@ const isActive = (href: string) => path.startsWith(withBase(href));
         const open = nav?.classList.toggle('open');
         toggle.setAttribute('aria-expanded', String(!!open));
       });
+      // Ragt eine Formel über den Rand, ist sie auch per Tastatur scrollbar; der Beobachter meldet auch das Aufklappen einer Vertiefung.
+      const breite = new ResizeObserver((liste) => {
+        for (const { target } of liste) {
+          if (target.scrollWidth > target.clientWidth) target.setAttribute('tabindex', '0');
+          else target.removeAttribute('tabindex');
+        }
+      });
+      document.querySelectorAll('.katex-display').forEach((formel) => breite.observe(formel));
       // Escape schließt das offene Menü und gibt den Fokus an den Menüknopf zurück.
       document.addEventListener('keydown', (e) => {
         if (e.key !== 'Escape' || !nav?.classList.contains('open')) return;
@@ -96,6 +110,8 @@ const isActive = (href: string) => path.startsWith(withBase(href));
     padding: 0.45rem 0.9rem;
   }
   .skip:focus { transform: none; }
+  .zuhause { border-bottom: 1px solid var(--border); font-size: 0.95rem; }
+  .zuhause a { display: inline-flex; align-items: center; min-height: 2.75rem; }
   .site-header {
     position: sticky; top: 0; z-index: 20;
     background: var(--bg);
@@ -114,7 +130,7 @@ const isActive = (href: string) => path.startsWith(withBase(href));
   .site-nav { flex: 1; display: flex; gap: 0.75rem; align-items: center; justify-content: space-between; min-width: 0; }
   .site-nav ol, .site-nav ul { list-style: none; display: flex; gap: 0.1rem; margin: 0; padding: 0; }
   .site-nav a {
-    display: inline-block; padding: 0.4rem 0.45rem 0.3rem; color: var(--fg-muted);
+    display: inline-block; padding: 0.4rem 0.35rem 0.3rem; color: var(--fg-muted);
     text-decoration: none; font-size: 0.9rem; white-space: nowrap;
     border-bottom: 2px solid transparent;
   }
@@ -123,14 +139,15 @@ const isActive = (href: string) => path.startsWith(withBase(href));
   .site-nav a[aria-current="page"] { color: var(--fg); border-bottom-color: var(--accent); }
 
   main { padding: 1.5rem var(--gutter) 4rem; }
+  main.schmal { max-width: calc(var(--measure) + 2 * var(--gutter)); }
   .site-footer { border-top: 1px solid var(--border); color: var(--fg-muted); font-size: 0.88rem; padding: 1.5rem 0 2.5rem; }
 
   /* Zwischen Menügrenze und voller Breite nur die Münze als Marke, damit die Zeile nicht umbricht. */
-  @media (max-width: 1100px) and (min-width: 901px) {
+  @media (max-width: 1229px) and (min-width: 1024px) {
     .brand-text { display: none; }
   }
 
-  @media (max-width: 900px) {
+  @media (max-width: 1023px) {
     .bar { flex-wrap: wrap; }
     .menu-toggle { display: inline-block; }
     .site-nav { display: none; flex: none; width: 100%; flex-direction: column; align-items: stretch; padding-bottom: 0.8rem; }
@@ -142,7 +159,7 @@ const isActive = (href: string) => path.startsWith(withBase(href));
     .site-nav a[aria-current="page"] { border-left-color: var(--accent); }
   }
 
-  @media (max-width: 900px) and (min-width: 560px) {
+  @media (max-width: 1023px) and (min-width: 560px) {
     .site-nav ol { display: grid; grid-template-columns: 1fr 1fr; }
   }
 </style>

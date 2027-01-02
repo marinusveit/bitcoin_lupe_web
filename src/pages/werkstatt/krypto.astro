@@ -1,63 +1,87 @@
 ---
 import Base from '../../layouts/Base.astro';
+import Werkbank from '../../components/Werkbank.astro';
+import Abschnitte from '../../components/Abschnitte.astro';
 import HashDemo from '../../components/HashDemo.svelte';
 import LawinenDemo from '../../components/LawinenDemo.svelte';
 import MerkleDemo from '../../components/MerkleDemo.svelte';
 import KurvenDemo from '../../components/KurvenDemo.svelte';
 import SignaturDemo from '../../components/SignaturDemo.svelte';
+import { chapters } from '../../lib/nav';
+import { withBase } from '../../lib/url';
+const kapitel = (await chapters()).filter((k) => k.data.werkstatt?.ziel.startsWith('krypto/'));
+const abschnitte = [
+  { id: 'hashfunktion-sha-256', titel: 'Hashfunktion SHA-256' },
+  { id: 'lawineneffekt', titel: 'Lawineneffekt' },
+  { id: 'merkle-baum', titel: 'Merkle-Baum' },
+  { id: 'elliptische-kurven', titel: 'Elliptische Kurven' },
+  { id: 'digitale-signatur', titel: 'Digitale Signatur' },
+];
 ---
 
-<Base title="Werkstatt Kryptografie" description="Hashfunktionen, Merkle-Baum, elliptische Kurven und Signaturen zum Ausprobieren.">
+<Base title="Werkstatt Kryptografie" description="Hashfunktionen, Merkle-Baum, elliptische Kurven und Signaturen zum Ausprobieren." schmal>
   <h1>Werkstatt: Kryptografie</h1>
   <p class="prose">
     Hier kannst du die Bausteine ausprobieren, auf denen Bitcoin aufbaut. Alles wird direkt in deinem
     Browser berechnet, es werden keine Daten übertragen.
   </p>
+  <Abschnitte abschnitte={abschnitte} />
 
   <section>
-    <h2>Hashfunktion SHA-256</h2>
+    <h2 id="hashfunktion-sha-256">Hashfunktion SHA-256</h2>
     <p class="prose">
       Eine Hashfunktion macht aus einem beliebigen Text eine Zahl fester Länge, den Hash. Tippe etwas ein
       und beobachte, wie sich der Hash verändert.
     </p>
-    <HashDemo client:visible showHash160 />
+    <Werkbank schritte={["Hänge an den Text einen Punkt an. Wie viel vom Hash bleibt gleich?", "Lösche alles. Hat auch ein leerer Text einen Hash?"]}>
+      <HashDemo client:visible showHash160 />
+    </Werkbank>
   </section>
 
   <section>
-    <h2>Lawineneffekt</h2>
+    <h2 id="lawineneffekt">Lawineneffekt</h2>
     <p class="prose">
       Zwei fast gleiche Texte ergeben völlig verschiedene Hashes. Deshalb kann man aus dem Hash nicht
       erraten, wie der Text aussah.
     </p>
-    <LawinenDemo client:visible />
+    <Werkbank schritte={["Drücke mehrmals „Ein Zeichen von Text A ändern“ und beobachte die Prozentzahl."]}>
+      <LawinenDemo client:visible />
+    </Werkbank>
   </section>
 
   <section>
-    <h2>Merkle-Baum</h2>
+    <h2 id="merkle-baum">Merkle-Baum</h2>
     <p class="prose">
       Ein Merkle-Baum fasst viele Transaktionen zu einem einzigen Hash zusammen, der Merkle-Wurzel. Je zwei
       Hashes werden immer wieder zusammen gehasht, bis nur noch einer übrig ist.
     </p>
-    <MerkleDemo client:visible />
+    <Werkbank schritte={["Ändere in Tx 3 einen Buchstaben. Welche Kästchen ändern sich mit?", "Füge eine Transaktion hinzu, bis die Zahl ungerade ist. Welcher Knoten wird verdoppelt?"]}>
+      <MerkleDemo client:visible />
+    </Werkbank>
   </section>
 
   <section>
-    <h2>Elliptische Kurven</h2>
+    <h2 id="elliptische-kurven">Elliptische Kurven</h2>
     <p class="prose">
       Bitcoin rechnet mit Punkten auf der Kurve y² = x³ + 7. Hier siehst du dieselbe Gleichung mit sehr
       kleinen Zahlen, damit alle Punkte auf den Bildschirm passen.
     </p>
-    <KurvenDemo client:visible />
+    <Werkbank schritte={["Schiebe k Schritt für Schritt nach oben. Rate vorher, wo der nächste Punkt landet.", "Öffne „Reelle Kurve“ und ziehe Q langsam auf P zu."]}>
+      <KurvenDemo client:visible />
+    </Werkbank>
   </section>
 
   <section>
-    <h2>Digitale Signatur</h2>
+    <h2 id="digitale-signatur">Digitale Signatur</h2>
     <p class="prose">
       Mit einer Signatur beweist man, dass eine Nachricht vom Besitzer eines Schlüssels stammt und
       unterwegs nicht verändert wurde.
     </p>
-    <SignaturDemo client:visible />
+    <Werkbank schritte={["Ändere die Nachricht um ein Zeichen. Bleibt die Signatur gleich?", "Drücke „Nachricht manipulieren“ und lies, was Bob feststellt."]}>
+      <SignaturDemo client:visible />
+    </Werkbank>
   </section>
+  <p>Zurück zu den Kapiteln: {kapitel.map((k, i) => <>{i > 0 && ', '}<a href={withBase(`/kapitel/${k.id}/`)}>{k.data.order} {k.data.navTitle ?? k.data.title}</a></>)}</p>
 </Base>
 
 <style>

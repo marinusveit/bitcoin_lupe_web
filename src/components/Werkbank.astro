@@ -1,6 +1,6 @@
 ---
 /**
- * Rahmen für eine interaktive Demo: oben die Aufgabe („Probiere“), in der Mitte die Demo (Slot),
+ * Rahmen für eine interaktive Demo: oben die Aufgabe („Probier es aus“), in der Mitte die Demo (Slot),
  * unten zugeklappt die Auflösung, damit sie das eigene Ergebnis nicht verrät. Mehrere Handlungen
  * gehören als `schritte` in eine Liste, `aufgabe` bleibt bei einer. Nutzung in MDX:
  *   <Werkbank aufgabe="Ändere …" deutung="Der Hash …"><KettenDemo client:visible /></Werkbank>
@@ -19,7 +19,7 @@ const { aufgabe, schritte, deutung, titel, id } = Astro.props;
 <section class="werkbank" id={id}>
   {(aufgabe || schritte) && (
     <div class="aufgabe">
-      <span class="marke">Probiere</span>
+      <span class="marke">Probier es aus</span>
       <div>
         {aufgabe && <p>{aufgabe}</p>}
         {schritte && <ol>{schritte.map((s) => <li>{s}</li>)}</ol>}
@@ -60,10 +60,7 @@ const { aufgabe, schritte, deutung, titel, id } = Astro.props;
   .aufgabe { background: var(--bg-muted); border-bottom: 1px solid var(--border); color: var(--fg); }
   .deutung { background: var(--bg-muted); border-top: 1px solid var(--border); color: var(--fg); }
   .marke {
-    font-family: var(--font-mono);
-    font-size: 0.78rem;
-    font-weight: 700;
-    color: var(--fg-muted);
+    font-weight: 600;
     white-space: nowrap;
   }
   .titel { margin: 0; padding: 0.6rem 1rem 0; font-weight: 600; }

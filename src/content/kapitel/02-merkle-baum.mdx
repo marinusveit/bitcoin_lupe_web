@@ -5,6 +5,7 @@ order: 2
 summary: Ein Merkle-Baum fasst tausende Transaktionen in einem einzigen Hashwert zusammen und erlaubt trotzdem, eine einzelne Transaktion mit wenigen Hashwerten nachzuweisen.
 frage: "Wie prüft man eine Zahlung unter tausenden?"
 kurz: "Tausende Zahlungen lassen sich zu einem einzigen Fingerabdruck zusammenfassen. Wer wissen will, ob seine Zahlung dabei ist, braucht nur wenige Zwischenwerte statt der ganzen Liste."
+werkstatt: { ziel: "krypto/#merkle-baum", text: "Merkle-Baum in der Werkstatt" }
 ---
 
 import MerkleDemo from '../../components/MerkleDemo.svelte';
@@ -27,7 +28,10 @@ Die Blätter (leaves) ganz unten sind die Hashwerte der Daten. In Bitcoin sind d
 Für jeden Elternknoten hängt man die Hashwerte seiner beiden Kinder aneinander. Das nennt man Konkatenation (concatenation). Vom Ergebnis berechnet man wieder den Hashwert:
 
 $$
-\text{Elternknoten} = \text{HASH256}(\text{linkes Kind} + \text{rechtes Kind})
+\begin{aligned}
+&\text{Elternknoten} \\
+&\qquad = \text{HASH256}(\text{linkes Kind} + \text{rechtes Kind})
+\end{aligned}
 $$
 
 Das Pluszeichen bedeutet hier Aneinanderhängen und nicht Addieren. Den obersten Knoten nennt man Merkle-Wurzel (Merkle root).
@@ -72,11 +76,7 @@ Was passiert, wenn auf einer Ebene eine ungerade Zahl von Knoten steht? Dann wir
 
 Jeder Elternknoten ist ein Hash-Zeiger auf seine beiden Kinder. Er sichert, dass sie unverändert sind. Die Kinder sichern wieder ihre eigenen Kinder. Diese Absicherung reicht also Stufe für Stufe bis nach unten durch.
 
-<div class="callout merke">
-
-**Merke:** Die Merkle-Wurzel sichert alle Transaktionen im Baum. Ändert sich auch nur ein Zeichen in einer Transaktion, ändert sich wegen des Lawineneffekts die Merkle-Wurzel.
-
-</div>
+Die Merkle-Wurzel sichert alle Transaktionen im Baum. Ändert sich auch nur ein Zeichen in einer Transaktion, ändert sich wegen des Lawineneffekts die Merkle-Wurzel.
 
 ## Der Merkle-Proof
 
@@ -137,16 +137,6 @@ $$
 Das passt zum Halbieren oben: $2^{11} = 2048$ ist noch kleiner als 2500, erst $2^{12} = 4096$ reicht.
 
 </details>
-
-<div class="mitnehmen">
-
-**Das nimmst du mit:**
-
-- Ein Merkle-Baum hasht Transaktionen paarweise, bis nur die Merkle-Wurzel übrig bleibt.
-- Ändert sich eine einzige Transaktion, ändert sich die Wurzel.
-- Ob eine Transaktion im Block steht, zeigen wenige Hashwerte, der Merkle-Proof.
-
-</div>
 
 ## Zum Weiterlesen
 

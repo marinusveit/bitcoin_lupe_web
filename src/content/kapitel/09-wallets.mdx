@@ -1,0 +1,144 @@
+---
+title: Wallets und Schlüsselableitung
+order: 9
+navTitle: Wallets
+summary: Eine Wallet verwaltet Schlüssel, keine Bitcoin. Aus einer einzigen Zufallszahl, notiert als zwölf Wörter, leitet sie beliebig viele davon ab.
+frage: "Was passiert, wenn dein Handy ins Wasser fällt?"
+kurz: "Deine Bitcoin liegen nicht auf dem Handy, sondern stehen in der Blockchain. Auf dem Handy sind nur die Schlüssel. Hast du die Wörter deiner Wallet aufgeschrieben, und falls du eine benutzt auch die Passphrase, berechnet eine passende neue Wallet daraus alle Schlüssel neu."
+---
+
+import WalletDemo from '../../components/WalletDemo.svelte';
+import Werkbank from '../../components/Werkbank.astro';
+
+{/* Grundlage: Arbeit txt/06a_Wallets.tex (Stand 8d026c6). */}
+
+Um Bitcoin auszugeben, brauchst du private Schlüssel (Kapitel 3). Niemand will sich viele Zahlen mit 78 Stellen merken. Das übernimmt ein Programm oder ein Gerät, die Wallet (englisch für Geldbörse).
+
+## Was in einer Wallet steckt
+
+Der Name führt in die Irre: In einer Wallet sind keine Bitcoin, sondern Schlüssel. Die Bitcoin stehen als Outputs in der Blockchain. Dein Guthaben rechnet die Wallet selbst aus. Sie sucht alle Outputs, die noch nicht ausgegeben sind und sich mit deinen Schlüsseln öffnen lassen, und zählt die Beträge zusammen.
+
+Schon das Bitcoin-Whitepaper rät, für jede Zahlung ein neues Schlüsselpaar zu benutzen. Sonst sieht jeder, welche Zahlungen zusammengehören. So kommen schnell sehr viele Schlüssel zusammen. Die ersten Wallets würfelten jeden einzeln aus, und jeder neue Schlüssel musste neu gesichert werden.
+
+Heute leiten Wallets alle Schlüssel aus einem gemeinsamen Startwert ab, dem Seed (englisch für Samen). Wer den Seed sichert, hat alle Schlüssel gesichert, auch die künftigen.
+
+## Zwölf Wörter statt einer langen Zahl
+
+Am Anfang steht eine Zufallszahl mit 128 bis 256 Bit. Beim Abschreiben so einer Zahl macht man leicht Fehler. Deshalb zeigt die Wallet sie als Merksatz an, auch Seed-Phrase genannt: 12, 15, 18, 21 oder 24 Wörter in fester Reihenfolge, meist auf Englisch. Das geht in drei Schritten:
+
+1. Die Wallet erzeugt eine Zufallszahl, zum Beispiel mit 128 Bit.
+2. Sie berechnet den SHA-256-Hash dieser Zahl und hängt dessen erste Bits als Prüfsumme an. Bei 128 Bit sind das 4 Bit, zusammen also 132.
+3. Sie schneidet das Ergebnis in Stücke zu 11 Bit. Jedes Stück ist eine Zahl zwischen 0 und 2047 und steht für ein Wort aus einer festen Liste mit 2048 Wörtern. 132 Bit ergeben so 12 Wörter.
+
+Ein Beispiel: Die ersten elf Bit lauten `00001100000`. Das ist die Zahl 96, und die steht in der Liste für das Wort `army`.
+
+<div class="callout achtung">
+
+**Diese Wörter sind der Schlüssel zu allem:** Wer sie kennt, kann dein Geld ausgeben. Denk sie dir nicht selbst aus, denn Menschen wählen schlechte Zufallswerte. Schreib sie auf Papier, zeig sie niemandem und tippe sie nie in eine Webseite ein.
+
+</div>
+
+Die Demo zeigt einen Merksatz aus einem Lehrbuch und die ersten drei Adressen, die daraus entstehen.
+
+<Werkbank id="ausprobieren" schritte={["Merk dir das Ende der ersten Adresse. Drücke dann mehrmals „Ein Wort falsch abschreiben“. Merkt die Wallet den Fehler jedes Mal?", "Drücke „Richtig abschreiben“. Ist die Adresse wieder dieselbe?", "Gib eine Passphrase ein, zum Beispiel deine Lieblingsfarbe. Rate vorher: Kommt eine Fehlermeldung?", "Leere das Feld und schalte auf „Webshop“. Was sieht er, was fehlt ihm?"]} deutung="Derselbe Satz ergibt immer dieselben Adressen, deshalb genügt er ohne Passphrase als Sicherung. Die Prüfsumme hat hier 4 Bit, also 16 Möglichkeiten: Im Mittel rutscht einer von 16 Fehlern durch. Bei der Passphrase gibt es kein Richtig und Falsch, jede Eingabe führt zu einer eigenen Wallet. Der Webshop kann Adressen anzeigen, aber nichts ausgeben, weil ihm die privaten Schlüssel fehlen.">
+  <WalletDemo client:visible />
+</Werkbank>
+
+Die Passphrase ist ein freiwilliger Zusatz. Sie schützt den Merksatz, falls ihn jemand findet. Sie ist aber auch ein Risiko: Weil jede Eingabe eine gültige Wallet öffnet, sagt dir niemand, dass du dich vertippt hast. Du siehst dann nur eine leere Wallet. Hast du die Passphrase vergessen und geht das Gerät kaputt, kommst du mit den Wörtern allein nicht mehr an dein Geld.
+
+<details class="vertiefung">
+<summary>Vertiefung: Vom Merksatz zum ersten Schlüssel</summary>
+
+Aus dem Merksatz berechnet die Wallet den Seed mit 512 Bit. Dafür nutzt sie die Funktion PBKDF2. Sie wendet 2048-mal hintereinander HMAC-SHA512 an, eine Hashfunktion mit zwei Eingaben. Die Passphrase fließt als zusätzliche Eingabe ein. Die vielen Runden bremsen jeden, der Merksätze oder Passphrasen durchprobiert.
+
+Danach wird der Seed noch einmal mit HMAC-SHA512 gehasht, zusammen mit dem festen Text `Bitcoin seed`. Das Ergebnis hat 512 Bit und wird in der Mitte geteilt:
+
+- Die linke Hälfte ist der private Master-Schlüssel $m$, der Ursprung aller weiteren Schlüssel.
+- Die rechte Hälfte heißt Chain Code $c$. Er geht in jede Ableitung ein. Ohne ihn kann niemand aus einem Schlüssel die verwandten Schlüssel berechnen.
+
+</details>
+
+## Ein Baum aus Schlüsseln
+
+Aus dem Master-Schlüssel leitet die Wallet Kindschlüssel ab, aus diesen wieder Kindschlüssel und so weiter. So wächst ein Baum. Wo ein Schlüssel darin sitzt, sagt sein Pfad, ähnlich wie der Pfad zu einer Datei auf dem Computer.
+
+Damit verschiedene Wallets denselben Baum bauen, gibt es dafür Standards. Sie heißen BIP (Bitcoin Improvement Proposal) und tragen eine Nummer. Nach BIP 44 hat ein Pfad fünf Ebenen, zum Beispiel `m/44'/0'/0'/0/2`:
+
+| Teil | Bedeutung |
+| --- | --- |
+| `m` | Master-Schlüssel, der Anfang |
+| `44'` | Standard, nach dem der Baum aufgebaut ist |
+| `0'` | Währung, 0 steht für Bitcoin |
+| `0'` | Konto, zum Beispiel eines zum Sparen und eines für den Alltag |
+| `0` | 0 für Empfangsadressen, 1 für Wechselgeld |
+| `2` | Nummer der Adresse; gezählt wird ab 0, das ist also die dritte |
+
+Der Strich hinter einer Zahl steht für eine besonders abgesicherte Art der Ableitung. Was sie leistet, zeigt die zweite Vertiefung im nächsten Abschnitt. Für neuere Adressarten steht vorne eine andere Nummer: `49'` für SegWit, das in P2SH verpackt ist, `84'` für reines SegWit und `86'` für Taproot mit einem einzelnen Schlüssel.
+
+## Adressen erzeugen, ohne ausgeben zu können
+
+Ein Webshop soll für jede Bestellung eine neue Adresse anzeigen. Läge dafür der private Schlüssel auf dem Server, könnte ein Einbrecher das Geld stehlen. Hier hilft eine Besonderheit des Baums: Die öffentlichen Schlüssel eines Zweigs lassen sich auch ohne die privaten berechnen.
+
+Dafür genügt der erweiterte öffentliche Schlüssel, kurz `xpub`. Er besteht aus einem öffentlichen Schlüssel und dem zugehörigen Chain Code. Wer ihn hat, kann alle Adressen des Zweigs erzeugen, aber nichts davon ausgeben. Er sieht allerdings, welche Adressen zur selben Wallet gehören. Veröffentlichen sollte man den `xpub` deshalb nicht.
+
+Genauso arbeiten Hardware-Wallets, kleine Geräte nur für Schlüssel. Handy oder Computer bekommen den `xpub` und zeigen Adressen an. Die privaten Schlüssel verlassen das Gerät nie, auch beim Unterschreiben nicht.
+
+<details class="vertiefung">
+<summary>Vertiefung: Warum das rechnerisch klappt</summary>
+
+Sei $k$ der private Elternschlüssel, $K = k \cdot G$ sein öffentlicher Schlüssel, $c$ der Chain Code und $i$ die Nummer des Kindes. Zuerst hasht man den öffentlichen Schlüssel zusammen mit der Nummer. Der Chain Code ist die zweite Eingabe:
+
+$$
+I_L \parallel I_R = \text{HMAC-SHA512}_{c}(K \parallel i)
+$$
+
+Das Zeichen $\parallel$ bedeutet aneinanderhängen. Die linke Hälfte $I_L$ zählt man zum privaten Schlüssel dazu, die rechte Hälfte $I_R$ ist der Chain Code des Kindes:
+
+$$
+k_i = (k + I_L) \bmod n
+$$
+
+Für den öffentlichen Schlüssel des Kindes gibt es damit zwei Wege, und beide führen zum selben Punkt:
+
+$$
+K_i = k_i \cdot G = K + I_L \cdot G
+$$
+
+Ganz rechts kommt kein privater Schlüssel mehr vor. Diesen Weg geht der Webshop.
+
+Weggelassen ist hier ein Sonderfall: Ist $I_L$ zu groß oder $k_i$ null, nimmt die Wallet die nächste Nummer. Das kommt praktisch nie vor.
+
+</details>
+
+<details class="vertiefung">
+<summary>Vertiefung: Die gehärtete Ableitung</summary>
+
+Der einfache Weg hat eine Schwachstelle. Wer den `xpub` kennt, kann $I_L$ für jedes Kind selbst berechnen. Bekommt er dazu einen einzigen privaten Kindschlüssel $k_i$ in die Hand, rechnet er rückwärts:
+
+$$
+k = (k_i - I_L) \bmod n
+$$
+
+Damit hat er den privaten Elternschlüssel und alle Schlüssel dieses Zweigs.
+
+Die gehärtete Ableitung (hardened derivation) verhindert das. Sie hasht statt des öffentlichen den privaten Elternschlüssel. Aus dem `xpub` lässt sich $I_L$ dann nicht mehr berechnen. Dafür kann man die öffentlichen Kindschlüssel auch nicht mehr ohne den privaten Schlüssel ableiten.
+
+Im Pfad erkennt man sie am Strich. BIP 44 härtet die ersten drei Ebenen bis zum Konto und leitet darunter normal ab. So lassen sich Adressen eines Kontos mit dessen `xpub` erzeugen, und ein verratener Schlüssel gefährdet nur dieses eine Konto.
+
+</details>
+
+## Auf einem neuen Gerät wiederherstellen
+
+Fällt dein Handy ins Wasser, gibst du den Merksatz und, falls du eine benutzt, die Passphrase in eine neue Wallet ein. Arbeitet sie nach demselben Standard, berechnet sie denselben Baum. Dann geht sie die Adressen der Reihe nach durch und sucht in der Blockchain nach Zahlungen.
+
+Irgendwo muss sie aufhören. Nach BIP 44 ist in einem Konto Schluss, sobald 20 Empfangsadressen hintereinander unbenutzt sind (Gap Limit). Hast du weit mehr Adressen auf Vorrat erzeugt, kann eine spätere Zahlung deshalb übersehen werden. Weg ist das Geld dann nicht, die Wallet zeigt es nur nicht an.
+
+Manche Anbieter verwahren die Schlüssel für ihre Kunden. Dann brauchst du keinen Merksatz, musst dem Anbieter aber vertrauen wie einer Bank.
+
+{/* ERGÄNZT: „Weg ist das Geld dann nicht“ steht nicht in der Arbeit (06a_Wallets.tex, letzter Abschnitt: „übersieht“); folgt aus der deterministischen Ableitung, BIP 44 Abschnitt „Address gap limit“. „zum Sparen und für den Alltag“: BIP 44 Abschnitt „Account“ nennt donation, saving, common expenses. */}
+
+## Zum Weiterlesen
+
+- [Mastering Bitcoin, Kapitel „Wallet Recovery“](https://github.com/bitcoinbook/bitcoinbook/blob/develop/ch05_wallets.adoc) (englisch)
+- [BIP 39: der Merksatz](https://github.com/bitcoin/bips/blob/master/bip-0039.mediawiki) (englisch)
+- [BIP 32: der Schlüsselbaum](https://github.com/bitcoin/bips/blob/master/bip-0032.mediawiki) (englisch)

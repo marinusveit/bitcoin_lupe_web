@@ -142,7 +142,7 @@
   {#if !erledigt}
     <p>
       {#if id === 'start'}
-        Alice, Bob und Carol haben Bitcoin. Die grauen Sechsecke sind Rechner, die das Kassenbuch führen. Die bunten
+        Alice, Bob und Carol haben Bitcoin. Die Sechsecke mit K sind Rechner, die das Kassenbuch führen. Die mit M
         heißen Miner: Sie suchen neue Blöcke, also neue Seiten für das Buch.
       {:else if id === 'senden'}
         Du spielst Alice. Wähle, wer das Geld bekommt und wie viel.
@@ -152,7 +152,7 @@
         Der Balken unter einem Miner zeigt, wie schnell er rechnet. M3 ist bisher der langsamste. Gib ihm 15-mal so viel
         Rechenleistung und zähl mit, wer die nächsten Blöcke findet.
       {:else}
-        Neues Spiel: M3 hat jetzt {angreiferAnteil} % der Rechenleistung. Er kauft bei Bob für 10 BTC ein und baut heimlich eine zweite Kette,
+        Neues Spiel: M3 hat jetzt {angreiferAnteil} % der Rechenleistung. Er kauft bei Bob für 10 BTC ein und baut heimlich eine zweite Kette,
         in der er das Geld behält. Bob liefert nach zwei Bestätigungen. Dann zeigt M3 seine Kette, sobald mehr Rechenarbeit in ihr steckt.
         Dieser Kette folgen alle.
       {/if}

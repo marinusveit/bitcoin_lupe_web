@@ -39,8 +39,6 @@
     autocomplete="off"
   />
 
-  <p class="hinweis">Ändere einen Buchstaben und sieh zu, wie sich der ganze Fingerabdruck ändert.</p>
-
   <p class="label" id="hash-hero-label">SHA-256 deiner Eingabe</p>
   <p class="hex" aria-labelledby="hash-hero-label">
     {#if nullen > 0}<span class="nullen">{hex.slice(0, nullen)}</span>{/if}{hex.slice(nullen)}
@@ -71,9 +69,8 @@
     font-size: 1.15rem;
     padding: 0.6rem 0.75rem;
   }
-  .hinweis { margin: 0.5rem 0 1.4rem; color: var(--fg-muted); font-size: 0.95rem; }
   .label {
-    margin: 0 0 0.3rem;
+    margin: 1.2rem 0 0.3rem;
     font-family: var(--font-mono);
     font-size: 0.8rem;
     color: var(--fg-muted);

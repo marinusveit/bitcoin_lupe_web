@@ -279,6 +279,13 @@
       <button type="button" onclick={spendAgain} disabled={!canDoubleSpend}>Denselben Output noch einmal ausgeben</button>
       <button type="button" class="reset" onclick={reset}>Zurücksetzen</button>
     </div>
+    {#if latest.from && !error}
+      <p class="ergebnis" role="status">
+        {latest.to} bekommt {btc(latest.tx.outputs[0]!.value)}.
+        {#if latest.tx.outputs[1]}{latest.from} bekommt {btc(latest.tx.outputs[1].value)} Wechselgeld zurück.{/if}
+        Die Gebühr beträgt {btc(latest.fee)}.
+      </p>
+    {/if}
     {#if error}<p class="error" role="alert">{error}</p>{/if}
     {#if hints.length}
       <div class="hints" role="status">
@@ -441,6 +448,7 @@
   .fields label { display: grid; gap: 0.25rem; }
   .fields input, .fields select { width: 100%; }
   .aktionen { margin-top: 0.9rem; }
+  .ergebnis { margin: 0.8rem 0 0; font-weight: 600; }
   .error { color: var(--danger); margin: 0.7rem 0 0; font-weight: 600; }
   .hints { margin: 0.8rem 0 0; padding: 0.6rem 0.8rem; border: 1px solid var(--accent); border-left-width: 4px; border-radius: var(--radius); background: var(--bg-elevated); }
   .hints p { margin: 0 0 0.3rem; }

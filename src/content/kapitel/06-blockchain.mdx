@@ -5,6 +5,7 @@ navTitle: Blockchain
 summary: Miner bündeln Transaktionen in Blöcke, verketten sie über Hashwerte und sichern sie mit Rechenarbeit, sodass sich alle auf dieselbe Geschichte einigen.
 frage: "Wer schreibt das Kassenbuch, wenn es keine Bank gibt?"
 kurz: "Miner sammeln Zahlungen in Blöcken und suchen für jeden Block eine passende Zahl. Das kostet viel Rechenarbeit. Jeder Block verweist auf den davor, deshalb kann niemand unbemerkt etwas ändern."
+werkstatt: { ziel: "kette/#blockheader", text: "Blöcke, Mining und Kette in der Werkstatt" }
 ---
 
 import BlockDemo from '../../components/BlockDemo.svelte';
@@ -15,12 +16,9 @@ import Werkbank from '../../components/Werkbank.astro';
 
 Doppelte Ausgaben lassen sich verhindern, wenn alle Transaktionen in einer festen zeitlichen Reihenfolge vorliegen. Dann sieht jeder, welche Ausgabe zuerst kam. Aber wer legt die Reihenfolge fest, wenn es keine Bank gibt? Bitcoin löst das mit der Blockchain.
 
-Die Blockchain hat vier Eigenschaften:
+Jeder, der das Netz vollständig mitprüft, speichert eine eigene Kopie der Blockchain und hält sie aktuell. Lesen kann sie jeder. Damit Namen trotzdem verborgen bleiben, nutzt man für jede Transaktion ein neues Schlüsselpaar.
 
-- **Dezentral:** Jeder Teilnehmer speichert eine eigene Kopie und hält sie aktuell.
-- **Transparent:** Jeder kann alle Daten lesen. Für jede Transaktion nutzt man ein neues Schlüsselpaar, damit Namen trotzdem verborgen bleiben.
-- **Verkettet:** Die Blöcke sind über Hash-Zeiger verbunden und dadurch gegen Veränderung gesichert.
-- **Konsens:** Ein fester Mechanismus sorgt dafür, dass sich alle auf eine gültige Kette einigen.
+Die Blöcke sind über Hash-Zeiger verbunden und dadurch gegen Veränderung gesichert. Ein fester Mechanismus sorgt dafür, dass sich alle auf eine gültige Kette einigen.
 
 ## Der Block
 
@@ -85,11 +83,7 @@ Das Finden ist schwer, das Prüfen dagegen leicht. Jeder kann mit einer einzigen
   </MiningDemo>
 </Werkbank>
 
-<div class="callout merke">
-
-**Merke:** Ein Block ist gültig, wenn seine Block-ID höchstens so groß ist wie das Target. Wer einen alten Block ändert, muss diese Arbeit für ihn und alle folgenden Blöcke neu leisten.
-
-</div>
+Ohne eine Block-ID, die höchstens so groß ist wie das Target, ist kein Block gültig. Wer einen alten Block ändert, muss diese Arbeit für ihn und alle folgenden Blöcke neu leisten.
 
 <details class="vertiefung">
 <summary>Vertiefung: So sieht der echte Genesis-Block aus</summary>
@@ -139,9 +133,9 @@ Beispiel: Die letzten 2016 Blöcke kamen im Schnitt alle 8 statt alle 10 Minuten
 
 Warum rechnen Miner überhaupt? Die erste Transaktion jedes Blocks ist die Coinbase-Transaktion. Mit ihr zahlt sich der Miner eine Belohnung aus. Sie besteht aus zwei Teilen: dem Blockzuschuss (block subsidy) und den Gebühren (fees) aller Transaktionen im Block. Das deckt Strom und Rechenzeit und schafft einen Anreiz, das Netz sicher zu halten.
 
-Über den Blockzuschuss kommen neue Bitcoins in Umlauf. Am Anfang gab es 50 BTC pro Block. Alle 210.000 Blöcke halbiert sich der Zuschuss. Das nennt man Halving. Seit April 2024 sind es 3,125 BTC.
+Über den Blockzuschuss kommen neue Bitcoin in Umlauf. Am Anfang gab es 50 BTC pro Block. Alle 210.000 Blöcke halbiert sich der Zuschuss. Das nennt man Halving. Seit April 2024 sind es 3,125 BTC.
 
-Dadurch ist die Menge der Bitcoins begrenzt, auf 21 Millionen BTC.
+Dadurch ist die Menge der Bitcoin begrenzt, auf 21 Millionen BTC.
 
 <details class="vertiefung">
 <summary>Vertiefung: Warum genau 21 Millionen?</summary>
@@ -184,16 +178,6 @@ Manchmal finden zwei Miner fast gleichzeitig einen Block. Dann kennen verschiede
 Wird auf den anderen Block zuerst ein weiterer Block gesetzt, steckt in diesem Zweig mehr Arbeit. Dann wechseln alle Knoten dorthin. Das nennt man Ketten-Reorganisation (chain reorganization).
 
 Im [Simulator mit dem Szenario „Gleichzeitiger Fund“](/simulator/?szenario=fork) kannst du das beobachten. Zwei gleich starke Miner sitzen dort in zwei Netzhälften, die nur langsam verbunden sind. Starte und beobachte, wann die Kette sich gabelt und welcher Zweig gewinnt.
-
-<div class="mitnehmen">
-
-**Das nimmst du mit:**
-
-- Jeder Block enthält den Hash seines Vorgängers, deshalb macht eine Änderung alle folgenden Blöcke ungültig.
-- Mining heißt, so lange Nonces zu probieren, bis die Block-ID höchstens so groß ist wie das Target.
-- Alle folgen der Kette mit der meisten Arbeit, bei einer Gabelung setzt sich der Zweig durch, der zuerst wächst.
-
-</div>
 
 ## Zum Weiterlesen
 

@@ -126,10 +126,10 @@ export function pubKeyHash(pubHex: string): string {
   return bytesToHex(hash160Bytes(hexToBytes(pubHex)));
 }
 
-/** Bildet die P2PKH-Adresse (Mainnet, Versionsbyte 0x00) zu einem Public Key in Hex. */
-export function addressP2PKH(pubHex: string): string {
+/** Bildet die P2PKH-Adresse zu einem Public Key in Hex; Versionsbyte 0x00 ist das Hauptnetz, 0x6f das Testnetz. */
+export function addressP2PKH(pubHex: string, version = 0x00): string {
   const payload = new Uint8Array(21);
-  payload[0] = 0x00;
+  payload[0] = version;
   payload.set(hash160Bytes(hexToBytes(pubHex)), 1);
   return base58CheckEncode(payload);
 }

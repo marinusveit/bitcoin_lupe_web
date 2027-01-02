@@ -1,5 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
+import Abschnitte from '../../components/Abschnitte.astro';
 import { render } from 'astro:content';
 import { chapters } from '../../lib/nav';
 import { withBase } from '../../lib/url';
@@ -10,14 +11,16 @@ export async function getStaticPaths() {
 }
 
 const { entry } = Astro.props;
-const { Content } = await render(entry);
+const { Content, headings } = await render(entry);
+const abschnitte = headings.filter((h) => h.depth === 2).map((h) => ({ id: h.slug, titel: h.text }));
 const alle = await chapters();
 const idx = alle.findIndex((k) => k.id === entry.id);
 const prev = idx > 0 ? alle[idx - 1] : undefined;
 const next = idx < alle.length - 1 ? alle[idx + 1] : undefined;
+const { werkstatt } = entry.data;
 ---
 
-<Base title={entry.data.title} description={entry.data.summary}>
+<Base title={entry.data.title} description={entry.data.summary} schmal>
   <article class="kapitel">
     <p class="kicker">Kapitel {idx + 1} von {alle.length}</p>
     <h1>{entry.data.title}</h1>
@@ -26,8 +29,10 @@ const next = idx < alle.length - 1 ? alle[idx + 1] : undefined;
       <p><strong>Kurz gesagt:</strong> {entry.data.kurz}</p>
       <p><a href="#ausprobieren">Gleich ausprobieren</a></p>
     </div>
+    <Abschnitte abschnitte={abschnitte} />
     <Content />
   </article>
+  {werkstatt && <p class="werkstatt">Noch mehr zum Ausprobieren: <a href={withBase(`/werkstatt/${werkstatt.ziel}`)}>{werkstatt.text}</a></p>}
   <nav class="pager" aria-label="Kapitelnavigation">
     {prev ? <a class="zurueck" href={withBase(`/kapitel/${prev.id}/`)}>Zurück: {prev.data.title}</a> : <span />}
     {next ? <a class="weiter" href={withBase(`/kapitel/${next.id}/`)}>Weiter: {next.data.title}</a> : <a class="weiter" href={withBase('/simulator/')}>Weiter: Netzwerk-Simulator</a>}
@@ -35,10 +40,6 @@ const next = idx < alle.length - 1 ? alle[idx + 1] : undefined;
 </Base>
 
 <style>
-  /* Text in der Spalte --measure, Werkbank-Rahmen darf bis --bench breit werden. */
-  .kapitel { max-width: var(--bench); }
-  .kapitel > :global(*) { max-width: var(--measure); }
-  .kapitel > :global(.werkbank) { max-width: var(--bench); }
   .kicker { font-family: var(--font-mono); font-size: 0.85rem; color: var(--fg-muted); margin: 0.5rem 0 0; }
   .kicker + h1 { margin-top: 0.3rem; }
   .frage { font-size: 1.15rem; color: var(--fg-muted); margin-bottom: 0.8rem; }
@@ -47,7 +48,8 @@ const next = idx < alle.length - 1 ? alle[idx + 1] : undefined;
   .kurz p:last-child { margin: 0; font-weight: 600; }
   .pager {
     display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap;
-    max-width: var(--measure); margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--border);
+    margin-top: 1.6rem; padding-top: 1rem; border-top: 1px solid var(--border);
   }
+  .werkstatt { margin: 3rem 0 0; }
   .weiter { margin-left: auto; text-align: right; font-weight: 600; }
 </style>

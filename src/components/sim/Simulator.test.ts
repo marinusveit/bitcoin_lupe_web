@@ -51,8 +51,8 @@ describe('Simulator', () => {
   it('blendet Weiterleitungen im Protokoll standardmäßig aus', async () => {
     render(Simulator);
     await fireEvent.click(screen.getByRole('button', { name: 'Senden' }));
-    await fireEvent.click(screen.getByRole('button', { name: 'Ein Tick' }));
-    await fireEvent.click(screen.getByRole('button', { name: 'Ein Tick' }));
+    await fireEvent.click(screen.getByRole('button', { name: 'Ein Schritt' }));
+    await fireEvent.click(screen.getByRole('button', { name: 'Ein Schritt' }));
     expect(screen.getByText(/Alice sendet/)).toBeTruthy();
     expect(screen.queryByText(/nimmt Transaktion .* in den Mempool/)).toBeNull();
     await fireEvent.click(screen.getByRole('checkbox', { name: 'Weiterleitungen zeigen' }));

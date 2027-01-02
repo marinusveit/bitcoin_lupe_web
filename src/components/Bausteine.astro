@@ -1,8 +1,8 @@
 ---
 import { withBase } from '../lib/url';
 
-// Übersichtsgrafik: wie die acht Kapitel aufeinander aufbauen.
-// Oben der Hash-Strang (1, 2, 6), unten der Schlüssel-Strang (3, 4, 5), rechts Netzwerk und Angriff.
+// Übersichtsgrafik: wie die zehn Kapitel aufeinander aufbauen.
+// Oben der Hash-Strang (1, 2, 6), darunter der Schlüssel-Strang (3, 4, 5, 9), rechts Netzwerk, Angriff und Updates.
 type Strand = 'hash' | 'key' | 'net';
 interface Node { nr: number; id: string; short: string; long: string; x: number; y: number; strand: Strand }
 
@@ -10,6 +10,7 @@ const W = 160;
 const H = 60;
 const TOP = 100;
 const BOTTOM = 330;
+const EXTRA = 500;
 const col = [20, 310, 600, 890];
 
 const nodes: Node[] = [
@@ -21,6 +22,8 @@ const nodes: Node[] = [
   { nr: 6, id: '06-blockchain', short: 'Blockchain', long: 'Blockchain', x: col[2], y: TOP, strand: 'hash' },
   { nr: 7, id: '07-netzwerk', short: 'Netzwerk', long: 'Netzwerk', x: col[3], y: TOP, strand: 'net' },
   { nr: 8, id: '08-angriff', short: 'Angriff', long: 'Angriff', x: col[3], y: BOTTOM, strand: 'net' },
+  { nr: 9, id: '09-wallets', short: 'Wallets', long: 'Wallets und Schlüsselableitung', x: col[0], y: EXTRA, strand: 'key' },
+  { nr: 10, id: '10-updates-und-forks', short: 'Updates', long: 'Protokoll-Updates und Forks', x: col[2], y: EXTRA, strand: 'net' },
 ];
 
 const midY = (y: number) => y + H / 2;
@@ -48,13 +51,15 @@ const vertical = (x: number, fromY: number, toY: number, label: string[]): Edge 
 });
 
 const edges: Edge[] = [
-  horizontal(col[0], col[1], TOP, ['fasst viele', 'Hashes zusammen']),
+  horizontal(col[0], col[1], TOP, ['fasst Hashes', 'zusammen']),
   horizontal(col[1], col[2], TOP, ['Merkle-Wurzel', 'im Header']),
   horizontal(col[2], col[3], TOP, ['Knoten tauschen', 'Blöcke aus']),
   horizontal(col[0], col[1], BOTTOM, ['Signatur', 'beweist Besitz']),
   horizontal(col[1], col[2], BOTTOM, ['Bedingung', 'fürs Ausgeben']),
   vertical(col[1], BOTTOM - gap, TOP + H + gap, ['Transaktionen', 'sind die Blätter']),
   vertical(col[3], TOP + H + gap, BOTTOM - gap, ['Mehrheit der', 'Rechenleistung']),
+  vertical(col[0], BOTTOM + H + gap, EXTRA - gap, ['viele Schlüssel aus', 'einem Merksatz']),
+  vertical(col[2], BOTTOM + H + gap, EXTRA - gap, ['neue Regeln', 'für Skripte']),
   // Bogen über dem Merkle-Baum: Hash direkt zur Blockchain.
   {
     d: `M${cx(col[0])},${TOP - gap} C${cx(col[0])},${TOP - 64} ${cx(col[2])},${TOP - 64} ${cx(col[2])},${TOP - gap}`,
@@ -68,7 +73,7 @@ const edges: Edge[] = [
 
 <figure class="bausteine">
   <svg
-    viewBox="0 0 1100 410"
+    viewBox="0 0 1100 580"
     role="group"
     aria-labelledby="bausteine-titel bausteine-desc"
     xmlns="http://www.w3.org/2000/svg"
@@ -76,7 +81,8 @@ const edges: Edge[] = [
     <title id="bausteine-titel">So greifen die Bausteine ineinander</title>
     <desc id="bausteine-desc">
       Hashfunktionen führen zum Merkle-Baum und zur Blockchain. Schlüssel führen zu Transaktionen, Transaktionen zu
-      Skripten und zum Merkle-Baum. Die Blockchain führt zum Netzwerk, das Netzwerk zum Angriff.
+      Skripten und zum Merkle-Baum. Die Blockchain führt zum Netzwerk, das Netzwerk zum Angriff. Schlüssel führen
+      außerdem zu Wallets, Skripte zu Protokoll-Updates.
     </desc>
     <defs>
       <marker id="bausteine-pfeil" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
@@ -110,7 +116,7 @@ const edges: Edge[] = [
   <figcaption>
     <span class="marke hash" aria-hidden="true"></span> Hash-Strang
     <span class="marke key" aria-hidden="true"></span> Schlüssel-Strang
-    <span class="marke net" aria-hidden="true"></span> Netzwerk und Angriff.
+    <span class="marke net" aria-hidden="true"></span> Netzwerk, Angriff und Updates.
     Jeder Kasten führt zu seinem Kapitel.
   </figcaption>
 </figure>

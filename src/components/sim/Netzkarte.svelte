@@ -127,7 +127,7 @@
     <g class="links">
       {#each view.links as { l, a, b } (`${l.a}-${l.b}`)}
         <line x1={a.pos.x} y1={a.pos.y} x2={b.pos.x} y2={b.pos.y} class:slow={l.latencyTicks >= SLOW}>
-          <title>Verbindung {a.name} und {b.name}: {l.latencyTicks} {l.latencyTicks === 1 ? 'Tick' : 'Ticks'} Laufzeit</title>
+          <title>Verbindung {a.name} und {b.name}: {l.latencyTicks} {l.latencyTicks === 1 ? 'Schritt' : 'Schritte'} Laufzeit</title>
         </line>
       {/each}
     </g>
@@ -195,9 +195,9 @@
 
   </svg>
   <figcaption>
-    <span class="key"><svg viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="5" class="msg tx" /></svg>{einfach ? 'Zahlung' : 'Transaktion'}</span>
+    <span class="key"><svg viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="5" class="msg tx" /></svg>Zahlung</span>
     <span class="key"><svg viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="5" class="msg block" /></svg>Block</span>
-    <span class="key"><svg viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="5" class="mp" /></svg>{einfach ? 'wartende Zahlungen' : 'Tx im Mempool'}</span>
+    <span class="key"><svg viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="5" class="mp" /></svg>wartende Zahlungen</span>
     {#if !einfach}
     <span class="key"><svg viewBox="0 0 12 12" aria-hidden="true"><rect x="1" y="1" width="10" height="10" rx="2" style="fill: var(--miner-1)" /></svg>Kästchen bei „Höhe“: Farbe = Miner des obersten Blocks</span>
     {/if}

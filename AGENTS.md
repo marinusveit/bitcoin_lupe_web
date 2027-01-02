@@ -10,7 +10,8 @@ Bachelorarbeit in `../BitcoinUnterDerLupe_Latex/663b622a01b522f82ce23253/txt/`.
   `katex` (liefert das CSS in `Base.astro`) und `rehype-katex` (rendert) müssen dieselbe katex-Minor-Version
   nutzen, sonst passt das CSS nicht zum erzeugten HTML und Hoch- und Tiefstellungen brechen;
   `katex` nur zusammen mit `rehype-katex` anheben.
-- Fachlogik framework-frei in `src/lib/` (Hashing über `@noble/hashes`, Kurven über `@noble/curves`),
+- Fachlogik framework-frei in `src/lib/` (Hashing über `@noble/hashes`, Kurven über `@noble/curves`,
+  Merksatz und Schlüsselbaum über `@scure/bip39` und `@scure/bip32`, `~`-Version passend zu noble, sonst landet noble doppelt im Bundle),
   Tests daneben als `*.test.ts` mit Vitest. Kein `crypto-js`, kein `Buffer`-Polyfill.
 - Interaktive Komponenten in `src/components/` als `.svelte`, eingebunden mit `client:visible`
   (Simulator: `client:only="svelte"`, wenn er Web Worker nutzt).
@@ -35,6 +36,7 @@ Bachelorarbeit in `../BitcoinUnterDerLupe_Latex/663b622a01b522f82ce23253/txt/`.
   darunter aufklappbar. In `Werkbank` gehören mehrere Handlungen in `schritte`, die Auflösung bleibt zugeklappt.
 - Interne Links in `.astro` und `.svelte` über `withBase` (`src/lib/url.ts`), in MDX normal mit `/` beginnen (das Rehype-Plugin
   in `astro.config.mjs` setzt den Basis-Pfad). Gegenprobe: `npx astro build --base /bitcoin/`.
+  `PUBLIC_HOME_URL` beim Bau blendet den Rückweg zur einbindenden Website ein (Marinus' Website setzt `/#bitcoin`).
 - Lange Berechnungen (Mining) laufen im Web Worker, nie im Hauptthread.
 - Vor Fertigmeldung einer UI-Änderung: im Browser ansehen (Screenshot), nicht nur bauen.
 - Commits auf Englisch nach Conventional Commits, keine KI-Attribution.
@@ -46,10 +48,10 @@ src/
   content.config.ts          Collection-Schema
   layouts/Base.astro         Seitengerüst mit Navigation
   pages/                     index.astro, kapitel/[slug].astro, simulator.astro,
-                             werkstatt/{krypto,kette}.astro (nur per URL erreichbar)
+                             werkstatt/{krypto,kette}.astro (verlinkt am Ende der Kapitel)
   components/                Spielfaden (Startseite), Svelte-Visualisierungen mit *.test.ts, sim/ = Simulator-Oberfläche
   lib/                       Fachlogik mit *.test.ts: hash, merkle, keys, transaction, script,
-                             block, nakamoto, toycurve, faden, mining-client, format, nav, ui, url
+                             block, nakamoto, wallet, fork, toycurve, faden, mining-client, format, nav, ui, url
     sim/                     Simulator-Engine (world, network, node, mining, attack, tx, block)
     workers/                 mining.worker.ts
   styles/global.css          Tokens und Basistypografie

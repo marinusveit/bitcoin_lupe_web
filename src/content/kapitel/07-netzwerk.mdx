@@ -59,11 +59,7 @@ Bei Blöcken prüft der Knoten unter anderem diese Punkte:
 
 **3. Die Blockchain speichern.** Ohne die Kette kann ein Knoten neue Daten nicht prüfen. Außerdem gibt er sie an neue Teilnehmer weiter, damit auch diese auf den aktuellen Stand kommen.
 
-<div class="callout merke">
-
-**Merke:** Jeder Knoten prüft selbst. Ein Block mit einer ungültigen Transaktion wird von ehrlichen Knoten abgelehnt, egal wie viel Rechenarbeit in ihm steckt.
-
-</div>
+Jeder Knoten prüft selbst. Ein Block mit einer ungültigen Transaktion wird von ehrlichen Knoten abgelehnt, egal wie viel Rechenarbeit in ihm steckt.
 
 ## Teilnehmer im Netzwerk
 
@@ -110,23 +106,13 @@ Mit allen Kapiteln zusammen lässt sich der Weg einer Zahlung verfolgen:
 
 {/* Schrittfolge wie Arbeit 05_Bitcoin_Netzwerk.tex Z. 148, ergänzt um Kapitelverweise. Fremdreview Opus 21.10.2026. */}
 
-Die Demo spielt diesen Weg in einem kleinen Netz ab. Wallets sind Kreise, Knoten sind Sechsecke, und Miner sind Sechsecke mit Balken für ihre Rechenleistung. Orange Punkte sind Transaktionen, blaue Punkte sind Blöcke. Die Simulation läuft in kleinen Zeitschritten, den Ticks. Das farbige Kästchen neben „Höhe“ zeigt, welcher Miner den obersten Block dieses Knotens gefunden hat.
+Die Demo spielt diesen Weg in einem kleinen Netz ab. Wallets sind Kreise, Knoten sind Sechsecke, und Miner sind Sechsecke mit Balken für ihre Rechenleistung. Orange Punkte sind Transaktionen, blaue Punkte sind Blöcke. Die Simulation läuft in kleinen Zeitschritten. Das farbige Kästchen neben „Höhe“ zeigt, welcher Miner den obersten Block dieses Knotens gefunden hat.
 
 <Werkbank id="ausprobieren" schritte={["Drücke „Start“ und dann „Senden“: Alice schickt Bob 2 BTC. Verfolge den orangen Punkt.", "Schau auf die drei Punkte unter dem Formular: Ist die Zahlung zuerst bei allen Knoten oder zuerst in einem Block? Zum Warten kannst du das Tempo erhöhen.", "Lass weiterlaufen, bis bei „Einigkeit“ ein paar Sekunden lang „Gabelung“ steht. Welcher Zweig gewinnt, und wer entscheidet das?"]} deutung="Die Transaktion ist nach kurzer Zeit bei allen Knoten und wartet dort im Mempool, bis ein Miner sie in einen Block packt. Der Block wandert dann auf dieselbe Weise durchs Netz, und jeder Knoten hängt ihn an seine Kette. Bei der Gabelung haben zwei Miner fast gleichzeitig einen Block gefunden. Welcher Zweig gewinnt, entscheidet niemand: Jeder Knoten folgt der Kette mit der meisten Arbeit (Kapitel 6). Sobald ein Zweig einen Block mehr hat, wechseln alle dorthin.">
   <NetzwerkDemo client:only="svelte"><p slot="fallback" style="min-height: 34rem; margin: 1.5rem 0; color: var(--fg-muted);">Simulation wird geladen …</p></NetzwerkDemo>
 </Werkbank>
 
 Mehr Knöpfe, eine Übersicht über die Kette und zwei weitere Szenarien bietet der [Netzwerk-Simulator](/simulator/).
-
-<div class="mitnehmen">
-
-**Das nimmst du mit:**
-
-- Das Bitcoin-Netz hat keine Zentrale, jeder Knoten gibt Transaktionen und Blöcke an seine Nachbarn weiter.
-- Jeder Full Node prüft alles selbst nach denselben Regeln und lehnt Ungültiges ab.
-- Ein SPV-Knoten speichert nur die Block-Header und prüft Zahlungen über Merkle-Proofs.
-
-</div>
 
 ## Zum Weiterlesen
 
