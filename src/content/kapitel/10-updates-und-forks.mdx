@@ -37,7 +37,7 @@ Fork ist englisch und heißt Gabelung. In der Demo entscheidet bei jedem Block d
 
 Alte Knoten halten die neue Kette für ungültig. Deshalb wechseln sie auch dann nicht, wenn in ihr mehr Rechenarbeit steckt. Bleiben beide Ketten in Betrieb, sind daraus zwei Währungen geworden. Wer vorher einen Bitcoin hatte, hat danach auf jeder Kette einen.
 
-{/* ERGÄNZT: Dass neue Knoten bei einer Minderheit der Rechenleistung zur alten Kette zurückwechseln (Demo und Auflösung), steht nicht in der Arbeit (06b_Protokoll_Updates.tex, Abschnitt Hard Fork, nennt die Voraussetzung nicht). Folgt aus der Regel der meisten Arbeit, weil alte Blöcke auch nach gelockerten Regeln gültig sind (Bitcoin Developer Guide, Block Chain, „Consensus Rule Changes“). Ebenso ergänzt: Mindestgröße des ersten Bitcoin-Cash-Blocks, UAHF-Spezifikation REQ-3. Fremdreview Astra 02.01.2027, eingetragen in ../plan/AUFGABEN.md A3 k6b-01. */}
+{/* Rückwechsel bei einer Minderheit der Rechenleistung und Mindestgröße des ersten Bitcoin-Cash-Blocks: wie Arbeit 06b_Protokoll_Updates.tex, Abschnitt Hard Fork, ab Zweig fix/wallets-forks-a3 (k6b-01; der Stand 8d026c6 nannte die Voraussetzung nicht). Belege: Bitcoin Core v28.0, src/validation.cpp Z. 3236 bis 3295; UAHF-Spezifikation REQ-3. Fremdreview Astra 02.01.2027. */}
 
 Im August 2017 ist das passiert. Lange hatte man darüber gestritten, ob Blöcke größer werden sollen. Dann spaltete sich Bitcoin Cash mit größeren Blöcken ab. Sein erster eigener Block musste größer sein, als es die alten Regeln erlaubten. So konnten seine Knoten nicht zur alten Kette zurückwechseln, obwohl dort mehr Rechenarbeit steckte. Bitcoin Cash ist seitdem eine eigene Währung.
 
